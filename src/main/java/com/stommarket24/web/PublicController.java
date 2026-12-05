@@ -37,8 +37,14 @@ public class PublicController {
     @GetMapping("/health")
     Map<String, Object> health() { return Map.of("ok", true); }
 
+    /**
+     * Cached: every page asks for it (header, filters), it scans the whole catalog to count products per
+     * category/brand, and it only changes when an admin edits the catalog (AdminController evicts it).
+     * Product lists and stock are deliberately NOT cached — they must always be current.
+     */
     @GetMapping("/meta")
-    Map<String, Object> meta() {
+    @org.springframework.cache.annotation.Cacheable("meta")
+    public Map<String, Object> meta() {
         Map<Long, Long> catCounts = catalog.countsByCategory();
         Map<Long, Long> brandCounts = catalog.countsByBrand();
         List<Map<String, Object>> cats = new ArrayList<>();

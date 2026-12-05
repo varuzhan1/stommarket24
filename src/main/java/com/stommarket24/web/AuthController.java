@@ -6,42 +6,27 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
-/** Session-based login for the admin panel (JSON in, session cookie out). */
+/** Session login for customers, clinic owners, doctors and admins (JSON in, session cookie out). */
 @Tag(name = "Авторизация")
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
-    private final AuthenticationManager authManager;
-    private final SecurityContextRepository contextRepo = new HttpSessionSecurityContextRepository();
+    private final SessionLogin sessionLogin;
 
-    public AuthController(AuthenticationManager authManager) { this.authManager = authManager; }
+    public AuthController(SessionLogin sessionLogin) { this.sessionLogin = sessionLogin; }
 
     @PostMapping("/login")
     Map<String, Object> login(@RequestBody LoginForm f, HttpServletRequest req, HttpServletResponse res) {
-        try {
-            Authentication auth = authManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(f.email() == null ? "" : f.email().strip(), f.password() == null ? "" : f.password()));
-            if (req.getSession(false) != null) req.changeSessionId();
-            SecurityContext ctx = SecurityContextHolder.createEmptyContext();
-            ctx.setAuthentication(auth);
-            SecurityContextHolder.setContext(ctx);
-            contextRepo.saveContext(ctx, req, res);
-            return Map.of("email", auth.getName());
-        } catch (AuthenticationException e) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "invalid_credentials");
-        }
+        Authentication auth = sessionLogin.login(f.email(), f.password(), req, res);
+        return Map.of("email", auth.getName(), "roles", roles(auth));
     }
 
     @PostMapping("/logout")
@@ -55,6 +40,10 @@ public class AuthController {
     @GetMapping("/me")
     Map<String, Object> me(Authentication auth) {
         if (auth == null || auth instanceof AnonymousAuthenticationToken || !auth.isAuthenticated()) throw new ApiException(HttpStatus.UNAUTHORIZED, "unauthorized");
-        return Map.of("email", auth.getName());
+        return Map.of("email", auth.getName(), "roles", roles(auth));
+    }
+
+    private static List<String> roles(Authentication auth) {
+        return auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).map(a -> a.replace("ROLE_", "")).sorted().toList();
     }
 }

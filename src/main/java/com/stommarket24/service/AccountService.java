@@ -1,0 +1,85 @@
+package com.stommarket24.service;
+
+import com.stommarket24.domain.*;
+import com.stommarket24.repo.*;
+import com.stommarket24.web.ApiException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+import static com.stommarket24.service.Slugs.clean;
+
+/** Registration and the signed-in customer. */
+@Service
+public class AccountService {
+    private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+
+    private final AppUserRepository users;
+    private final AdminUserRepository admins;
+    private final ClinicService clinics;
+    private final PasswordEncoder encoder;
+    private final String adminEmail;
+
+    public AccountService(AppUserRepository users, AdminUserRepository admins, ClinicService clinics, PasswordEncoder encoder,
+                          @Value("${app.admin.email:admin@stommarket24.local}") String adminEmail) {
+        this.users = users; this.admins = admins; this.clinics = clinics; this.encoder = encoder; this.adminEmail = adminEmail;
+    }
+
+    public record Registration(String email, String password, String name, String phone, AccountType accountType, String clinicName) {}
+
+    @Transactional
+    public AppUser register(Registration r) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        String email = r.email() == null ? null : r.email().strip().toLowerCase();
+        String name = clean(r.name(), 120), phone = clean(r.phone(), 40);
+        AccountType type = r.accountType() == null ? AccountType.CUSTOMER : r.accountType();
+        String clinicName = clean(r.clinicName(), 120);
+        if (email == null || email.length() > 120 || !EMAIL.matcher(email).matches()) errors.put("email", "invalid");
+        if (r.password() == null || r.password().length() < 8 || r.password().length() > 100) errors.put("password", "min_8");
+        if (name == null) errors.put("name", "required");
+        if (type == AccountType.CLINIC_OWNER && clinicName == null) errors.put("clinic_name", "required");
+        if (!errors.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("error", "validation", "fields", errors));
+        if (users.existsByEmailIgnoreCase(email) || admins.findByEmailIgnoreCase(email).isPresent() || email.equalsIgnoreCase(adminEmail)) {
+            throw new ApiException(HttpStatus.CONFLICT, "email_taken");
+        }
+        AppUser u = users.saveAndFlush(new AppUser(email, encoder.encode(r.password()), name, phone, type));
+        if (type == AccountType.CLINIC_OWNER) clinics.create(u, clinicName);
+        return u;
+    }
+
+    /** The signed-in customer, or 401. Admin sessions are not customers. */
+    @Transactional(readOnly = true)
+    public AppUser current(Authentication auth) {
+        if (auth == null || auth instanceof AnonymousAuthenticationToken || !auth.isAuthenticated()) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "unauthorized");
+        }
+        return users.findByEmailIgnoreCase(auth.getName()).orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "customers_only"));
+    }
+
+    /** Customer id for an optional session (guest checkout -> null). */
+    @Transactional(readOnly = true)
+    public Long userIdOrNull(Authentication auth) {
+        if (auth == null || auth instanceof AnonymousAuthenticationToken || !auth.isAuthenticated()) return null;
+        return users.findByEmailIgnoreCase(auth.getName()).map(AppUser::getId).orElse(null);
+    }
+
+    @Transactional
+    public AppUser updateProfile(AppUser u, String name, String phone) {
+        AppUser fresh = users.findById(u.getId()).orElseThrow();
+        if (name != null) {
+            String n = clean(name, 120);
+            if (n == null) throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("error", "validation", "fields", Map.of("name", "required")));
+            fresh.setName(n);
+        }
+        if (phone != null) fresh.setPhone(clean(phone, 40));
+        return fresh;
+    }
+}

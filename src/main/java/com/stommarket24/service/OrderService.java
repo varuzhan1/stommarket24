@@ -39,8 +39,17 @@ public class OrderService {
 
     public record Created(CustomerOrder order, PaymentProvider.PaymentResult payment) {}
 
+    /** Guest checkout. */
     @Transactional
-    public Created create(OrderRequest r) {
+    public Created create(OrderRequest r) { return create(r, null, null); }
+
+    /**
+     * Creates the order and reserves stock in one transaction. If any line can't be reserved the
+     * exception rolls back every reservation already made, so stock never goes below zero and an
+     * order is never half-reserved.
+     */
+    @Transactional
+    public Created create(OrderRequest r, Long userId, Long clinicId) {
         Map<String, String> errors = new LinkedHashMap<>();
         String name = clean(r.name(), 120), phone = clean(r.phone(), 40), city = clean(r.city(), 80), address = clean(r.address(), 300);
         String country = r.country() != null && COUNTRIES.contains(r.country()) ? r.country() : null;
@@ -51,20 +60,35 @@ public class OrderService {
         if (address == null) errors.put("address", "required");
         Optional<PaymentProvider> provider = payments.get(r.paymentMethod() == null ? "cash" : r.paymentMethod());
         if (provider.isEmpty()) errors.put("paymentMethod", "unsupported");
-        List<OrderLine> lines = r.items() == null ? List.of() : r.items().stream().limit(100).toList();
-        if (lines.isEmpty()) errors.put("items", "empty");
+        // Same product twice -> one line; sorted by id so concurrent orders lock rows in the same order (no deadlocks).
+        SortedMap<Long, Integer> lines = new TreeMap<>();
+        if (r.items() != null) {
+            for (OrderLine l : r.items().stream().limit(100).toList()) {
+                if (l == null || l.id() == null) continue;
+                int qty = l.qty() == null ? 1 : l.qty();
+                if (qty < 1 || qty > 999) { errors.put("items", "bad_qty"); continue; }
+                lines.merge(l.id(), qty, (a, b) -> Math.min(999, a + b));
+            }
+        }
+        if (lines.isEmpty() && !errors.containsKey("items")) errors.put("items", "empty");
         if (!errors.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("error", "validation", "fields", errors));
 
         CustomerOrder o = new CustomerOrder();
         long total = 0;
         boolean priceRequests = false;
-        for (OrderLine l : lines) {
+        for (var line : lines.entrySet()) {
             // Prices always come from the database, never from the browser.
-            Product p = l.id() == null ? null : products.findById(l.id()).orElse(null);
+            Product p = products.findById(line.getKey()).orElse(null);
+            int qty = line.getValue();
             if (p == null || !p.isActive() || p.getStock() == StockStatus.out) {
-                throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("error", "unavailable", "productId", String.valueOf(l.id())));
+                throw new ApiException(HttpStatus.CONFLICT, Map.of("error", "unavailable", "product_id", line.getKey(),
+                        "product_name", p == null ? "" : p.getNameRu(), "available", 0, "requested", qty));
             }
-            int qty = Math.max(1, Math.min(999, l.qty() == null ? 1 : l.qty()));
+            if (p.getStockQty() != null && products.reserve(p.getId(), qty) == 0) {
+                Integer left = products.currentStock(p.getId());
+                throw new ApiException(HttpStatus.CONFLICT, Map.of("error", "insufficient_stock", "product_id", p.getId(),
+                        "product_name", p.getNameRu(), "available", left == null ? 0 : Math.max(0, left), "requested", qty));
+            }
             o.getItems().add(new OrderItem(p.getId(), p.getNameRu(), p.getPrice(), qty));
             if (p.getPrice() == null) priceRequests = true; else total += p.getPrice() * qty;
         }
@@ -74,12 +98,43 @@ public class OrderService {
         o.setPaymentMethod(provider.get().id());
         o.setTotal(total); o.setHasPriceRequests(priceRequests); o.setCurrency(currency);
         o.setLang(r.lang() != null && Set.of("ru", "hy", "en").contains(r.lang()) ? r.lang() : "ru");
+        o.setUserId(userId);
+        o.setClinicId(clinicId);
         orders.save(o);
 
         PaymentProvider.PaymentResult pay = provider.get().createPayment(o);
         if (pay.ref() != null) o.setPaymentRef(pay.ref());
         if (pay.status() != null) o.setPaymentStatus(PaymentStatus.valueOf(pay.status()));
         return new Created(o, pay);
+    }
+
+    /**
+     * Admin status change. Cancelling returns the units to stock; un-cancelling reserves them again
+     * (and fails with 409 if they are gone). The order row is locked, so a double click can't return stock twice.
+     */
+    @Transactional
+    public CustomerOrder changeStatus(Long orderId, OrderStatus status, PaymentStatus paymentStatus) {
+        CustomerOrder o = orders.lockById(orderId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not_found"));
+        if (status != null && status != o.getStatus()) {
+            boolean wasCancelled = o.getStatus() == OrderStatus.CANCELLED, nowCancelled = status == OrderStatus.CANCELLED;
+            List<OrderItem> items = o.getItems().stream().filter(i -> i.getProductId() != null)
+                    .sorted(Comparator.comparing(OrderItem::getProductId)).toList();
+            if (!wasCancelled && nowCancelled) {
+                items.forEach(i -> products.release(i.getProductId(), i.getQty()));
+            } else if (wasCancelled && !nowCancelled) {
+                for (OrderItem i : items) {
+                    Integer stock = products.currentStock(i.getProductId());
+                    if (stock != null && products.reserve(i.getProductId(), i.getQty()) == 0) {
+                        Integer left = products.currentStock(i.getProductId());
+                        throw new ApiException(HttpStatus.CONFLICT, Map.of("error", "insufficient_stock", "product_id", i.getProductId(),
+                                "product_name", i.getName(), "available", left == null ? 0 : left, "requested", i.getQty()));
+                    }
+                }
+            }
+            o.setStatus(status);
+        }
+        if (paymentStatus != null) o.setPaymentStatus(paymentStatus);
+        return o;
     }
 
     /** Public lookup: the order number must match the phone used at checkout. */

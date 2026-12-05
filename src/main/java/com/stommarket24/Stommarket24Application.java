@@ -6,6 +6,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 
 @SpringBootApplication
 @EnableAsync
+@org.springframework.cache.annotation.EnableCaching
 public class Stommarket24Application {
     public static void main(String[] args) {
         // Lets Hibernate's Byte Buddy run on JDKs newer than it officially knows (e.g. JDK 27).

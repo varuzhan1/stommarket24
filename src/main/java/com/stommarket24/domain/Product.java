@@ -5,7 +5,12 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * {@code @DynamicUpdate}: UPDATE statements only contain changed columns, so saving a product in the
+ * admin panel never overwrites a stock_qty that an order changed in the meantime.
+ */
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 public class Product {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -38,6 +43,8 @@ public class Product {
     private Long oldPrice;
     @Enumerated(EnumType.STRING)
     private StockStatus stock = StockStatus.in_stock;
+    /** Units on hand; null = not tracked. Changed only by atomic UPDATEs in ProductRepository. */
+    private Integer stockQty;
     private String image;
     private String instagramUrl;
     private boolean featured;
@@ -84,6 +91,10 @@ public class Product {
     public void setOldPrice(Long oldPrice) { this.oldPrice = oldPrice; }
     public StockStatus getStock() { return stock; }
     public void setStock(StockStatus stock) { this.stock = stock; }
+    public Integer getStockQty() { return stockQty; }
+    public void setStockQty(Integer stockQty) { this.stockQty = stockQty; }
+    /** What the shop shows: a tracked product with 0 units is out of stock. */
+    public StockStatus effectiveStock() { return stockQty != null && stockQty <= 0 ? StockStatus.out : stock; }
     public String getImage() { return image; }
     public void setImage(String image) { this.image = image; }
     public String getInstagramUrl() { return instagramUrl; }

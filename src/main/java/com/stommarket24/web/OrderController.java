@@ -15,13 +15,17 @@ import java.util.Map;
 @RequestMapping("/api/v1/orders")
 public class OrderController {
     private final OrderService service;
+    private final com.stommarket24.service.AccountService accounts;
 
-    public OrderController(OrderService service) { this.service = service; }
+    public OrderController(OrderService service, com.stommarket24.service.AccountService accounts) {
+        this.service = service; this.accounts = accounts;
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    Map<String, Object> create(@RequestBody OrderRequest req) {
-        OrderService.Created c = service.create(req);
+    Map<String, Object> create(@RequestBody OrderRequest req, org.springframework.security.core.Authentication auth) {
+        // Signed-in customers get the order in their account; guests can still check out.
+        OrderService.Created c = service.create(req, accounts.userIdOrNull(auth), null);
         CustomerOrder o = c.order();
         Map<String, Object> payment = new HashMap<>();
         payment.put("status", c.payment().status());

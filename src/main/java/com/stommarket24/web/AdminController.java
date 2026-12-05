@@ -28,11 +28,13 @@ public class AdminController {
     private final OrderRepository orders;
     private final CallbackRequestRepository callbacks;
     private final ImageStorage images;
+    private final com.stommarket24.service.OrderService orderService;
 
     public AdminController(ProductRepository products, CategoryRepository categories, BrandRepository brands,
-                           OrderRepository orders, CallbackRequestRepository callbacks, ImageStorage images) {
+                           OrderRepository orders, CallbackRequestRepository callbacks, ImageStorage images,
+                           com.stommarket24.service.OrderService orderService) {
         this.products = products; this.categories = categories; this.brands = brands;
-        this.orders = orders; this.callbacks = callbacks; this.images = images;
+        this.orders = orders; this.callbacks = callbacks; this.images = images; this.orderService = orderService;
     }
 
     @GetMapping("/stats")
@@ -61,6 +63,7 @@ public class AdminController {
         return ProductDto.of(products.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not_found")));
     }
 
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = "meta", allEntries = true)
     @PostMapping("/products")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
@@ -74,6 +77,7 @@ public class AdminController {
         return ProductDto.of(products.save(p));
     }
 
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = "meta", allEntries = true)
     @PutMapping("/products/{id}")
     @Transactional
     ProductDto updateProduct(@PathVariable Long id, @RequestBody ProductForm f) {
@@ -82,6 +86,7 @@ public class AdminController {
         return ProductDto.of(products.save(p));
     }
 
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = "meta", allEntries = true)
     @DeleteMapping("/products/{id}")
     Map<String, Object> deleteProduct(@PathVariable Long id) {
         products.deleteById(id);
@@ -104,6 +109,7 @@ public class AdminController {
         if (f.price() != null) p.setPrice(money(f.price()));
         if (f.oldPrice() != null) p.setOldPrice(money(f.oldPrice()));
         if (f.stock() != null) p.setStock(f.stock());
+        if (f.stockQty() != null) p.setStockQty(qty(f.stockQty()));
         if (f.categoryId() != null) p.setCategory(f.categoryId() <= 0 ? null : categories.findById(f.categoryId()).orElse(null));
         if (f.brandId() != null) p.setBrand(f.brandId() <= 0 ? null : brands.findById(f.brandId()).orElse(null));
         if (f.isFeatured() != null) p.setFeatured(f.isFeatured());
@@ -114,6 +120,18 @@ public class AdminController {
             f.specs().stream().filter(s -> s.getValue() != null && !s.getValue().isBlank()).limit(30).forEach(p.getSpecs()::add);
         }
         if (p.getNameRu() == null) throw new ApiException(HttpStatus.BAD_REQUEST, "name_ru_required");
+    }
+
+    /** "" -> null (stock not tracked), otherwise units on hand (0..1 000 000). */
+    private static Integer qty(String v) {
+        if (v.isBlank()) return null;
+        try {
+            int n = Integer.parseInt(v.strip());
+            if (n < 0 || n > 1_000_000) throw new NumberFormatException();
+            return n;
+        } catch (NumberFormatException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "bad_stock_qty");
+        }
     }
 
     /** "" -> null (price on request), otherwise a non-negative whole number of AMD. */
@@ -139,6 +157,7 @@ public class AdminController {
     @GetMapping("/categories")
     List<Category> listCategories() { return categories.findAllByOrderBySortAscNameRuAsc(); }
 
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = "meta", allEntries = true)
     @PostMapping("/categories")
     @ResponseStatus(HttpStatus.CREATED)
     Category createCategory(@RequestBody Map<String, String> b) {
@@ -149,6 +168,7 @@ public class AdminController {
                 clean(b.get("icon"), 40), parseInt(b.get("sort"))));
     }
 
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = "meta", allEntries = true)
     @PutMapping("/categories/{id}")
     Category updateCategory(@PathVariable Long id, @RequestBody Map<String, String> b) {
         Category c = categories.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not_found"));
@@ -160,6 +180,7 @@ public class AdminController {
         return categories.save(c);
     }
 
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = "meta", allEntries = true)
     @DeleteMapping("/categories/{id}")
     @Transactional
     Map<String, Object> deleteCategory(@PathVariable Long id) {
@@ -171,6 +192,7 @@ public class AdminController {
     @GetMapping("/brands")
     List<Brand> listBrands() { return brands.findAllByOrderByNameAsc(); }
 
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = "meta", allEntries = true)
     @PostMapping("/brands")
     @ResponseStatus(HttpStatus.CREATED)
     Brand createBrand(@RequestBody Map<String, String> b) {
@@ -179,6 +201,7 @@ public class AdminController {
         return brands.save(new Brand(slugify(name), name, clean(b.get("country"), 100)));
     }
 
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = "meta", allEntries = true)
     @PutMapping("/brands/{id}")
     Brand updateBrand(@PathVariable Long id, @RequestBody Map<String, String> b) {
         Brand br = brands.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not_found"));
@@ -187,6 +210,7 @@ public class AdminController {
         return brands.save(br);
     }
 
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = "meta", allEntries = true)
     @DeleteMapping("/brands/{id}")
     @Transactional
     Map<String, Object> deleteBrand(@PathVariable Long id) {
@@ -208,10 +232,7 @@ public class AdminController {
 
     @PatchMapping("/orders/{id}")
     CustomerOrder patchOrder(@PathVariable Long id, @RequestBody OrderPatch patch) {
-        CustomerOrder o = orders.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not_found"));
-        if (patch.status() != null) o.setStatus(patch.status());
-        if (patch.paymentStatus() != null) o.setPaymentStatus(patch.paymentStatus());
-        return orders.save(o);
+        return orderService.changeStatus(id, patch.status(), patch.paymentStatus());
     }
 
     @GetMapping("/messages")

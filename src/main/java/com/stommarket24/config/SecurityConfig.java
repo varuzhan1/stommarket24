@@ -1,6 +1,8 @@
 package com.stommarket24.config;
 
+import com.stommarket24.domain.AccountType;
 import com.stommarket24.repo.AdminUserRepository;
+import com.stommarket24.repo.AppUserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,8 +36,16 @@ public class SecurityConfig {
             .cors(c -> {})
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/account/register").permitAll()
+                .requestMatchers("/api/v1/account/**", "/api/v1/clinics/**").hasRole("USER")
                 .anyRequest().permitAll())
-            .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                .accessDeniedHandler((req, res, ex) -> {
+                    res.setStatus(403);
+                    res.setContentType("application/json");
+                    res.getWriter().write("{\"error\":\"forbidden\"}");
+                }))
             .formLogin(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
             .logout(AbstractHttpConfigurer::disable);
@@ -59,9 +69,14 @@ public class SecurityConfig {
     PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
     @Bean
-    UserDetailsService userDetailsService(AdminUserRepository admins) {
+    UserDetailsService userDetailsService(AdminUserRepository admins, AppUserRepository users) {
+        // Admins: ROLE_ADMIN. Customers: ROLE_USER (+ ROLE_CLINIC_OWNER). Clinic roles (owner/doctor) are per clinic
+        // and are checked in ClinicService against the database on every request.
         return email -> admins.findByEmailIgnoreCase(email)
                 .map(a -> User.withUsername(a.getEmail()).password(a.getPasswordHash()).roles("ADMIN").build())
+                .or(() -> users.findByEmailIgnoreCase(email).map(u -> User.withUsername(u.getEmail()).password(u.getPasswordHash())
+                        .roles(u.getAccountType() == AccountType.CLINIC_OWNER ? new String[]{"USER", "CLINIC_OWNER"} : new String[]{"USER"})
+                        .build()))
                 .orElseThrow(() -> new UsernameNotFoundException(email));
     }
 

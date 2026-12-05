@@ -28,12 +28,21 @@ public class CustomerOrder {
     private boolean hasPriceRequests;
     private String currency;
     private String lang;
+    /** Account that placed the order (null for guest checkout). */
+    private Long userId;
+    /** Clinic for group orders. */
+    private Long clinicId;
     private LocalDateTime createdAt = LocalDateTime.now();
     private LocalDateTime updatedAt = LocalDateTime.now();
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "order_id")
     private List<OrderItem> items = new ArrayList<>();
+
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
+    public Long getClinicId() { return clinicId; }
+    public void setClinicId(Long clinicId) { this.clinicId = clinicId; }
 
     @PreUpdate
     void touch() { updatedAt = LocalDateTime.now(); }
