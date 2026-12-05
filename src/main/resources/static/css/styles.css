@@ -501,3 +501,12 @@ h2 { text-transform: none; font-weight: 700; letter-spacing: -.025em; }
 .kpi--lime { background: var(--mint); border-color: #c7eadc; }
 .admin__side a.active { background: var(--lime); color: var(--ink); }
 .progress li.is-done { border-color: var(--teal); }
+
+/* ---------- v4: one brand colour grade for every design photo ---------- */
+.ptile::before, .page__banner::before { filter: saturate(.8) contrast(.97); }
+.ptile::after { background: linear-gradient(to top, rgba(15,36,32,.92) 0%, rgba(15,36,32,.4) 55%, rgba(19,128,106,.28) 100%); }
+.page__banner::after { background: linear-gradient(90deg, rgba(15,36,32,.94), rgba(15,36,32,.6) 55%, rgba(19,128,106,.45)); }
+.hero--photo::before { background: linear-gradient(90deg, rgba(15,36,32,.97) 0%, rgba(15,36,32,.88) 38%, rgba(15,36,32,.5) 70%, rgba(19,128,106,.35) 100%); }
+.b2b__img::after { content: ''; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 5 / 4; border-radius: 32px; background: var(--teal); mix-blend-mode: soft-light; opacity: .45; pointer-events: none; }
+.b2b__img img { filter: saturate(.85); }
+.b2b__badge { z-index: 2; }

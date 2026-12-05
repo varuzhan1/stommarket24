@@ -30,8 +30,8 @@ public class StockPhotos {
 
     /** name -> Unsplash photo id */
     public static final Map<String, String> PHOTOS = Map.ofEntries(
-            Map.entry("hero", "photo-1606811841689-23dfddce3e95"),
-            Map.entry("clinic", "photo-1704455306251-b4634215d98f"),
+            Map.entry("hero", "photo-1663755785915-ef1748dda404"),
+            Map.entry("clinic", "photo-1737983459276-659f4193c693"),
             Map.entry("cabinet", "photo-1612375689547-b5351e63050b"),
             Map.entry("consult", "photo-1777331903190-341a3dd0441b"),
             Map.entry("endodontics", "photo-1606811856475-5e6fcdc6e509"),
