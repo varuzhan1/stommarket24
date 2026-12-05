@@ -54,7 +54,7 @@ app.innerHTML = `
   ${soon.length ? `<div class="chips"><span class="muted">${t('catalog.soon')}:</span>${soon.map((c) => `<span class="chip">${icon(c.icon, 16)} ${esc(pick(c, 'name'))}</span>`).join('')}</div>` : ''}
 </div></section>
 
-<section class="section section--dark"><div class="container">
+<section class="section section--soft"><div class="container">
   <div class="section__head"><div><h2>${t('home.featured')}</h2><p class="muted">${t('home.featuredText')}</p></div>
     <a href="/catalog.html" class="link-arrow">${t('home.all')} ${icon('arrow', 18)}</a></div>
   <div class="grid" id="featured">${featured.slice(0, 8).map(productCard).join('')}</div>
