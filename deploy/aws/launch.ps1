@@ -27,7 +27,9 @@ if (-not $state) {
     if (-not $bundle -or $bundle -eq "None") { throw "No Linux bundle for $MonthlyPrice $/month in $Region" }
     $userData = Join-Path $env:TEMP "$Name-setup.sh"
     $script = (Get-Content -Raw (Join-Path $PSScriptRoot "setup.sh")) -replace "`r`n", "`n" -replace "__REPO_URL__", $RepoUrl -replace "__BRANCH__", $Branch
-    [IO.File]::WriteAllText($userData, $script)
+    # Lightsail runs user data with /bin/sh: save the bash script to a file and run it with bash
+    $wrapper = "#!/bin/sh`ncat > /root/stommarket24-setup.sh <<'SETUP_EOF'`n$script`nSETUP_EOF`nbash /root/stommarket24-setup.sh > /var/log/stommarket24-setup.log 2>&1`n"
+    [IO.File]::WriteAllText($userData, $wrapper)
     Aws lightsail create-instances --instance-names $Name --availability-zone "${Region}a" `
         --blueprint-id ubuntu_24_04 --bundle-id $bundle --user-data "file://$userData" `
         --tags "key=Project,value=$Name" | Out-Null

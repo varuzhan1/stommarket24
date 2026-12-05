@@ -1,7 +1,7 @@
 #!/bin/bash
 # First-boot setup of the Lightsail server (Ubuntu 24.04), passed as user data by launch.ps1.
 # Installs Docker, clones the site, writes .env with random passwords, installs the auto-update job
-# and starts the site. Log: /var/log/cloud-init-output.log (and /var/log/stommarket24-update.log).
+# and starts the site. Log: /var/log/stommarket24-setup.log (and /var/log/stommarket24-update.log).
 set -euxo pipefail
 
 REPO_URL="__REPO_URL__"
