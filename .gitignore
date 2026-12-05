@@ -1,9 +1,7 @@
-node_modules/
-dist/
-backend/data/
-backend/uploads/*
-!backend/uploads/.gitkeep
-.env
+target/
+data/
+.idea/
+*.iml
+.vscode/
 *.log
 .DS_Store
-*.tsbuildinfo

@@ -1,0 +1,38 @@
+package com.stommarket24.web;
+
+import com.stommarket24.domain.CustomerOrder;
+import com.stommarket24.service.OrderService;
+import com.stommarket24.web.Dtos.OrderRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+    private final OrderService service;
+
+    public OrderController(OrderService service) { this.service = service; }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    Map<String, Object> create(@RequestBody OrderRequest req) {
+        OrderService.Created c = service.create(req);
+        CustomerOrder o = c.order();
+        Map<String, Object> payment = new HashMap<>();
+        payment.put("status", c.payment().status());
+        payment.put("redirect_url", c.payment().redirectUrl());
+        return Map.of("number", o.getNumber(), "total", o.getTotal(), "currency", o.getCurrency(),
+                "has_price_requests", o.isHasPriceRequests(), "payment", payment);
+    }
+
+    @GetMapping("/{number}")
+    Map<String, Object> status(@PathVariable String number, @RequestParam(required = false) String phone) {
+        CustomerOrder o = service.lookup(number, phone).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not_found"));
+        return Map.of("number", o.getNumber(), "status", o.getStatus(), "payment_method", o.getPaymentMethod(),
+                "payment_status", o.getPaymentStatus(), "total", o.getTotal(), "currency", o.getCurrency(),
+                "created_at", o.getCreatedAt(), "items", o.getItems());
+    }
+}

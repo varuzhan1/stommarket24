@@ -1,0 +1,103 @@
+package com.stommarket24.service;
+
+import com.stommarket24.domain.*;
+import com.stommarket24.payment.PaymentProvider;
+import com.stommarket24.payment.PaymentRegistry;
+import com.stommarket24.repo.OrderRepository;
+import com.stommarket24.repo.ProductRepository;
+import com.stommarket24.web.ApiException;
+import com.stommarket24.web.Dtos.OrderLine;
+import com.stommarket24.web.Dtos.OrderRequest;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.SecureRandom;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.regex.Pattern;
+
+import static com.stommarket24.service.Slugs.clean;
+
+@Service
+public class OrderService {
+    private static final Set<String> COUNTRIES = Set.of("AM", "GE");
+    private static final Pattern PHONE = Pattern.compile("^[+\\d][\\d\\s()-]{5,}$");
+    private static final SecureRandom RND = new SecureRandom();
+
+    private final OrderRepository orders;
+    private final ProductRepository products;
+    private final PaymentRegistry payments;
+    private final String currency;
+
+    public OrderService(OrderRepository orders, ProductRepository products, PaymentRegistry payments,
+                        @Value("${app.currency:AMD}") String currency) {
+        this.orders = orders; this.products = products; this.payments = payments; this.currency = currency;
+    }
+
+    public record Created(CustomerOrder order, PaymentProvider.PaymentResult payment) {}
+
+    @Transactional
+    public Created create(OrderRequest r) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        String name = clean(r.name(), 120), phone = clean(r.phone(), 40), city = clean(r.city(), 80), address = clean(r.address(), 300);
+        String country = r.country() != null && COUNTRIES.contains(r.country()) ? r.country() : null;
+        if (name == null) errors.put("name", "required");
+        if (phone == null || !PHONE.matcher(phone).matches()) errors.put("phone", "invalid");
+        if (country == null) errors.put("country", "required");
+        if (city == null) errors.put("city", "required");
+        if (address == null) errors.put("address", "required");
+        Optional<PaymentProvider> provider = payments.get(r.paymentMethod() == null ? "cash" : r.paymentMethod());
+        if (provider.isEmpty()) errors.put("paymentMethod", "unsupported");
+        List<OrderLine> lines = r.items() == null ? List.of() : r.items().stream().limit(100).toList();
+        if (lines.isEmpty()) errors.put("items", "empty");
+        if (!errors.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("error", "validation", "fields", errors));
+
+        CustomerOrder o = new CustomerOrder();
+        long total = 0;
+        boolean priceRequests = false;
+        for (OrderLine l : lines) {
+            // Prices always come from the database, never from the browser.
+            Product p = l.id() == null ? null : products.findById(l.id()).orElse(null);
+            if (p == null || !p.isActive() || p.getStock() == StockStatus.out) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("error", "unavailable", "productId", String.valueOf(l.id())));
+            }
+            int qty = Math.max(1, Math.min(999, l.qty() == null ? 1 : l.qty()));
+            o.getItems().add(new OrderItem(p.getId(), p.getNameRu(), p.getPrice(), qty));
+            if (p.getPrice() == null) priceRequests = true; else total += p.getPrice() * qty;
+        }
+        o.setNumber(newNumber());
+        o.setCustomerName(name); o.setPhone(phone); o.setCountry(country); o.setCity(city); o.setAddress(address);
+        o.setEmail(clean(r.email(), 120)); o.setClinic(clean(r.clinic(), 120)); o.setComment(clean(r.comment(), 1000));
+        o.setPaymentMethod(provider.get().id());
+        o.setTotal(total); o.setHasPriceRequests(priceRequests); o.setCurrency(currency);
+        o.setLang(Set.of("ru", "hy", "en").contains(r.lang()) ? r.lang() : "ru");
+        orders.save(o);
+
+        PaymentProvider.PaymentResult pay = provider.get().createPayment(o);
+        if (pay.ref() != null) o.setPaymentRef(pay.ref());
+        if (pay.status() != null) o.setPaymentStatus(PaymentStatus.valueOf(pay.status()));
+        return new Created(o, pay);
+    }
+
+    /** Public lookup: the order number must match the phone used at checkout. */
+    @Transactional(readOnly = true)
+    public Optional<CustomerOrder> lookup(String number, String phone) {
+        String digits = phone == null ? "" : phone.replaceAll("\\D", "");
+        return orders.findByNumber(number).filter(o -> !digits.isEmpty() && o.getPhone().replaceAll("\\D", "").equals(digits));
+    }
+
+    private String newNumber() {
+        String ymd = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"));
+        String chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        String n;
+        do {
+            StringBuilder sb = new StringBuilder("SM").append(ymd).append('-');
+            for (int i = 0; i < 4; i++) sb.append(chars.charAt(RND.nextInt(chars.length())));
+            n = sb.toString();
+        } while (orders.findByNumber(n).isPresent());
+        return n;
+    }
+}

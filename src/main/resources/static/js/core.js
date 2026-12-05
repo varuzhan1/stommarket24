@@ -1,0 +1,341 @@
+// Shared code for all storefront pages: translations, icons, API, cart, header and footer.
+
+const ru = {
+  'nav.catalog': 'Каталог', 'nav.brands': 'Бренды', 'nav.delivery': 'Доставка', 'nav.about': 'О нас', 'nav.contacts': 'Контакты',
+  'nav.track': 'Статус заказа', 'nav.cart': 'Корзина', 'search.placeholder': 'Поиск: композит, AH Plus, Kerr…',
+  'top.note': 'Бесплатная доставка по Армении и Грузии · Только оригинал',
+  'hero.kicker': 'Стоматологические материалы',
+  'hero.title1': 'Оригинальные', 'hero.title2': 'материалы', 'hero.title3': 'для вашей клиники',
+  'hero.text': 'Композиты, адгезивы, эндодонтия и отбеливание от мировых брендов. Заказывайте онлайн — доставим бесплатно по Армении и Грузии.',
+  'hero.cta': 'Перейти в каталог', 'hero.cta2': 'Написать в Direct',
+  'stats.clients': 'довольных клиентов', 'stats.original': 'оригинальная продукция', 'stats.delivery': 'доставка по AM и GE',
+  'home.categories': 'Категории', 'home.featured': 'Хиты продаж', 'home.featuredText': 'То, что чаще всего заказывают стоматологи',
+  'home.all': 'Смотреть все', 'home.brands': 'Бренды, которым доверяют', 'home.why': 'Почему Stommarket24',
+  'why.1.t': 'Только оригинал', 'why.1.d': 'Работаем напрямую с проверенными поставщиками. Заводская упаковка и пломбы.',
+  'why.2.t': 'Свежие сроки годности', 'why.2.d': 'Срок годности сообщим до отправки — по запросу пришлём фото партии.',
+  'why.3.t': 'Бесплатная доставка', 'why.3.d': 'Доставим бесплатно по Армении и Грузии. Оплата наличными при получении.',
+  'why.4.t': 'Консультация', 'why.4.d': 'Поможем подобрать материал под вашу задачу и бюджет.',
+  'how.title': 'Как сделать заказ', 'how.1': 'Выберите товары в каталоге', 'how.2': 'Оформите заказ — без регистрации',
+  'how.3': 'Мы подтвердим цену и срок по телефону', 'how.4': 'Получите заказ и оплатите наличными',
+  'insta.title': 'Мы в Instagram', 'insta.text': 'Новинки, обзоры материалов и акции — первыми в @stommarket24_',
+  'insta.cta': 'Подписаться',
+  'callback.title': 'Не нашли нужный материал?', 'callback.text': 'Оставьте номер — найдём и привезём под заказ.',
+  'callback.name': 'Ваше имя', 'callback.phone': 'Телефон', 'callback.send': 'Перезвоните мне', 'callback.ok': 'Спасибо! Мы скоро свяжемся с вами.',
+  'catalog.title': 'Каталог', 'catalog.all': 'Все товары', 'catalog.brands': 'Бренды', 'catalog.sort': 'Сортировка',
+  'sort.popular': 'Популярные', 'sort.new': 'Новинки', 'sort.price_asc': 'Сначала дешевле', 'sort.price_desc': 'Сначала дороже', 'sort.name': 'По названию',
+  'catalog.empty': 'Ничего не найдено. Напишите нам — найдём под заказ.', 'catalog.found': 'Найдено',
+  'catalog.reset': 'Сбросить', 'catalog.filters': 'Фильтры', 'catalog.soon': 'Скоро',
+  'p.priceRequest': 'Цена по запросу', 'p.add': 'В корзину', 'p.added': 'Добавлено', 'p.inStock': 'В наличии', 'p.onOrder': 'Под заказ',
+  'p.out': 'Нет в наличии', 'p.new': 'Новинка', 'p.hit': 'Хит', 'p.brand': 'Бренд', 'p.category': 'Категория', 'p.specs': 'Характеристики',
+  'p.description': 'Описание', 'p.related': 'Похожие товары', 'p.instagram': 'Смотреть в Instagram', 'p.qty': 'Количество',
+  'p.original': 'Оригинальная продукция', 'p.freeDelivery': 'Бесплатная доставка по AM и GE', 'p.cash': 'Оплата наличными при получении',
+  'p.notFound': 'Товар не найден',
+  'cart.title': 'Корзина', 'cart.empty': 'Корзина пуста', 'cart.emptyText': 'Добавьте товары из каталога.',
+  'cart.total': 'Итого', 'cart.checkout': 'Оформить заказ', 'cart.continue': 'Продолжить покупки', 'cart.remove': 'Удалить',
+  'cart.priceNote': 'Цену товаров «по запросу» менеджер подтвердит по телефону.', 'cart.delivery': 'Доставка', 'cart.free': 'Бесплатно',
+  'co.title': 'Оформление заказа', 'co.contact': 'Контактные данные', 'co.deliveryT': 'Доставка', 'co.paymentT': 'Оплата',
+  'co.name': 'Имя и фамилия', 'co.phone': 'Телефон', 'co.email': 'Email (необязательно)', 'co.clinic': 'Клиника (необязательно)',
+  'co.country': 'Страна', 'co.city': 'Город', 'co.address': 'Адрес', 'co.comment': 'Комментарий к заказу',
+  'co.AM': 'Армения', 'co.GE': 'Грузия', 'co.cash': 'Наличными при получении', 'co.cashText': 'Оплатите курьеру после проверки заказа.',
+  'co.onlineSoon': 'Онлайн-оплата картой — скоро', 'co.submit': 'Подтвердить заказ', 'co.sending': 'Отправляем…',
+  'co.required': 'Заполните поле', 'co.invalidPhone': 'Проверьте номер телефона', 'co.error': 'Не удалось оформить заказ. Попробуйте ещё раз.',
+  'co.summary': 'Ваш заказ',
+  'done.title': 'Спасибо за заказ!', 'done.text': 'Номер вашего заказа', 'done.next': 'Мы свяжемся с вами в ближайшее время, чтобы подтвердить заказ и время доставки.',
+  'done.home': 'На главную', 'done.track': 'Проверить статус',
+  'track.title': 'Статус заказа', 'track.number': 'Номер заказа', 'track.phone': 'Телефон, указанный при заказе', 'track.check': 'Проверить',
+  'track.notFound': 'Заказ не найден. Проверьте номер и телефон.',
+  'status.new': 'Новый', 'status.confirmed': 'Подтверждён', 'status.shipped': 'В пути', 'status.delivered': 'Доставлен', 'status.cancelled': 'Отменён',
+  'footer.about': 'Оригинальные стоматологические материалы для клиник и врачей. Армения и Грузия.',
+  'footer.shop': 'Магазин', 'footer.help': 'Покупателям', 'footer.follow': 'Соцсети', 'footer.rights': 'Все права защищены.',
+  'delivery.title': 'Доставка и оплата',
+  'delivery.text': 'Доставляем бесплатно по Армении и Грузии. После оформления менеджер позвонит, подтвердит наличие, цену и удобное время. Оплата — наличными курьеру при получении. Онлайн-оплата картой появится в ближайшее время.',
+  'notFound': 'Страница не найдена',
+};
+
+const en = {
+  ...ru,
+  'nav.catalog': 'Catalog', 'nav.brands': 'Brands', 'nav.delivery': 'Delivery', 'nav.about': 'About', 'nav.contacts': 'Contacts',
+  'nav.track': 'Order status', 'nav.cart': 'Cart', 'search.placeholder': 'Search: composite, AH Plus, Kerr…',
+  'top.note': 'Free delivery in Armenia and Georgia · 100% original',
+  'hero.kicker': 'Dental materials', 'hero.title1': 'Original', 'hero.title2': 'materials', 'hero.title3': 'for your clinic',
+  'hero.text': 'Composites, adhesives, endodontics and whitening from leading global brands. Order online with free delivery across Armenia and Georgia.',
+  'hero.cta': 'Browse catalog', 'hero.cta2': 'Message us on Instagram',
+  'stats.clients': 'happy clients', 'stats.original': 'original products', 'stats.delivery': 'delivery in AM & GE',
+  'home.categories': 'Categories', 'home.featured': 'Best sellers', 'home.featuredText': 'What dentists order most',
+  'home.all': 'View all', 'home.brands': 'Trusted brands', 'home.why': 'Why Stommarket24',
+  'why.1.t': '100% original', 'why.1.d': 'We work directly with verified suppliers. Factory packaging and seals.',
+  'why.2.t': 'Fresh expiry dates', 'why.2.d': 'We confirm the expiry date before shipping and can send batch photos.',
+  'why.3.t': 'Free delivery', 'why.3.d': 'Free delivery across Armenia and Georgia. Pay cash on delivery.',
+  'why.4.t': 'Expert advice', 'why.4.d': 'We help you pick the right material for your case and budget.',
+  'how.title': 'How to order', 'how.1': 'Choose products in the catalog', 'how.2': 'Check out — no registration',
+  'how.3': 'We confirm price and timing by phone', 'how.4': 'Receive your order and pay in cash',
+  'insta.title': 'Follow us on Instagram', 'insta.text': 'New arrivals, material reviews and offers at @stommarket24_', 'insta.cta': 'Follow',
+  'callback.title': "Can't find a material?", 'callback.text': "Leave your number and we'll source it for you.",
+  'callback.name': 'Your name', 'callback.phone': 'Phone', 'callback.send': 'Call me back', 'callback.ok': "Thank you! We'll be in touch soon.",
+  'catalog.title': 'Catalog', 'catalog.all': 'All products', 'catalog.brands': 'Brands', 'catalog.sort': 'Sort',
+  'sort.popular': 'Popular', 'sort.new': 'Newest', 'sort.price_asc': 'Price: low to high', 'sort.price_desc': 'Price: high to low', 'sort.name': 'Name',
+  'catalog.empty': "Nothing found. Message us and we'll source it.", 'catalog.found': 'Found', 'catalog.reset': 'Reset',
+  'catalog.filters': 'Filters', 'catalog.soon': 'Soon',
+  'p.priceRequest': 'Price on request', 'p.add': 'Add to cart', 'p.added': 'Added', 'p.inStock': 'In stock', 'p.onOrder': 'On order',
+  'p.out': 'Out of stock', 'p.new': 'New', 'p.hit': 'Hit', 'p.brand': 'Brand', 'p.category': 'Category', 'p.specs': 'Specifications',
+  'p.description': 'Description', 'p.related': 'Related products', 'p.instagram': 'View on Instagram', 'p.qty': 'Quantity',
+  'p.original': 'Original product', 'p.freeDelivery': 'Free delivery in AM & GE', 'p.cash': 'Cash on delivery', 'p.notFound': 'Product not found',
+  'cart.title': 'Cart', 'cart.empty': 'Your cart is empty', 'cart.emptyText': 'Add products from the catalog.',
+  'cart.total': 'Total', 'cart.checkout': 'Checkout', 'cart.continue': 'Continue shopping', 'cart.remove': 'Remove',
+  'cart.priceNote': 'Our manager will confirm "on request" prices by phone.', 'cart.delivery': 'Delivery', 'cart.free': 'Free',
+  'co.title': 'Checkout', 'co.contact': 'Contact details', 'co.deliveryT': 'Delivery', 'co.paymentT': 'Payment',
+  'co.name': 'Full name', 'co.phone': 'Phone', 'co.email': 'Email (optional)', 'co.clinic': 'Clinic (optional)',
+  'co.country': 'Country', 'co.city': 'City', 'co.address': 'Address', 'co.comment': 'Order comment',
+  'co.AM': 'Armenia', 'co.GE': 'Georgia', 'co.cash': 'Cash on delivery', 'co.cashText': 'Pay the courier after checking your order.',
+  'co.onlineSoon': 'Online card payment — coming soon', 'co.submit': 'Place order', 'co.sending': 'Sending…',
+  'co.required': 'Required', 'co.invalidPhone': 'Check the phone number', 'co.error': 'Could not place the order. Please try again.',
+  'co.summary': 'Your order',
+  'done.title': 'Thank you for your order!', 'done.text': 'Your order number', 'done.next': "We'll contact you shortly to confirm the order and delivery time.",
+  'done.home': 'Home', 'done.track': 'Check status',
+  'track.title': 'Order status', 'track.number': 'Order number', 'track.phone': 'Phone used for the order', 'track.check': 'Check',
+  'track.notFound': 'Order not found. Check the number and phone.',
+  'status.new': 'New', 'status.confirmed': 'Confirmed', 'status.shipped': 'On the way', 'status.delivered': 'Delivered', 'status.cancelled': 'Cancelled',
+  'footer.about': 'Original dental materials for clinics and dentists. Armenia and Georgia.',
+  'footer.shop': 'Shop', 'footer.help': 'Customers', 'footer.follow': 'Social', 'footer.rights': 'All rights reserved.',
+  'delivery.title': 'Delivery & payment',
+  'delivery.text': 'Free delivery across Armenia and Georgia. After you order, our manager will call to confirm availability, price and a convenient time. Pay the courier in cash on delivery. Online card payment is coming soon.',
+  'notFound': 'Page not found',
+};
+
+const hy = {
+  ...en,
+  'nav.catalog': 'Կատալոգ', 'nav.brands': 'Բրենդներ', 'nav.delivery': 'Առաքում', 'nav.about': 'Մեր մասին', 'nav.contacts': 'Կապ',
+  'nav.track': 'Պատվերի կարգավիճակ', 'nav.cart': 'Զամբյուղ', 'search.placeholder': 'Որոնում՝ կոմպոզիտ, AH Plus, Kerr…',
+  'top.note': 'Անվճար առաքում Հայաստանում և Վրաստանում · Միայն օրիգինալ',
+  'hero.kicker': 'Ստոմատոլոգիական նյութեր', 'hero.title1': 'Օրիգինալ', 'hero.title2': 'նյութեր', 'hero.title3': 'ձեր կլինիկայի համար',
+  'hero.text': 'Կոմպոզիտներ, ադհեզիվներ, էնդոդոնտիա և սպիտակեցում համաշխարհային բրենդներից։ Պատվիրեք առցանց՝ անվճար առաքմամբ Հայաստանում և Վրաստանում։',
+  'hero.cta': 'Դիտել կատալոգը', 'hero.cta2': 'Գրել Direct',
+  'stats.clients': 'գոհ հաճախորդ', 'stats.original': 'օրիգինալ արտադրանք', 'stats.delivery': 'առաքում AM և GE',
+  'home.categories': 'Կատեգորիաներ', 'home.featured': 'Վաճառքի հիթեր', 'home.featuredText': 'Ինչ են ամենաշատը պատվիրում ատամնաբույժները',
+  'home.all': 'Տեսնել բոլորը', 'home.brands': 'Վստահելի բրենդներ', 'home.why': 'Ինչու Stommarket24',
+  'why.1.t': 'Միայն օրիգինալ', 'why.1.d': 'Աշխատում ենք ստուգված մատակարարների հետ։ Գործարանային փաթեթավորում։',
+  'why.2.t': 'Թարմ պիտանելիության ժամկետ', 'why.2.d': 'Ժամկետը կհայտնենք մինչ առաքումը։',
+  'why.3.t': 'Անվճար առաքում', 'why.3.d': 'Անվճար առաքում Հայաստանում և Վրաստանում։ Վճարում կանխիկ՝ ստանալիս։',
+  'why.4.t': 'Խորհրդատվություն', 'why.4.d': 'Կօգնենք ընտրել ճիշտ նյութը։',
+  'how.title': 'Ինչպես պատվիրել', 'how.1': 'Ընտրեք ապրանքները', 'how.2': 'Ձևակերպեք պատվերը՝ առանց գրանցման',
+  'how.3': 'Կհաստատենք գինը հեռախոսով', 'how.4': 'Ստացեք և վճարեք կանխիկ',
+  'insta.title': 'Մենք Instagram-ում', 'insta.text': 'Նորույթներ և ակցիաներ՝ @stommarket24_', 'insta.cta': 'Հետևել',
+  'callback.title': 'Չգտա՞ք անհրաժեշտ նյութը', 'callback.text': 'Թողեք ձեր համարը, և մենք կգտնենք այն։',
+  'callback.name': 'Ձեր անունը', 'callback.phone': 'Հեռախոս', 'callback.send': 'Զանգահարեք ինձ', 'callback.ok': 'Շնորհակալություն։ Շուտով կկապվենք։',
+  'catalog.title': 'Կատալոգ', 'catalog.all': 'Բոլոր ապրանքները', 'catalog.brands': 'Բրենդներ', 'catalog.sort': 'Դասավորել',
+  'sort.popular': 'Հանրաճանաչ', 'sort.new': 'Նորույթներ', 'sort.price_asc': 'Գինը՝ աճման կարգով', 'sort.price_desc': 'Գինը՝ նվազման կարգով', 'sort.name': 'Անվանում',
+  'catalog.empty': 'Ոչինչ չի գտնվել։', 'catalog.found': 'Գտնվել է', 'catalog.reset': 'Զրոյացնել', 'catalog.filters': 'Ֆիլտրեր', 'catalog.soon': 'Շուտով',
+  'p.priceRequest': 'Գինը՝ ըստ հարցման', 'p.add': 'Զամբյուղ', 'p.added': 'Ավելացված է', 'p.inStock': 'Առկա է', 'p.onOrder': 'Պատվերով',
+  'p.out': 'Առկա չէ', 'p.new': 'Նոր', 'p.hit': 'Հիթ', 'p.brand': 'Բրենդ', 'p.category': 'Կատեգորիա', 'p.specs': 'Բնութագրեր',
+  'p.description': 'Նկարագրություն', 'p.related': 'Նմանատիպ ապրանքներ', 'p.instagram': 'Դիտել Instagram-ում', 'p.qty': 'Քանակ',
+  'p.original': 'Օրիգինալ արտադրանք', 'p.freeDelivery': 'Անվճար առաքում AM և GE', 'p.cash': 'Կանխիկ վճարում ստանալիս', 'p.notFound': 'Ապրանքը չի գտնվել',
+  'cart.title': 'Զամբյուղ', 'cart.empty': 'Զամբյուղը դատարկ է', 'cart.emptyText': 'Ավելացրեք ապրանքներ կատալոգից։',
+  'cart.total': 'Ընդամենը', 'cart.checkout': 'Ձևակերպել պատվերը', 'cart.continue': 'Շարունակել գնումները', 'cart.remove': 'Հեռացնել',
+  'cart.priceNote': '«Ըստ հարցման» գները մենեջերը կհաստատի հեռախոսով։', 'cart.delivery': 'Առաքում', 'cart.free': 'Անվճար',
+  'co.title': 'Պատվերի ձևակերպում', 'co.contact': 'Կոնտակտային տվյալներ', 'co.deliveryT': 'Առաքում', 'co.paymentT': 'Վճարում',
+  'co.name': 'Անուն ազգանուն', 'co.phone': 'Հեռախոս', 'co.email': 'Email (ըստ ցանկության)', 'co.clinic': 'Կլինիկա (ըստ ցանկության)',
+  'co.country': 'Երկիր', 'co.city': 'Քաղաք', 'co.address': 'Հասցե', 'co.comment': 'Մեկնաբանություն',
+  'co.AM': 'Հայաստան', 'co.GE': 'Վրաստան', 'co.cash': 'Կանխիկ՝ ստանալիս', 'co.cashText': 'Վճարեք առաքիչին պատվերը ստուգելուց հետո։',
+  'co.onlineSoon': 'Առցանց վճարում քարտով՝ շուտով', 'co.submit': 'Հաստատել պատվերը', 'co.sending': 'Ուղարկվում է…',
+  'co.required': 'Լրացրեք դաշտը', 'co.invalidPhone': 'Ստուգեք հեռախոսահամարը', 'co.error': 'Չհաջողվեց ձևակերպել պատվերը։', 'co.summary': 'Ձեր պատվերը',
+  'done.title': 'Շնորհակալություն պատվերի համար', 'done.text': 'Ձեր պատվերի համարը', 'done.next': 'Շուտով կկապվենք ձեզ հետ՝ պատվերը հաստատելու համար։',
+  'done.home': 'Գլխավոր', 'done.track': 'Ստուգել կարգավիճակը',
+  'track.title': 'Պատվերի կարգավիճակ', 'track.number': 'Պատվերի համար', 'track.phone': 'Հեռախոսահամար', 'track.check': 'Ստուգել',
+  'track.notFound': 'Պատվերը չի գտնվել։',
+  'status.new': 'Նոր', 'status.confirmed': 'Հաստատված', 'status.shipped': 'Ճանապարհին', 'status.delivered': 'Առաքված', 'status.cancelled': 'Չեղարկված',
+  'footer.about': 'Օրիգինալ ստոմատոլոգիական նյութեր կլինիկաների և բժիշկների համար։ Հայաստան և Վրաստան։',
+  'footer.shop': 'Խանութ', 'footer.help': 'Գնորդներին', 'footer.follow': 'Սոցցանցեր', 'footer.rights': 'Բոլոր իրավունքները պաշտպանված են։',
+  'delivery.title': 'Առաքում և վճարում',
+  'delivery.text': 'Անվճար առաքում Հայաստանում և Վրաստանում։ Պատվերից հետո մենեջերը կզանգահարի՝ հաստատելու գինը և ժամը։ Վճարումը՝ կանխիկ առաքիչին։ Առցանց վճարումը շուտով։',
+  'notFound': 'Էջը չի գտնվել',
+};
+
+
+const PATHS = {
+  tooth: 'M12 3c-1.6-1.2-3.6-1.4-5.2-.6C4.4 3.6 4 6.8 4.8 9.6c.8 2.4 1.2 4.8 1.6 6.8.4 1.2 1.6 1.6 2 .4l1.2-3.6c.4-1.2 2-1.2 2.4 0l1.2 3.6c.4 1.2 1.6.8 2-.4.4-2 .8-4.4 1.6-6.8.8-2.8.4-6-2-7.2C13.2 1.6 11.2 1.8 12 3z',
+  root: 'M12 2c-3 0-6 2-6 6 0 2 1 3 1 5l1 7c.2 1.2 1.8 1.2 2 0l1-5 1 5c.2 1.2 1.8 1.2 2 0l1-7c0-2 1-3 1-5 0-4-3-6-6-6zM12 8v6',
+  palette: 'M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 005-5c0-4.4-4-7.8-9-7.8zM7.5 12a1 1 0 110-2 1 1 0 010 2zm3-4a1 1 0 110-2 1 1 0 010 2zm5 0a1 1 0 110-2 1 1 0 010 2z',
+  drop: 'M12 3s-6 6.5-6 11a6 6 0 0012 0c0-4.5-6-11-6-11z',
+  sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',
+  layers: 'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17l9 5 9-5',
+  flask: 'M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7.5 15h9',
+  gauge: 'M12 14l4-4M3.5 17a9 9 0 1117 0',
+  tool: 'M4 20l7-7M14 4l6 6-4 4-6-6zM9 9l6 6',
+  brace: 'M3 9h18M3 15h18M7 6v12M12 6v12M17 6v12',
+  camera: 'M4 7h3l2-3h6l2 3h3v12H4zM12 17a4 4 0 100-8 4 4 0 000 8z',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  book: 'M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z',
+  cart: 'M3 4h2l2.4 11.2a2 2 0 002 1.6h7.8a2 2 0 002-1.6L21 8H6M9 21h.01M18 21h.01',
+  search: 'M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.3-4.3',
+  check: 'M5 12l5 5L20 7',
+  truck: 'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z',
+  cash: 'M3 7h18v10H3zM12 15a3 3 0 100-6 3 3 0 000 6zM6 10v4M18 10v4',
+  chat: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.4A8 8 0 1121 12z',
+  instagram: 'M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zM12 16a4 4 0 100-8 4 4 0 000 8zM17.5 6.5h.01',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  close: 'M6 6l12 12M18 6L6 18',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  minus: 'M5 12h14', plus: 'M12 5v14M5 12h14',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
+  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2',
+  box: 'M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10',
+};
+
+
+const DICTS = { ru, en, hy };
+export const INSTAGRAM = 'https://www.instagram.com/stommarket24_/';
+
+/* ---------- Language ---------- */
+export const lang = ['ru', 'hy', 'en'].includes(localStorage.getItem('sm24_lang')) ? localStorage.getItem('sm24_lang') : 'ru';
+document.documentElement.lang = lang;
+export const t = (k) => DICTS[lang][k] ?? ru[k] ?? k;
+export function setLang(l) { localStorage.setItem('sm24_lang', l); location.reload(); }
+
+/* ---------- Helpers ---------- */
+export function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+export const pick = (o, f) => o[`${f}_${lang}`] || o[`${f}_ru`] || o[`${f}_en`] || '';
+export const formatPrice = (n) => new Intl.NumberFormat('ru-RU').format(n) + ' ֏';
+export const icon = (name, size = 22) =>
+  `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[name] || PATHS.tooth}"/></svg>`;
+export const qs = (k) => new URLSearchParams(location.search).get(k);
+export const $ = (sel, root = document) => root.querySelector(sel);
+
+export class ApiError extends Error {
+  constructor(status, data) { super(data?.error || `HTTP ${status}`); this.status = status; this.data = data; }
+}
+export async function api(url, { method = 'GET', json, body } = {}) {
+  const headers = {};
+  if (json !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(json); }
+  const res = await fetch(url, { method, headers, body, credentials: 'same-origin' });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, data);
+  return data;
+}
+
+/* ---------- Cart (localStorage) ---------- */
+const CART_KEY = 'sm24_cart';
+export const cart = {
+  lines() { try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { return []; } },
+  save(lines) { localStorage.setItem(CART_KEY, JSON.stringify(lines)); updateCartBadge(true); },
+  add(p, qty = 1) {
+    const lines = this.lines();
+    const ex = lines.find((l) => l.id === p.id);
+    if (ex) ex.qty += qty;
+    else lines.push({ id: p.id, slug: p.slug, name: pick(p, 'name'), price: p.price, image: p.image, qty });
+    this.save(lines);
+  },
+  setQty(id, qty) { this.save(this.lines().map((l) => (l.id === id ? { ...l, qty: Math.max(1, Math.min(999, qty || 1)) } : l))); },
+  remove(id) { this.save(this.lines().filter((l) => l.id !== id)); },
+  clear() { this.save([]); },
+  count() { return this.lines().reduce((s, l) => s + l.qty, 0); },
+  total() { return this.lines().reduce((s, l) => s + (l.price || 0) * l.qty, 0); },
+  hasPriceRequests() { return this.lines().some((l) => l.price == null); },
+};
+function updateCartBadge(bump) {
+  const b = $('.cartbtn');
+  if (!b) return;
+  const n = cart.count();
+  b.querySelector('.cartbtn__n')?.remove();
+  if (n) b.insertAdjacentHTML('beforeend', `<span class="cartbtn__n">${n}</span>`);
+  if (bump) { b.classList.add('is-bump'); setTimeout(() => b.classList.remove('is-bump'), 450); }
+}
+
+/* ---------- Shared markup ---------- */
+export function productImage(src, alt, brand) {
+  if (src) return `<img class="pimg" src="${esc(src)}" alt="${esc(alt)}" loading="lazy">`;
+  return `<div class="pimg pimg--empty" role="img" aria-label="${esc(alt)}">${icon('tooth', 56)}${brand ? `<span>${esc(brand)}</span>` : ''}</div>`;
+}
+
+export function priceHtml(p, cls = 'price') {
+  if (p.price == null) return `<div class="${cls}"><span class="price__req">${t('p.priceRequest')}</span></div>`;
+  return `<div class="${cls}"><strong>${formatPrice(p.price)}</strong>${p.old_price ? `<s>${formatPrice(p.old_price)}</s>` : ''}</div>`;
+}
+
+export function badges(p) {
+  return `<div class="card__badges">${p.is_new ? `<span class="badge badge--lime">${t('p.new')}</span>` : ''}${p.is_featured ? `<span class="badge">${t('p.hit')}</span>` : ''}</div>`;
+}
+
+export function productCard(p) {
+  const name = pick(p, 'name');
+  const url = `/product.html?slug=${encodeURIComponent(p.slug)}`;
+  return `<article class="card">
+    <a href="${url}" class="card__media">${productImage(p.image, name, p.brand_name)}${badges(p)}</a>
+    <div class="card__body">
+      ${p.brand_name ? `<div class="card__brand">${esc(p.brand_name)}</div>` : ''}
+      <a href="${url}" class="card__title">${esc(name)}</a>
+      <p class="card__short">${esc(pick(p, 'short'))}</p>
+      <div class="card__foot">${priceHtml(p)}
+        <button class="btn btn--icon" data-add="${p.id}" ${p.stock === 'out' ? 'disabled' : ''} aria-label="${t('p.add')}" title="${t('p.add')}">${icon('cart', 20)}</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+/** Wires "add to cart" buttons rendered by productCard() inside root. */
+export function bindCards(root, products) {
+  root.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-add]');
+    if (!btn) return;
+    const p = products.find((x) => x.id === Number(btn.dataset.add));
+    if (!p) return;
+    cart.add(p);
+    btn.classList.add('is-added');
+    btn.innerHTML = icon('check', 20);
+    setTimeout(() => { btn.classList.remove('is-added'); btn.innerHTML = icon('cart', 20); }, 1400);
+  });
+}
+
+function headerHtml() {
+  const path = location.pathname;
+  const active = (p) => (path === p ? 'class="active"' : '');
+  return `
+  <div class="topbar"><div class="container topbar__in">
+    <span>${icon('truck', 16)} ${t('top.note')}</span>
+    <div class="langs">${['hy', 'ru', 'en'].map((l) => `<button data-lang="${l}" class="${l === lang ? 'is-active' : ''}">${l.toUpperCase()}</button>`).join('')}</div>
+  </div></div>
+  <header class="header"><div class="container header__in">
+    <a href="/" class="logo"><span class="logo__mark">${icon('tooth', 22)}</span><span class="logo__text">stommarket<b>24</b></span></a>
+    <nav class="nav">
+      <a href="/catalog.html" ${active('/catalog.html')}>${t('nav.catalog')}</a>
+      <a href="/delivery.html" ${active('/delivery.html')}>${t('nav.delivery')}</a>
+      <a href="/track.html" ${active('/track.html')}>${t('nav.track')}</a>
+      <form class="search search--mobile" action="/catalog.html"><input name="q" placeholder="${t('search.placeholder')}"></form>
+    </nav>
+    <form class="search" action="/catalog.html" role="search">${icon('search', 18)}<input name="q" value="${esc(qs('q') || '')}" placeholder="${t('search.placeholder')}" aria-label="${t('search.placeholder')}"></form>
+    <a class="header__ig" href="${INSTAGRAM}" target="_blank" rel="noreferrer" aria-label="Instagram">${icon('instagram')}</a>
+    <a href="/cart.html" class="cartbtn" aria-label="${t('nav.cart')}">${icon('cart')}</a>
+    <button class="burger" aria-label="menu">${icon('menu')}</button>
+  </div></header>`;
+}
+
+function footerHtml() {
+  return `<footer class="footer"><div class="container">
+    <div class="footer__big">stommarket<b>24</b></div>
+    <div class="footer__grid">
+      <div><p class="muted">${t('footer.about')}</p></div>
+      <div><h4>${t('footer.shop')}</h4><a href="/catalog.html">${t('nav.catalog')}</a><a href="/catalog.html?sort=new">${t('sort.new')}</a><a href="/cart.html">${t('nav.cart')}</a></div>
+      <div><h4>${t('footer.help')}</h4><a href="/delivery.html">${t('delivery.title')}</a><a href="/track.html">${t('nav.track')}</a></div>
+      <div><h4>${t('footer.follow')}</h4><a href="${INSTAGRAM}" target="_blank" rel="noreferrer">${icon('instagram', 18)} @stommarket24_</a><a href="${INSTAGRAM}" target="_blank" rel="noreferrer">${icon('chat', 18)} Direct</a></div>
+    </div>
+    <div class="footer__bottom"><span>© ${new Date().getFullYear()} Stommarket24. ${t('footer.rights')}</span><span>AM · GE</span></div>
+  </div></footer>`;
+}
+
+/** Renders header + footer around <main id="app"> and wires their behaviour. */
+export function layout() {
+  document.body.insertAdjacentHTML('afterbegin', headerHtml());
+  document.body.insertAdjacentHTML('beforeend', footerHtml());
+  updateCartBadge(false);
+  document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  const nav = $('.nav'), burger = $('.burger');
+  burger.addEventListener('click', () => { nav.classList.toggle('is-open'); burger.innerHTML = icon(nav.classList.contains('is-open') ? 'close' : 'menu'); });
+  const header = $('.header');
+  window.addEventListener('scroll', () => header.classList.toggle('is-scrolled', window.scrollY > 20), { passive: true });
+}
+
+let metaPromise;
+export const getMeta = () => (metaPromise ??= api('/api/meta'));
