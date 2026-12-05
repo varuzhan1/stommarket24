@@ -11,7 +11,7 @@ public final class Dtos {
             Long brandId, String brandSlug, String brandName,
             String nameRu, String nameHy, String nameEn, String shortRu, String shortHy, String shortEn,
             String descRu, String descHy, String descEn, List<Spec> specs,
-            Long price, Long oldPrice, StockStatus stock, Integer stockQty, String image, String instagramUrl,
+            Long price, Long oldPrice, StockStatus stock, StockStatus stockSetting, Integer stockQty, String image, String instagramUrl,
             boolean isFeatured, boolean isNew, boolean isActive) {
 
         public static ProductDto of(Product p) {
@@ -23,7 +23,7 @@ public final class Dtos {
                     b == null ? null : b.getId(), b == null ? null : b.getSlug(), b == null ? null : b.getName(),
                     p.getNameRu(), p.getNameHy(), p.getNameEn(), p.getShortRu(), p.getShortHy(), p.getShortEn(),
                     p.getDescRu(), p.getDescHy(), p.getDescEn(), List.copyOf(p.getSpecs()),
-                    p.getPrice(), p.getOldPrice(), p.effectiveStock(), p.getStockQty(), p.getImage(), p.getInstagramUrl(),
+                    p.getPrice(), p.getOldPrice(), p.effectiveStock(), p.getStock(), p.getStockQty(), p.getImage(), p.getInstagramUrl(),
                     p.isFeatured(), p.isNewArrival(), p.isActive());
         }
     }

@@ -26,7 +26,8 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
         body: JSON.stringify({ email: form.email.value, password: form.password.value }),
       });
-      if (res.ok) location.href = '/admin/';
+      const data = res.ok ? await res.json() : null;
+      if (data?.roles?.includes('ADMIN')) location.href = '/admin/';
       else document.getElementById('err').hidden = false;
     });
   </script>

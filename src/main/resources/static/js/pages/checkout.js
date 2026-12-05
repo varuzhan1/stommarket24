@@ -1,4 +1,4 @@
-import { API, ApiError, api, cart, esc, formatPrice, getMeta, icon, lang, layout, t, $ } from '../core.js';
+import { API, ApiError, api, cart, esc, formatPrice, getMeta, icon, lang, layout, stockErrorText, t, $ } from '../core.js';
 import { summaryHtml } from '../summary.js';
 
 layout();
@@ -92,9 +92,14 @@ form.addEventListener('submit', async (e) => {
     if (res.payment?.redirect_url) { location.href = res.payment.redirect_url; return; }
     location.href = `/order.html?number=${encodeURIComponent(res.number)}&phone=${encodeURIComponent(fd.phone)}`;
   } catch (err) {
-    if (err instanceof ApiError && err.data?.fields) {
+    const stockMsg = stockErrorText(err);
+    if (stockMsg) {
+      $('#fail').textContent = stockMsg;
+      $('#fail').hidden = false;
+    } else if (err instanceof ApiError && err.data?.fields) {
       showErrors(Object.fromEntries(Object.keys(err.data.fields).map((k) => [k, k === 'phone' ? t('co.invalidPhone') : t('co.required')])));
     } else {
+      $('#fail').textContent = t('co.error');
       $('#fail').hidden = false;
     }
     btn.disabled = false;

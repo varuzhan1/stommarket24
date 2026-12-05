@@ -181,6 +181,10 @@ const PATHS = {
   clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
   phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2',
   box: 'M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10',
+  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
+  users: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3.5a4 4 0 010 7M18 14a6 6 0 014 7',
+  logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
+  link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
 };
 
 
@@ -327,6 +331,7 @@ function headerHtml() {
     </nav>
     <form class="search" action="/catalog.html" role="search">${icon('search', 18)}<input name="q" value="${esc(qs('q') || '')}" placeholder="${t('search.placeholder')}" aria-label="${t('search.placeholder')}"></form>
     <a class="header__ig" href="${INSTAGRAM}" target="_blank" rel="noreferrer" aria-label="Instagram">${icon('instagram')}</a>
+    <a class="header__ig header__acc" href="/account.html" aria-label="${t('nav.account')}" title="${t('nav.account')}">${icon('user')}</a>
     <a href="/cart.html" class="cartbtn" aria-label="${t('nav.cart')}">${icon('cart')}</a>
     <button class="burger" aria-label="menu">${icon('menu')}</button>
   </div></header>`;
@@ -357,5 +362,27 @@ export function layout() {
   window.addEventListener('scroll', () => header.classList.toggle('is-scrolled', window.scrollY > 20), { passive: true });
 }
 
+/** Text for the backend's stock errors (409 insufficient_stock / unavailable). Null for other errors. */
+export function stockErrorText(err) {
+  const d = err?.data;
+  if (!d || (d.error !== 'insufficient_stock' && d.error !== 'unavailable')) return null;
+  const n = Number(d.available) || 0;
+  const name = d.product_name ? `«${d.product_name}»: ` : '';
+  return name + (n > 0 ? t('stock.left').replace('{n}', n) : t('stock.none'));
+}
+
 let metaPromise;
 export const getMeta = () => (metaPromise ??= api(API + '/meta'));
+
+Object.assign(ru, {
+  'nav.account': 'Личный кабинет', 'stock.left': 'В наличии осталось только {n} шт.', 'stock.none': 'товар закончился',
+  'p.addClinic': 'В корзину клиники', 'p.addedClinic': 'Добавлено в корзину клиники',
+});
+Object.assign(en, {
+  'nav.account': 'My account', 'stock.left': 'Only {n} pcs left in stock.', 'stock.none': 'out of stock',
+  'p.addClinic': 'Add to clinic cart', 'p.addedClinic': 'Added to the clinic cart',
+});
+Object.assign(hy, {
+  'nav.account': 'Անձնական էջ', 'stock.left': 'Պահեստում մնացել է ընդամենը {n} հատ։', 'stock.none': 'ապրանքը վերջացել է',
+  'p.addClinic': 'Կլինիկայի զամբյուղ', 'p.addedClinic': 'Ավելացվեց կլինիկայի զամբյուղ',
+});

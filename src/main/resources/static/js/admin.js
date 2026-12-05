@@ -80,10 +80,23 @@ async function orders(query) {
     d.hidden = !d.hidden;
   }));
   const patch = (id, body) => api(`${API}/admin/orders/${id}`, { method: 'PATCH', json: body });
-  view.querySelectorAll('[data-status]').forEach((s) => s.addEventListener('change', async () => {
-    await patch(s.dataset.status, { status: s.value });
-    s.className = `st st--${s.value.toLowerCase()}`;
-  }));
+  view.querySelectorAll('[data-status]').forEach((s) => {
+    let prev = s.value;
+    s.addEventListener('change', async () => {
+      try {
+        await patch(s.dataset.status, { status: s.value });
+        s.className = `st st--${s.value.toLowerCase()}`;
+        prev = s.value;
+        s.title = '';
+      } catch (e) {
+        // e.g. re-opening a cancelled order when its units were sold meanwhile
+        s.value = prev;
+        s.title = e.data?.error === 'insufficient_stock'
+          ? `Не хватает остатка: «${e.data.product_name}», доступно ${e.data.available} шт.` : 'Не удалось изменить статус';
+        s.classList.add('st--error');
+      }
+    });
+  });
   view.querySelectorAll('[data-pay]').forEach((s) => s.addEventListener('change', () => patch(s.dataset.pay, { payment_status: s.value })));
 }
 
@@ -95,14 +108,15 @@ async function products() {
       <input class="admin__search" id="q" placeholder="Поиск…">
       <a href="#/products/new" class="btn btn--lime">+ Добавить товар</a></div>
     <table class="table">
-      <thead><tr><th></th><th>Название</th><th>Категория</th><th>Цена, ֏</th><th>Наличие</th><th>На сайте</th></tr></thead>
+      <thead><tr><th></th><th>Название</th><th>Категория</th><th>Цена, ֏</th><th>Наличие</th><th>Остаток, шт.</th><th>На сайте</th></tr></thead>
       <tbody>${rows.map((p) => `
         <tr data-row="${esc(`${p.name_ru} ${p.brand_name || ''} ${p.sku || ''}`.toLowerCase())}">
           <td class="thumb">${productImage(p.image, '')}</td>
           <td><a href="#/products/${p.id}"><b>${esc(p.name_ru)}</b></a><br><small class="muted">${esc(p.brand_name || '')}</small></td>
           <td>${esc(p.category_ru || '')}</td>
           <td><input class="inline-num" type="number" min="0" data-price="${p.id}" value="${p.price ?? ''}" placeholder="по запросу"></td>
-          <td><select data-stock="${p.id}">${options(STOCK, p.stock)}</select></td>
+          <td><select data-stock="${p.id}">${options(STOCK, p.stock_setting || p.stock)}</select></td>
+          <td><input class="inline-num" type="number" min="0" data-qty="${p.id}" value="${p.stock_qty ?? ''}" placeholder="не учит." title="Остаток, шт. Пусто — не учитывается"></td>
           <td><input type="checkbox" data-active="${p.id}" ${p.is_active ? 'checked' : ''}></td>
         </tr>`).join('')}</tbody>
     </table>`;
@@ -113,6 +127,7 @@ async function products() {
   });
   view.querySelectorAll('[data-price]').forEach((i) => i.addEventListener('change', () => put(i.dataset.price, { price: i.value })));
   view.querySelectorAll('[data-stock]').forEach((s) => s.addEventListener('change', () => put(s.dataset.stock, { stock: s.value })));
+  view.querySelectorAll('[data-qty]').forEach((i) => i.addEventListener('change', () => put(i.dataset.qty, { stock_qty: i.value })));
   view.querySelectorAll('[data-active]').forEach((c) => c.addEventListener('change', () => put(c.dataset.active, { is_active: c.checked })));
 }
 
@@ -157,7 +172,8 @@ async function productEdit(id) {
         </div>
         <label class="field"><span>Категория</span><select name="category_id"><option value="0">—</option>${cats.map((c) => `<option value="${c.id}" ${c.id === p.category_id ? 'selected' : ''}>${esc(c.name_ru)}</option>`).join('')}</select></label>
         <label class="field"><span>Бренд</span><select name="brand_id"><option value="0">—</option>${brands.map((b) => `<option value="${b.id}" ${b.id === p.brand_id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>
-        <label class="field"><span>Наличие</span><select name="stock">${options(STOCK, p.stock)}</select></label>
+        <label class="field"><span>Наличие</span><select name="stock">${options(STOCK, p.stock_setting || p.stock)}</select></label>
+        <label class="field"><span>Остаток на складе, шт.</span><input name="stock_qty" type="number" min="0" value="${p.stock_qty ?? ''}" placeholder="не учитывается"><small class="muted">Пусто — остаток не учитывается. Если указать число, сайт не даст заказать больше, чем есть.</small></label>
         <label class="field"><span>Артикул</span><input name="sku" value="${v('sku')}"></label>
         <label class="field"><span>Ссылка на пост в Instagram</span><input name="instagram_url" value="${v('instagram_url')}"></label>
         <label class="check"><input type="checkbox" name="is_active" ${p.is_active ? 'checked' : ''}> Показывать на сайте</label>
@@ -205,7 +221,7 @@ async function productEdit(id) {
     const f = form.elements;
     const body = {
       sku: f.sku.value, image: f.image.value, instagram_url: f.instagram_url.value,
-      price: f.price.value, old_price: f.old_price.value, stock: f.stock.value,
+      price: f.price.value, old_price: f.old_price.value, stock: f.stock.value, stock_qty: f.stock_qty.value,
       category_id: Number(f.category_id.value), brand_id: Number(f.brand_id.value),
       is_active: f.is_active.checked, is_featured: f.is_featured.checked, is_new: f.is_new.checked, specs,
     };
@@ -289,6 +305,7 @@ async function route() {
 }
 window.addEventListener('hashchange', route);
 try {
-  await api(`${API}/auth/me`);
-  route();
+  const who = await api(`${API}/auth/me`);
+  if (!who.roles?.includes('ADMIN')) location.href = '/admin/login.html'; // a customer session is not an admin
+  else route();
 } catch { /* redirected to login */ }

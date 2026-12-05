@@ -61,3 +61,26 @@ $('#add').addEventListener('click', (e) => {
   setTimeout(() => (btn.innerHTML = `${icon('cart', 18)} ${t('p.add')}`), 1600);
 });
 if (data.related.length) bindCards($('#related'), data.related);
+
+// Members of a clinic can also put the product into the clinic's shared cart.
+api(`${API}/account/me`).then((me) => {
+  const clinics = me.clinics || [];
+  if (!clinics.length || p.stock === 'out') return;
+  const sel = clinics.length > 1
+    ? `<select id="clinicSel" class="clinic-sel">${clinics.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>` : '';
+  $('.pdp__buy').insertAdjacentHTML('beforeend', `${sel}<button class="btn btn--ghost-dark btn--lg" id="addClinic">${icon('users', 18)} ${t('p.addClinic')}</button>`);
+  $('#addClinic').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const clinicId = $('#clinicSel')?.value || clinics[0].id;
+    btn.disabled = true;
+    try {
+      await api(`${API}/clinics/${clinicId}/cart/items`, { method: 'POST', json: { id: p.id, qty: Math.max(1, Number(qtyInput.value) || 1) } });
+      btn.innerHTML = `${icon('check', 18)} ${t('p.addedClinic')}`;
+      setTimeout(() => (btn.innerHTML = `${icon('users', 18)} ${t('p.addClinic')}`), 1800);
+    } catch {
+      btn.innerHTML = `${icon('close', 18)} ${t('co.error')}`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}).catch(() => {});
