@@ -1,0 +1,4 @@
+# Keep the Maven wrapper runnable in Git Bash / Linux / macOS even with core.autocrlf=true on Windows
+mvnw text eol=lf
+*.sh text eol=lf
+*.cmd text eol=crlf
