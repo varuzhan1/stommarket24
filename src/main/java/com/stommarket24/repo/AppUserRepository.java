@@ -1,10 +1,23 @@
 package com.stommarket24.repo;
 
 import com.stommarket24.domain.AppUser;
+import com.stommarket24.domain.UserStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import java.util.List;
 import java.util.Optional;
 
 public interface AppUserRepository extends JpaRepository<AppUser, Long> {
     Optional<AppUser> findByEmailIgnoreCase(String email);
     boolean existsByEmailIgnoreCase(String email);
+    /** Phone search only finds confirmed numbers: an unconfirmed one could belong to anybody. */
+    List<AppUser> findByPhoneAndStatus(String phone, UserStatus status);
+    boolean existsByPhoneAndStatusAndIdNot(String phone, UserStatus status, Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from AppUser u where u.id = :id")
+    Optional<AppUser> lockById(@Param("id") Long id);
 }

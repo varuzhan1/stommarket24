@@ -61,24 +61,32 @@ class ClinicFlowTest {
         p.setStockQty(100);
         products.save(p);
 
-        // invite + join
-        String token = json.readTree(mvc.perform(post("/api/v1/clinics/" + clinicId + "/invites").session(owner)
-                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString()).get("token").asText();
+        // owner finds a registered user and invites them; the invitation arrives as a notification
         MockHttpSession doctor = register("CUSTOMER", null);
         MockHttpSession outsider = register("CUSTOMER", null);
-        mvc.perform(post("/api/v1/clinics/join").session(doctor).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"token\":\"" + token + "\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.role").value("DOCTOR"));
-        mvc.perform(post("/api/v1/clinics/join").session(outsider).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"token\":\"" + token + "\"}")).andExpect(status().isGone());   // single-use
+        JsonNode doctorMe = get(doctor, "/api/v1/account/me");
+        JsonNode found = get(owner, "/api/v1/clinics/" + clinicId + "/user-search?q=" + doctorMe.get("email").asText());
+        assertEquals(doctorMe.get("id").asLong(), found.get(0).get("id").asLong());
+        mvc.perform(post("/api/v1/clinics/" + clinicId + "/invitations").session(owner).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"user_id\":" + doctorMe.get("id").asLong() + "}")).andExpect(status().isCreated());
+        JsonNode note = get(doctor, "/api/v1/account/notifications");
+        assertEquals(1, note.get("unread").asInt());
+        assertEquals("CLINIC_INVITATION", note.get("items").get(0).get("type").asText());
+        long invId = note.get("items").get(0).get("invitation").get("id").asLong();
+        mvc.perform(post("/api/v1/account/invitations/" + invId + "/accept").session(outsider)).andExpect(status().isNotFound());
+        mvc.perform(post("/api/v1/account/invitations/" + invId + "/accept").session(doctor))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACCEPTED"));
+        mvc.perform(post("/api/v1/account/invitations/" + invId + "/accept").session(doctor)).andExpect(status().isConflict());
+        assertEquals("DOCTOR", get(doctor, "/api/v1/account/me").get("clinics").get(0).get("role").asText());
+        assertEquals("INVITATION_ACCEPTED", get(owner, "/api/v1/account/notifications").get("items").get(0).get("type").asText());
 
         // doctor adds, can't order or invite
         mvc.perform(post("/api/v1/clinics/" + clinicId + "/cart/items").session(doctor).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"id\":" + p.getId() + ",\"qty\":3}")).andExpect(status().isCreated());
         mvc.perform(post("/api/v1/clinics/" + clinicId + "/cart/checkout").session(doctor).contentType(MediaType.APPLICATION_JSON)
                 .content(DELIVERY)).andExpect(status().isForbidden()).andExpect(jsonPath("$.error").value("only_owner"));
-        mvc.perform(post("/api/v1/clinics/" + clinicId + "/invites").session(doctor).contentType(MediaType.APPLICATION_JSON)
-                .content("{}")).andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/clinics/" + clinicId + "/invitations").session(doctor).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"user_id\":" + get(outsider, "/api/v1/account/me").get("id").asLong() + "}")).andExpect(status().isForbidden());
 
         // outsiders and guests see nothing
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/clinics/" + clinicId + "/cart")
@@ -86,10 +94,13 @@ class ClinicFlowTest {
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/clinics/" + clinicId + "/cart"))
                 .andExpect(status().isUnauthorized());
 
-        // owner sees the doctor's line and places the order
+        // owner sees the doctor's line; the first order needs a confirmed phone (NEW -> VERIFIED)
         JsonNode cart = get(owner, "/api/v1/clinics/" + clinicId + "/cart");
         assertEquals(3, cart.get("items").get(0).get("qty").asInt());
         assertEquals(true, cart.get("can_checkout").asBoolean());
+        mvc.perform(post("/api/v1/clinics/" + clinicId + "/cart/checkout").session(owner).contentType(MediaType.APPLICATION_JSON)
+                .content(DELIVERY)).andExpect(status().isForbidden()).andExpect(jsonPath("$.error").value("phone_verification_required"));
+        TestPhones.verify(mvc, json, owner);
         mvc.perform(post("/api/v1/clinics/" + clinicId + "/cart/checkout").session(owner).contentType(MediaType.APPLICATION_JSON)
                 .content(DELIVERY)).andExpect(status().isCreated()).andExpect(jsonPath("$.number").exists());
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/clinics/" + clinicId + "/cart").session(doctor))

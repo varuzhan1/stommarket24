@@ -14,6 +14,8 @@ public class AppUser {
     private String phone;
     @Enumerated(EnumType.STRING) @Column(nullable = false) private AccountType accountType = AccountType.CUSTOMER;
     @Column(nullable = false) private LocalDateTime createdAt = LocalDateTime.now();
+    @Enumerated(EnumType.STRING) @Column(nullable = false) private UserStatus status = UserStatus.NEW;
+    private LocalDateTime phoneVerifiedAt;
 
     protected AppUser() {}
     public AppUser(String email, String passwordHash, String name, String phone, AccountType type) {
@@ -26,7 +28,11 @@ public class AppUser {
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getPhone() { return phone; }
-    public void setPhone(String phone) { this.phone = phone; }
     public AccountType getAccountType() { return accountType; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public UserStatus getStatus() { return status; }
+    public LocalDateTime getPhoneVerifiedAt() { return phoneVerifiedAt; }
+    public boolean isVerified() { return status == UserStatus.VERIFIED; }
+    /** The only way to become VERIFIED: a confirmed SMS code for this phone. */
+    public void verifyPhone(String phone) { this.phone = phone; this.status = UserStatus.VERIFIED; this.phoneVerifiedAt = LocalDateTime.now(); }
 }

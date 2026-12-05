@@ -5,6 +5,7 @@ import com.stommarket24.repo.OrderRepository;
 import com.stommarket24.service.AccountService;
 import com.stommarket24.service.ClinicService;
 import com.stommarket24.service.GroupCartService;
+import com.stommarket24.service.InvitationService;
 import com.stommarket24.service.OrderService;
 import com.stommarket24.web.Dtos.OrderRequest;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,9 +24,11 @@ public class ClinicController {
     private final ClinicService clinics;
     private final GroupCartService carts;
     private final OrderRepository orders;
+    private final InvitationService invitations;
 
-    public ClinicController(AccountService accounts, ClinicService clinics, GroupCartService carts, OrderRepository orders) {
-        this.accounts = accounts; this.clinics = clinics; this.carts = carts; this.orders = orders;
+    public ClinicController(AccountService accounts, ClinicService clinics, GroupCartService carts, OrderRepository orders,
+                            InvitationService invitations) {
+        this.accounts = accounts; this.clinics = clinics; this.carts = carts; this.orders = orders; this.invitations = invitations;
     }
 
     @GetMapping
@@ -50,21 +53,36 @@ public class ClinicController {
         return Map.of("id", id, "name", me.getClinic().getName(), "my_role", me.getRole(), "members", members);
     }
 
-    @PostMapping("/{id}/invites")
+    /* ---------- invitations (owner) ---------- */
+
+    /** Exact e-mail or confirmed phone. Returns masked e-mails only. */
+    @GetMapping("/{id}/user-search")
+    List<Map<String, Object>> search(@PathVariable Long id, @RequestParam("q") String q, Authentication auth) {
+        return invitations.search(accounts.current(auth), id, q).stream().map(f -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", f.user().getId());
+            m.put("name", f.user().getName());
+            m.put("email", AccountController.maskEmail(f.user().getEmail()));
+            m.put("member", f.member());
+            m.put("invitation_status", f.invitation());
+            return m;
+        }).toList();
+    }
+
+    @GetMapping("/{id}/invitations")
+    List<Map<String, Object>> invitations(@PathVariable Long id, Authentication auth) {
+        return invitations.forClinic(accounts.current(auth), id).stream().map(AccountController::invitation).toList();
+    }
+
+    @PostMapping("/{id}/invitations")
     @ResponseStatus(HttpStatus.CREATED)
-    Map<String, Object> invite(@PathVariable Long id, @RequestBody(required = false) Map<String, String> body, Authentication auth) {
-        ClinicInvite i = clinics.invite(accounts.current(auth), id, body == null ? null : body.get("email"));
-        return invite(i);
+    Map<String, Object> invite(@PathVariable Long id, @RequestBody Map<String, Long> body, Authentication auth) {
+        return AccountController.invitation(invitations.invite(accounts.current(auth), id, body.get("user_id")));
     }
 
-    @GetMapping("/{id}/invites")
-    List<Map<String, Object>> invites(@PathVariable Long id, Authentication auth) {
-        return clinics.openInvites(accounts.current(auth), id).stream().map(ClinicController::invite).toList();
-    }
-
-    @PostMapping("/join")
-    Map<String, Object> join(@RequestBody Map<String, String> body, Authentication auth) {
-        return AccountController.membership(clinics.join(accounts.current(auth), body.get("token")));
+    @DeleteMapping("/{id}/invitations/{invitationId}")
+    Map<String, Object> cancel(@PathVariable Long id, @PathVariable Long invitationId, Authentication auth) {
+        return AccountController.invitation(invitations.cancel(accounts.current(auth), id, invitationId));
     }
 
     @DeleteMapping("/{id}/members/{userId}")
@@ -136,14 +154,5 @@ public class ClinicController {
         CustomerOrder o = c.order();
         return Map.of("number", o.getNumber(), "total", o.getTotal(), "currency", o.getCurrency(),
                 "has_price_requests", o.isHasPriceRequests());
-    }
-
-    private static Map<String, Object> invite(ClinicInvite i) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("token", i.getToken());
-        m.put("link", "/account.html?invite=" + i.getToken());
-        m.put("email", i.getEmail());
-        m.put("expires_at", i.getExpiresAt());
-        return m;
     }
 }

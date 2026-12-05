@@ -3,6 +3,7 @@ package com.stommarket24.service;
 import com.stommarket24.domain.*;
 import com.stommarket24.payment.PaymentProvider;
 import com.stommarket24.payment.PaymentRegistry;
+import com.stommarket24.repo.AppUserRepository;
 import com.stommarket24.repo.OrderRepository;
 import com.stommarket24.repo.ProductRepository;
 import com.stommarket24.web.ApiException;
@@ -30,11 +31,12 @@ public class OrderService {
     private final OrderRepository orders;
     private final ProductRepository products;
     private final PaymentRegistry payments;
+    private final AppUserRepository users;
     private final String currency;
 
-    public OrderService(OrderRepository orders, ProductRepository products, PaymentRegistry payments,
+    public OrderService(OrderRepository orders, ProductRepository products, PaymentRegistry payments, AppUserRepository users,
                         @Value("${app.currency:AMD}") String currency) {
-        this.orders = orders; this.products = products; this.payments = payments; this.currency = currency;
+        this.orders = orders; this.products = products; this.payments = payments; this.users = users; this.currency = currency;
     }
 
     public record Created(CustomerOrder order, PaymentProvider.PaymentResult payment) {}
@@ -50,6 +52,12 @@ public class OrderService {
      */
     @Transactional
     public Created create(OrderRequest r, Long userId, Long clinicId) {
+        // A signed-in customer must confirm the phone once before the first order (NEW -> VERIFIED).
+        // Checked here, in the one place every order goes through (own checkout and the clinic's group checkout).
+        if (userId != null) {
+            AppUser u = users.findById(userId).orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "customers_only"));
+            if (!u.isVerified()) throw new ApiException(HttpStatus.FORBIDDEN, Map.of("error", "phone_verification_required", "status", u.getStatus()));
+        }
         Map<String, String> errors = new LinkedHashMap<>();
         String name = clean(r.name(), 120), phone = clean(r.phone(), 40), city = clean(r.city(), 80), address = clean(r.address(), 300);
         String country = r.country() != null && COUNTRIES.contains(r.country()) ? r.country() : null;

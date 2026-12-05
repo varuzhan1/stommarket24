@@ -71,15 +71,15 @@ public class AccountService {
         return users.findByEmailIgnoreCase(auth.getName()).map(AppUser::getId).orElse(null);
     }
 
+    /** Name only. The phone changes only through SMS confirmation ({@link PhoneVerificationService}). */
     @Transactional
-    public AppUser updateProfile(AppUser u, String name, String phone) {
+    public AppUser updateProfile(AppUser u, String name) {
         AppUser fresh = users.findById(u.getId()).orElseThrow();
         if (name != null) {
             String n = clean(name, 120);
             if (n == null) throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("error", "validation", "fields", Map.of("name", "required")));
             fresh.setName(n);
         }
-        if (phone != null) fresh.setPhone(clean(phone, 40));
         return fresh;
     }
 }
