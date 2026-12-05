@@ -20,6 +20,7 @@ else
 fi
 if [ "$domain" != "${SITE_DOMAIN:-}" ]; then
   sed -i "s|^SITE_DOMAIN=.*|SITE_DOMAIN=$domain|" .env
+  export SITE_DOMAIN="$domain"   # the exported (old) value would override .env for docker compose
   echo "$(date -Is) site address: https://$domain"
   changed=1
 fi
