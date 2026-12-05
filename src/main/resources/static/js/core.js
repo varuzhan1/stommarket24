@@ -318,7 +318,7 @@ function headerHtml() {
     <div class="langs">${['hy', 'ru', 'en'].map((l) => `<button data-lang="${l}" class="${l === lang ? 'is-active' : ''}">${l.toUpperCase()}</button>`).join('')}</div>
   </div></div>
   <header class="header"><div class="container header__in">
-    <a href="/" class="logo"><span class="logo__mark">${icon('tooth', 22)}</span><span class="logo__text">stommarket<b>24</b></span></a>
+    <a href="/" class="logo"><img class="logo__img" src="/logo.svg" alt="" width="42" height="42"><span class="logo__text">stommarket<b>24</b></span></a>
     <nav class="nav">
       <a href="/catalog.html" ${active('/catalog.html')}>${t('nav.catalog')}</a>
       <a href="/delivery.html" ${active('/delivery.html')}>${t('nav.delivery')}</a>

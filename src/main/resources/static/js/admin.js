@@ -21,7 +21,7 @@ const NAV = [['#/', 'gauge', 'Обзор'], ['#/orders', 'box', 'Заказы'],
 function side() {
   const h = location.hash || '#/';
   document.getElementById('side').innerHTML = `
-    <div class="logo"><span class="logo__mark">${icon('tooth', 20)}</span><span class="logo__text">admin<b>24</b></span></div>
+    <div class="logo"><img class="logo__img" src="/logo.svg" alt="" width="38" height="38"><span class="logo__text">admin<b>24</b></span></div>
     ${NAV.map(([href, ic, label]) => `<a href="${href}" class="${(href === '#/' ? h === '#/' : h.startsWith(href)) ? 'active' : ''}">${icon(ic, 18)} ${label}</a>`).join('')}
     <div class="admin__spacer"></div>
     <a href="/" target="_blank">${icon('arrow', 18)} Открыть сайт</a>
