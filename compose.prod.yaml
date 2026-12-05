@@ -39,7 +39,7 @@ services:
       SERVER_SERVLET_SESSION_COOKIE_SECURE: "true"
     volumes:
       - uploads:/data/uploads
-    mem_limit: 1g
+    mem_limit: ${APP_MEM_LIMIT:-1g}
 
   caddy:
     image: caddy:2

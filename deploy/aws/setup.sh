@@ -28,6 +28,10 @@ usermod -aG docker ubuntu || true
 [ -d "$APP_DIR/.git" ] || git clone --branch "$BRANCH" "$REPO_URL" "$APP_DIR"
 cd "$APP_DIR"
 
+# On a 1 GB server keep the JVM smaller so PostgreSQL and the OS have room
+APP_MEM_LIMIT=1g
+[ "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -lt 1500000 ] && APP_MEM_LIMIT=640m
+
 if [ ! -f .env ]; then
   cat > .env <<ENV
 # Created on first boot. Passwords are random; the admin password is used only when the admin is first created.
@@ -38,6 +42,7 @@ ADMIN_PASSWORD=$(openssl rand -base64 18 | tr -d '/+=')
 # Own domain: put it here (DNS A record -> the server's static IP); empty = <ip>.sslip.io
 CUSTOM_DOMAIN=
 SMS_PROVIDER=log
+APP_MEM_LIMIT=$APP_MEM_LIMIT
 SITE_DOMAIN=
 ENV
   chmod 600 .env
