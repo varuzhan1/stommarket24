@@ -4,35 +4,25 @@
 
 **Стек:** Java 21 · Spring Boot 3.5 (Web, Data JPA, Security, Validation) · Maven · PostgreSQL 16 + Flyway · springdoc OpenAPI · чистые HTML/CSS/JavaScript (ES-модули, без сборки).
 
-## Запуск
+## Запуск — одна команда
 
-Нужны **JDK 21 или новее** (проверено на 21, на JDK 27 тоже должно работать) и **PostgreSQL**. Байткод собирается под Java 21, поэтому запускать можно на любой более новой версии.
+Нужен только JDK 21 или новее (подойдёт уже установленный в IntelliJ, например openjdk-27). PostgreSQL ставить не нужно: приложение само запускает настоящий PostgreSQL 17, данные хранятся в `./data/postgres`.
 
-### 1. База данных
+- **IntelliJ IDEA:** откройте проект и нажмите Run, конфигурация **Stommarket24** уже есть в проекте.
+- **Windows:** двойной клик по `start.bat`.
+- **Git Bash / macOS / Linux:** `./start.sh`
 
-С Docker:
-```bash
-docker compose up -d
-```
-
-Без Docker: установите PostgreSQL (https://www.postgresql.org/download/) и создайте пользователя и базу:
-```sql
-CREATE USER stommarket24 WITH PASSWORD 'stommarket24';
-CREATE DATABASE stommarket24 OWNER stommarket24;
-```
-
-### 2. Приложение
-
-```bash
-./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
-```
-Или откройте проект в IntelliJ IDEA и запустите `Stommarket24Application`.
+Скрипты сами находят JDK 21+ (JAVA_HOME или `~/.jdks`), собирают проект и запускают его. После запуска в консоли появятся адреса:
 
 - Сайт: http://localhost:8080
 - Админка: http://localhost:8080/admin/ (по умолчанию `admin@stommarket24.local` / `admin12345`)
 - Документация API (Swagger): http://localhost:8080/swagger-ui.html
 
-При первом запуске Flyway создаёт таблицы, приложение заполняет каталог и создаёт администратора, а затем в фоне скачивает фото товаров из публичных постов Instagram в `./data/uploads`.
+При первом запуске создаются таблицы (Flyway), каталог и администратор, затем в фоне скачиваются фото товаров из Instagram.
+
+### Отдельный сервер PostgreSQL (продакшн или Docker)
+
+Встроенная база нужна для локальной работы. Для своего сервера задайте `APP_DB_EMBEDDED=false` и `DB_URL`, `DB_USER`, `DB_PASSWORD`. Для Docker есть `compose.yaml` (`docker compose up -d`, порт 5432).
 
 ### Настройки
 
@@ -40,7 +30,8 @@ CREATE DATABASE stommarket24 OWNER stommarket24;
 
 | Переменная | По умолчанию |
 |---|---|
-| `DB_URL` | `jdbc:postgresql://localhost:5432/stommarket24` |
+| `APP_DB_EMBEDDED` | `true` — приложение само запускает PostgreSQL |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/stommarket24` (если `APP_DB_EMBEDDED=false`) |
 | `DB_USER` / `DB_PASSWORD` | `stommarket24` / `stommarket24` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@stommarket24.local` / `admin12345` (поменяйте до первого запуска) |
 | `UPLOADS_DIR` | `./data/uploads` |

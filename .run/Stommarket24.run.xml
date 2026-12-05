@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Stommarket24" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.stommarket24.Stommarket24Application" />
+    <module name="stommarket24" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
