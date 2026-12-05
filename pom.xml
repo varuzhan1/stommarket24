@@ -80,7 +80,7 @@
 
   <build>
     <plugins>
-      <!-- Fail early with a clear message if Maven runs on the wrong JDK -->
+      <!-- Fail early if Maven runs on the wrong JDK. The default message shows the detected version and JAVA_HOME. -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
@@ -92,7 +92,6 @@
               <rules>
                 <requireJavaVersion>
                   <version>[21,)</version>
-                  <message>Нужен JDK 21 или новее. Сейчас Maven запущен на Java ${java.version}. Укажите JAVA_HOME на JDK 21 (в IntelliJ: Settings → Build Tools → Maven → Runner → JRE).</message>
                 </requireJavaVersion>
                 <requireMavenVersion>
                   <version>[3.6.3,)</version>
