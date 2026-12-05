@@ -1,5 +1,6 @@
 package com.stommarket24.web;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.stommarket24.domain.*;
 import com.stommarket24.repo.*;
 import com.stommarket24.service.ImageStorage;
@@ -17,8 +18,9 @@ import java.util.*;
 import static com.stommarket24.service.Slugs.clean;
 import static com.stommarket24.service.Slugs.slugify;
 
+@Tag(name = "Админка")
 @RestController
-@RequestMapping("/api/admin")
+@RequestMapping("/api/v1/admin")
 public class AdminController {
     private final ProductRepository products;
     private final CategoryRepository categories;

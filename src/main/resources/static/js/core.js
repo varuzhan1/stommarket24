@@ -185,6 +185,7 @@ const PATHS = {
 
 
 const DICTS = { ru, en, hy };
+export const API = '/api/v1';
 export const INSTAGRAM = 'https://www.instagram.com/stommarket24_/';
 
 /* ---------- Language ---------- */
@@ -338,4 +339,4 @@ export function layout() {
 }
 
 let metaPromise;
-export const getMeta = () => (metaPromise ??= api('/api/meta'));
+export const getMeta = () => (metaPromise ??= api(API + '/meta'));

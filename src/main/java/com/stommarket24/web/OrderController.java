@@ -1,5 +1,6 @@
 package com.stommarket24.web;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.stommarket24.domain.CustomerOrder;
 import com.stommarket24.service.OrderService;
 import com.stommarket24.web.Dtos.OrderRequest;
@@ -9,8 +10,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.Map;
 
+@Tag(name = "Заказы")
 @RestController
-@RequestMapping("/api/orders")
+@RequestMapping("/api/v1/orders")
 public class OrderController {
     private final OrderService service;
 

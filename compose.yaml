@@ -1,0 +1,16 @@
+# Local PostgreSQL for development: docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stommarket24-db
+    environment:
+      POSTGRES_DB: stommarket24
+      POSTGRES_USER: stommarket24
+      POSTGRES_PASSWORD: stommarket24
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+volumes:
+  pgdata:

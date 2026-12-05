@@ -1,5 +1,6 @@
 package com.stommarket24.web;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.stommarket24.domain.Brand;
 import com.stommarket24.domain.CallbackRequest;
 import com.stommarket24.domain.Category;
@@ -18,8 +19,9 @@ import java.util.*;
 
 import static com.stommarket24.service.Slugs.clean;
 
+@Tag(name = "Каталог")
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/v1")
 public class PublicController {
     private final CatalogService catalog;
     private final CategoryRepository categories;

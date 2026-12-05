@@ -1,9 +1,11 @@
 package com.stommarket24.web;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.stommarket24.web.Dtos.LoginForm;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -17,8 +19,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 /** Session-based login for the admin panel (JSON in, session cookie out). */
+@Tag(name = "Авторизация")
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/api/v1/auth")
 public class AuthController {
     private final AuthenticationManager authManager;
     private final SecurityContextRepository contextRepo = new HttpSessionSecurityContextRepository();
@@ -30,7 +33,7 @@ public class AuthController {
         try {
             Authentication auth = authManager.authenticate(
                     new UsernamePasswordAuthenticationToken(f.email() == null ? "" : f.email().strip(), f.password() == null ? "" : f.password()));
-            req.changeSessionId();
+            if (req.getSession(false) != null) req.changeSessionId();
             SecurityContext ctx = SecurityContextHolder.createEmptyContext();
             ctx.setAuthentication(auth);
             SecurityContextHolder.setContext(ctx);
@@ -51,7 +54,7 @@ public class AuthController {
 
     @GetMapping("/me")
     Map<String, Object> me(Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) throw new ApiException(HttpStatus.UNAUTHORIZED, "unauthorized");
+        if (auth == null || auth instanceof AnonymousAuthenticationToken || !auth.isAuthenticated()) throw new ApiException(HttpStatus.UNAUTHORIZED, "unauthorized");
         return Map.of("email", auth.getName());
     }
 }

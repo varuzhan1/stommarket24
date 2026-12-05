@@ -1,51 +1,90 @@
 # Stommarket24 — интернет-магазин стоматологических материалов
 
-Первая версия сайта для [@stommarket24_](https://www.instagram.com/stommarket24_/): витрина на трёх языках (հայերեն / русский / English), корзина, оформление заказа с оплатой наличными, отслеживание заказа и админ-панель.
+Сайт для [@stommarket24_](https://www.instagram.com/stommarket24_/): витрина на трёх языках (HY / RU / EN), корзина, заказ с оплатой наличными, отслеживание заказа и админ-панель. Тот же REST API пригоден для будущих мобильных приложений на Flutter.
 
-## Быстрый старт (Windows / macOS / Linux)
+**Стек:** Java 21 · Spring Boot 3.5 (Web, Data JPA, Security, Validation) · Maven · PostgreSQL 16 + Flyway · springdoc OpenAPI · чистые HTML/CSS/JavaScript (ES-модули, без сборки).
 
-Нужен **Node.js 22.13+** (https://nodejs.org, версия LTS). Больше ничего ставить не надо: база данных — встроенный SQLite, файл создаётся сам.
+## Запуск
+
+Нужны **JDK 21** и **PostgreSQL**.
+
+### 1. База данных
+
+С Docker:
+```bash
+docker compose up -d
+```
+
+Без Docker: установите PostgreSQL (https://www.postgresql.org/download/) и создайте пользователя и базу:
+```sql
+CREATE USER stommarket24 WITH PASSWORD 'stommarket24';
+CREATE DATABASE stommarket24 OWNER stommarket24;
+```
+
+### 2. Приложение
 
 ```bash
-git clone https://github.com/varuzhan1/stommarket24.git
-cd stommarket24
-npm run setup        # установка зависимостей + наполнение каталога
-npm run photos       # скачать фото товаров из Instagram (нужен интернет)
-npm start            # собрать и запустить сайт
+./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
 ```
+Или откройте проект в IntelliJ IDEA и запустите `Stommarket24Application`.
 
-Откройте **http://localhost:4000** — сайт, **http://localhost:4000/admin** — админ-панель.
+- Сайт: http://localhost:8080
+- Админка: http://localhost:8080/admin/ (по умолчанию `admin@stommarket24.local` / `admin12345`)
+- Документация API (Swagger): http://localhost:8080/swagger-ui.html
 
-Логин админки по умолчанию: `admin@stommarket24.local` / `admin12345`. Чтобы задать свои, скопируйте `backend/.env.example` в `backend/.env` и поменяйте значения **до** первого запуска (или удалите `backend/data/`, чтобы пересоздать базу).
+При первом запуске Flyway создаёт таблицы, приложение заполняет каталог и создаёт администратора, а затем в фоне скачивает фото товаров из публичных постов Instagram в `./data/uploads`.
 
-### Режим разработки
+### Настройки
+
+Всё в `src/main/resources/application.properties`; главное можно задать переменными окружения:
+
+| Переменная | По умолчанию |
+|---|---|
+| `DB_URL` | `jdbc:postgresql://localhost:5432/stommarket24` |
+| `DB_USER` / `DB_PASSWORD` | `stommarket24` / `stommarket24` |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@stommarket24.local` / `admin12345` (поменяйте до первого запуска) |
+| `UPLOADS_DIR` | `./data/uploads` |
+
+### Тесты
 
 ```bash
-npm run dev          # API на :4000 + Vite на http://localhost:5173 с автообновлением
-npm test -w backend  # тесты API
+./mvnw test     # интеграционные тесты API на H2 в режиме PostgreSQL, Docker не нужен
 ```
 
-## Что внутри
+## Структура
 
 ```
-backend/   Node.js + Express + SQLite (node:sqlite)
-  src/routes/public.js   каталог, категории, бренды, заявки на звонок
-  src/routes/orders.js   оформление и статус заказа (цены всегда берутся из базы)
-  src/routes/admin.js    вход, товары, загрузка фото, категории, бренды, заказы
-  src/payments/          провайдеры оплаты (сейчас только наличные)
-  seed/catalog.js        стартовый каталог из Instagram
-frontend/  React + TypeScript + Vite, без UI-библиотек
-scripts/import-instagram-photos.mjs   загрузка фото товаров из постов Instagram
+src/main/java/com/stommarket24/
+  domain/      JPA-сущности: Product, Category, Brand, CustomerOrder, OrderItem, CallbackRequest, AdminUser
+  repo/        Spring Data репозитории
+  service/     CatalogService, OrderService, ImageStorage, InstagramPhotoImporter
+  payment/     PaymentProvider (интерфейс), CashPaymentProvider, PaymentRegistry
+  web/         REST-контроллеры /api/v1/**
+  config/      Security, CORS, OpenAPI, начальные данные
+src/main/resources/
+  db/migration/   Flyway-миграции (схема БД)
+  static/         сайт: *.html, css/, js/ (core.js — общий код, pages/ — страницы, admin.js — админка)
 ```
 
-**Сайт:** главная (hero, категории, хиты, преимущества, как заказать, бренды, Instagram, заявка на звонок), каталог с фильтрами и поиском, карточка товара, корзина, оформление заказа (Армения / Грузия, бесплатная доставка), страница «Спасибо», статус заказа по номеру и телефону, доставка и оплата. Переключатель языка HY / RU / EN.
+## REST API (v1)
 
-**Админка:** обзор с показателями, заказы (смена статуса и статуса оплаты), товары (быстрая правка цены и наличия, полное редактирование на 3 языках, загрузка фото, характеристики), категории и бренды, заявки на звонок.
+| Метод | Путь | |
+|---|---|---|
+| GET | `/api/v1/meta` | категории, бренды, способы оплаты, страны доставки |
+| GET | `/api/v1/products?q=&category=&brand=&sort=&featured=` | каталог |
+| GET | `/api/v1/products/{slug}` | товар + похожие |
+| POST | `/api/v1/orders` | оформить заказ |
+| GET | `/api/v1/orders/{number}?phone=` | статус заказа |
+| POST | `/api/v1/messages` | заявка на звонок |
+| POST | `/api/v1/auth/login`, `/logout`, GET `/me` | вход в админку (cookie-сессия) |
+| … | `/api/v1/admin/**` | товары, фото, категории, бренды, заказы, заявки (только для админа) |
+
+JSON в `snake_case`. Цены берутся только из базы, клиентские цены игнорируются. Полное описание в Swagger.
 
 ## Онлайн-оплата позже
 
-Архитектура готова: в `backend/src/payments/` добавьте файл провайдера (Idram, Ameriabank vPOS, ArCa, TBC/BoG для Грузии, Stripe…) с методом `createPayment(order)`, зарегистрируйте его в `payments/index.js` и включите через `PAYMENT_METHODS=cash,card` в `.env`. В заказах уже есть поля `payment_status` и `payment_ref`, а на странице оформления способы оплаты выводятся из API.
+Создайте `@Component`, реализующий `PaymentProvider` (например, `IdramPaymentProvider`, `AmeriabankPaymentProvider`, для Грузии TBC/BoG), верните в `createPayment()` ссылку на оплату (`redirectUrl`) и добавьте его id в `app.payment.methods=cash,card`. Страница оформления заказа сама покажет новый способ и перенаправит покупателя на оплату. В заказе уже есть поля `payment_status` и `payment_ref`.
 
 ## Цены
 
-В Instagram цены не публикуются, поэтому у товаров стоит «Цена по запросу». Укажите цены в админке (Товары → поле «Цена»), и они сразу появятся на сайте и в корзине.
+В Instagram цены не публикуются, поэтому у товаров стоит «Цена по запросу». Цены проставляются в админке (Товары → поле «Цена»).
