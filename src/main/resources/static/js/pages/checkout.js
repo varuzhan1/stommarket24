@@ -20,13 +20,15 @@ app.innerHTML = `
     <div class="checkout__main">
       <fieldset><legend><span>1</span>${t('co.contact')}</legend>
         <div class="row2">${field('name', t('co.name'), 'autocomplete="name"')}${field('phone', t('co.phone'), 'type="tel" autocomplete="tel" placeholder="+374 XX XXX XXX"')}</div>
-        <div class="row2">${field('email', t('co.email'), 'type="email" autocomplete="email"')}${field('clinic', t('co.clinic'))}</div>
+        <div class="row2">${field('email', t('co.email'), 'type="email" autocomplete="email"')}</div>
       </fieldset>
       <fieldset><legend><span>2</span>${t('co.deliveryT')}</legend>
         <div class="seg">${meta.countries.map((c, i) => `
           <label class="${i === 0 ? 'is-active' : ''}"><input type="radio" name="country" value="${c.code}" ${i === 0 ? 'checked' : ''}>
             ${c.code === 'AM' ? '🇦🇲' : '🇬🇪'} ${t(`co.${c.code}`)} · <small>${t('cart.free')}</small></label>`).join('')}</div>
-        <div class="row2">${field('city', t('co.city'), 'autocomplete="address-level2"')}${field('address', t('co.address'), 'autocomplete="street-address"')}</div>
+        <div class="row2">${field('clinic', t('co.clinic'), 'autocomplete="organization"')}${field('address', t('co.address'), 'autocomplete="street-address"')}</div>
+        <p class="muted" id="clinicHint" hidden>${t('co.clinicHint')}</p>
+        <div class="row2">${field('city', t('co.city'), 'autocomplete="address-level2"')}</div>
         <label class="field"><span>${t('co.comment')}</span><textarea name="comment" rows="3"></textarea></label>
       </fieldset>
       <fieldset><legend><span>3</span>${t('co.paymentT')}</legend>
@@ -66,6 +68,10 @@ if (accountHint.get()) {
     if (!form.elements.name.value) form.elements.name.value = me.name || '';
     if (!form.elements.phone.value) form.elements.phone.value = me.phone || '';
     if (!form.elements.email.value) form.elements.email.value = me.email || '';
+    // Defaults from the profile; whatever is typed here goes into this order only.
+    if (me.clinic_name) form.elements.clinic.value = me.clinic_name;
+    if (me.clinic_address) form.elements.address.value = me.clinic_address;
+    $('#clinicHint').hidden = !(me.clinic_name || me.clinic_address);
     if (me.status !== 'VERIFIED') showVerify(false);
   }
 }
@@ -95,7 +101,7 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = Object.fromEntries(new FormData(form));
   const errs = {};
-  for (const k of ['name', 'phone', 'city', 'address']) if (!String(fd[k] || '').trim()) errs[k] = t('co.required');
+  for (const k of ['name', 'phone', 'clinic', 'address', 'city']) if (!String(fd[k] || '').trim()) errs[k] = t('co.required');
   if (fd.phone && !/^[+\d][\d\s()-]{5,}$/.test(fd.phone.trim())) errs.phone = t('co.invalidPhone');
   showErrors(errs);
   if (Object.keys(errs).length) return;

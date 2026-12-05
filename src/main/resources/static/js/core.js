@@ -34,8 +34,8 @@ const ru = {
   'cart.total': 'Итого', 'cart.checkout': 'Оформить заказ', 'cart.continue': 'Продолжить покупки', 'cart.remove': 'Удалить',
   'cart.priceNote': 'Цену товаров «по запросу» менеджер подтвердит по телефону.', 'cart.delivery': 'Доставка', 'cart.free': 'Бесплатно',
   'co.title': 'Оформление заказа', 'co.contact': 'Контактные данные', 'co.deliveryT': 'Доставка', 'co.paymentT': 'Оплата',
-  'co.name': 'Имя и фамилия', 'co.phone': 'Телефон', 'co.email': 'Email (необязательно)', 'co.clinic': 'Клиника (необязательно)',
-  'co.country': 'Страна', 'co.city': 'Город', 'co.address': 'Адрес', 'co.comment': 'Комментарий к заказу',
+  'co.name': 'Имя и фамилия', 'co.phone': 'Телефон', 'co.email': 'Email (необязательно)', 'co.clinic': 'Название клиники',
+  'co.country': 'Страна', 'co.city': 'Город', 'co.address': 'Адрес клиники', 'co.comment': 'Комментарий к заказу',
   'co.AM': 'Армения', 'co.GE': 'Грузия', 'co.cash': 'Наличными при получении', 'co.cashText': 'Оплатите курьеру после проверки заказа.',
   'co.onlineSoon': 'Онлайн-оплата картой — скоро', 'co.submit': 'Подтвердить заказ', 'co.sending': 'Отправляем…',
   'co.required': 'Заполните поле', 'co.invalidPhone': 'Проверьте номер телефона', 'co.error': 'Не удалось оформить заказ. Попробуйте ещё раз.',
@@ -84,8 +84,8 @@ const en = {
   'cart.total': 'Total', 'cart.checkout': 'Checkout', 'cart.continue': 'Continue shopping', 'cart.remove': 'Remove',
   'cart.priceNote': 'Our manager will confirm "on request" prices by phone.', 'cart.delivery': 'Delivery', 'cart.free': 'Free',
   'co.title': 'Checkout', 'co.contact': 'Contact details', 'co.deliveryT': 'Delivery', 'co.paymentT': 'Payment',
-  'co.name': 'Full name', 'co.phone': 'Phone', 'co.email': 'Email (optional)', 'co.clinic': 'Clinic (optional)',
-  'co.country': 'Country', 'co.city': 'City', 'co.address': 'Address', 'co.comment': 'Order comment',
+  'co.name': 'Full name', 'co.phone': 'Phone', 'co.email': 'Email (optional)', 'co.clinic': 'Clinic name',
+  'co.country': 'Country', 'co.city': 'City', 'co.address': 'Clinic address', 'co.comment': 'Order comment',
   'co.AM': 'Armenia', 'co.GE': 'Georgia', 'co.cash': 'Cash on delivery', 'co.cashText': 'Pay the courier after checking your order.',
   'co.onlineSoon': 'Online card payment — coming soon', 'co.submit': 'Place order', 'co.sending': 'Sending…',
   'co.required': 'Required', 'co.invalidPhone': 'Check the phone number', 'co.error': 'Could not place the order. Please try again.',
@@ -133,8 +133,8 @@ const hy = {
   'cart.total': 'Ընդամենը', 'cart.checkout': 'Ձևակերպել պատվերը', 'cart.continue': 'Շարունակել գնումները', 'cart.remove': 'Հեռացնել',
   'cart.priceNote': '«Ըստ հարցման» գները մենեջերը կհաստատի հեռախոսով։', 'cart.delivery': 'Առաքում', 'cart.free': 'Անվճար',
   'co.title': 'Պատվերի ձևակերպում', 'co.contact': 'Կոնտակտային տվյալներ', 'co.deliveryT': 'Առաքում', 'co.paymentT': 'Վճարում',
-  'co.name': 'Անուն ազգանուն', 'co.phone': 'Հեռախոս', 'co.email': 'Email (ըստ ցանկության)', 'co.clinic': 'Կլինիկա (ըստ ցանկության)',
-  'co.country': 'Երկիր', 'co.city': 'Քաղաք', 'co.address': 'Հասցե', 'co.comment': 'Մեկնաբանություն',
+  'co.name': 'Անուն ազգանուն', 'co.phone': 'Հեռախոս', 'co.email': 'Email (ըստ ցանկության)', 'co.clinic': 'Կլինիկայի անվանումը',
+  'co.country': 'Երկիր', 'co.city': 'Քաղաք', 'co.address': 'Կլինիկայի հասցեն', 'co.comment': 'Մեկնաբանություն',
   'co.AM': 'Հայաստան', 'co.GE': 'Վրաստան', 'co.cash': 'Կանխիկ՝ ստանալիս', 'co.cashText': 'Վճարեք առաքիչին պատվերը ստուգելուց հետո։',
   'co.onlineSoon': 'Առցանց վճարում քարտով՝ շուտով', 'co.submit': 'Հաստատել պատվերը', 'co.sending': 'Ուղարկվում է…',
   'co.required': 'Լրացրեք դաշտը', 'co.invalidPhone': 'Ստուգեք հեռախոսահամարը', 'co.error': 'Չհաջողվեց ձևակերպել պատվերը։', 'co.summary': 'Ձեր պատվերը',
@@ -492,3 +492,6 @@ Object.assign(hy, {
   'pv.already_verified': 'Այս համարն արդեն հաստատված է։',
   'st.NEW': 'Համարը հաստատված չէ', 'st.VERIFIED': 'Համարը հաստատված է',
 });
+Object.assign(ru, { 'co.clinicHint': 'Подставлено из профиля. Изменения сохранятся только в этом заказе, профиль не изменится.' });
+Object.assign(en, { 'co.clinicHint': 'Filled in from your profile. Changes apply to this order only; your profile stays the same.' });
+Object.assign(hy, { 'co.clinicHint': 'Լրացված է պրոֆիլից։ Փոփոխությունները կպահվեն միայն այս պատվերում, պրոֆիլը չի փոխվի։' });

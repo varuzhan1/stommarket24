@@ -54,18 +54,27 @@ public class OrderService {
     public Created create(OrderRequest r, Long userId, Long clinicId) {
         // A signed-in customer must confirm the phone once before the first order (NEW -> VERIFIED).
         // Checked here, in the one place every order goes through (own checkout and the clinic's group checkout).
+        AppUser customer = null;
         if (userId != null) {
-            AppUser u = users.findById(userId).orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "customers_only"));
-            if (!u.isVerified()) throw new ApiException(HttpStatus.FORBIDDEN, Map.of("error", "phone_verification_required", "status", u.getStatus()));
+            customer = users.findById(userId).orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "customers_only"));
+            if (!customer.isVerified()) throw new ApiException(HttpStatus.FORBIDDEN, Map.of("error", "phone_verification_required", "status", customer.getStatus()));
         }
         Map<String, String> errors = new LinkedHashMap<>();
-        String name = clean(r.name(), 120), phone = clean(r.phone(), 40), city = clean(r.city(), 80), address = clean(r.address(), 300);
+        String name = clean(r.name(), 120), phone = clean(r.phone(), 40), city = clean(r.city(), 80);
+        // Clinic name and clinic (delivery) address are required for every order. If the form leaves them empty,
+        // they come from the profile. Values typed at checkout are stored in this order only; the profile is not changed.
+        String clinic = clean(r.clinic(), 120), address = clean(r.address(), 300);
+        if (customer != null) {
+            if (clinic == null) clinic = clean(customer.getClinicName(), 120);
+            if (address == null) address = clean(customer.getClinicAddress(), 300);
+        }
         String country = r.country() != null && COUNTRIES.contains(r.country()) ? r.country() : null;
         if (name == null) errors.put("name", "required");
         if (phone == null || !PHONE.matcher(phone).matches()) errors.put("phone", "invalid");
         if (country == null) errors.put("country", "required");
         if (city == null) errors.put("city", "required");
         if (address == null) errors.put("address", "required");
+        if (clinic == null) errors.put("clinic", "required");
         Optional<PaymentProvider> provider = payments.get(r.paymentMethod() == null ? "cash" : r.paymentMethod());
         if (provider.isEmpty()) errors.put("paymentMethod", "unsupported");
         // Same product twice -> one line; sorted by id so concurrent orders lock rows in the same order (no deadlocks).
@@ -102,7 +111,7 @@ public class OrderService {
         }
         o.setNumber(newNumber());
         o.setCustomerName(name); o.setPhone(phone); o.setCountry(country); o.setCity(city); o.setAddress(address);
-        o.setEmail(clean(r.email(), 120)); o.setClinic(clean(r.clinic(), 120)); o.setComment(clean(r.comment(), 1000));
+        o.setEmail(clean(r.email(), 120)); o.setClinic(clinic); o.setComment(clean(r.comment(), 1000));
         o.setPaymentMethod(provider.get().id());
         o.setTotal(total); o.setHasPriceRequests(priceRequests); o.setCurrency(currency);
         o.setLang(r.lang() != null && Set.of("ru", "hy", "en").contains(r.lang()) ? r.lang() : "ru");

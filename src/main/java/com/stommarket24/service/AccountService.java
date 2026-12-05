@@ -33,7 +33,8 @@ public class AccountService {
         this.users = users; this.admins = admins; this.clinics = clinics; this.encoder = encoder; this.adminEmail = adminEmail;
     }
 
-    public record Registration(String email, String password, String name, String phone, AccountType accountType, String clinicName) {}
+    public record Registration(String email, String password, String name, String phone, AccountType accountType, String clinicName,
+                               String clinicAddress) {}
 
     @Transactional
     public AppUser register(Registration r) {
@@ -41,17 +42,19 @@ public class AccountService {
         String email = r.email() == null ? null : r.email().strip().toLowerCase();
         String name = clean(r.name(), 120), phone = clean(r.phone(), 40);
         AccountType type = r.accountType() == null ? AccountType.CUSTOMER : r.accountType();
-        String clinicName = clean(r.clinicName(), 120);
+        String clinicName = clean(r.clinicName(), 120), clinicAddress = clean(r.clinicAddress(), 300);
         if (email == null || email.length() > 120 || !EMAIL.matcher(email).matches()) errors.put("email", "invalid");
         if (r.password() == null || r.password().length() < 8 || r.password().length() > 100) errors.put("password", "min_8");
         if (name == null) errors.put("name", "required");
-        if (type == AccountType.CLINIC_OWNER && clinicName == null) errors.put("clinic_name", "required");
         if (!errors.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("error", "validation", "fields", errors));
         if (users.existsByEmailIgnoreCase(email) || admins.findByEmailIgnoreCase(email).isPresent() || email.equalsIgnoreCase(adminEmail)) {
             throw new ApiException(HttpStatus.CONFLICT, "email_taken");
         }
-        AppUser u = users.saveAndFlush(new AppUser(email, encoder.encode(r.password()), name, phone, type));
-        if (type == AccountType.CLINIC_OWNER) clinics.create(u, clinicName);
+        AppUser fresh = new AppUser(email, encoder.encode(r.password()), name, phone, type);
+        fresh.setClinicDetails(clinicName, clinicAddress);   // both optional
+        AppUser u = users.saveAndFlush(fresh);
+        // An owner who already named the clinic gets it (with its shared cart) right away; otherwise later via "New clinic".
+        if (type == AccountType.CLINIC_OWNER && clinicName != null) clinics.create(u, clinicName);
         return u;
     }
 
@@ -71,14 +74,21 @@ public class AccountService {
         return users.findByEmailIgnoreCase(auth.getName()).map(AppUser::getId).orElse(null);
     }
 
-    /** Name only. The phone changes only through SMS confirmation ({@link PhoneVerificationService}). */
+    /**
+     * Name and the optional clinic details (null = keep, "" = clear). The phone changes only through SMS
+     * confirmation ({@link PhoneVerificationService}).
+     */
     @Transactional
-    public AppUser updateProfile(AppUser u, String name) {
+    public AppUser updateProfile(AppUser u, String name, String clinicName, String clinicAddress) {
         AppUser fresh = users.findById(u.getId()).orElseThrow();
         if (name != null) {
             String n = clean(name, 120);
             if (n == null) throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("error", "validation", "fields", Map.of("name", "required")));
             fresh.setName(n);
+        }
+        if (clinicName != null || clinicAddress != null) {
+            fresh.setClinicDetails(clinicName != null ? clean(clinicName, 120) : fresh.getClinicName(),
+                    clinicAddress != null ? clean(clinicAddress, 300) : fresh.getClinicAddress());
         }
         return fresh;
     }

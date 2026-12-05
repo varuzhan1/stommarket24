@@ -16,6 +16,8 @@ public class AppUser {
     @Column(nullable = false) private LocalDateTime createdAt = LocalDateTime.now();
     @Enumerated(EnumType.STRING) @Column(nullable = false) private UserStatus status = UserStatus.NEW;
     private LocalDateTime phoneVerifiedAt;
+    private String clinicName;
+    private String clinicAddress;
 
     protected AppUser() {}
     public AppUser(String email, String passwordHash, String name, String phone, AccountType type) {
@@ -32,6 +34,10 @@ public class AppUser {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public UserStatus getStatus() { return status; }
     public LocalDateTime getPhoneVerifiedAt() { return phoneVerifiedAt; }
+    /** Optional; used as checkout defaults only. */
+    public String getClinicName() { return clinicName; }
+    public String getClinicAddress() { return clinicAddress; }
+    public void setClinicDetails(String name, String address) { this.clinicName = name; this.clinicAddress = address; }
     public boolean isVerified() { return status == UserStatus.VERIFIED; }
     /** The only way to become VERIFIED: a confirmed SMS code for this phone. */
     public void verifyPhone(String phone) { this.phone = phone; this.status = UserStatus.VERIFIED; this.phoneVerifiedAt = LocalDateTime.now(); }

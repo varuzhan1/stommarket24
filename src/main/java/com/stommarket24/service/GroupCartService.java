@@ -91,7 +91,8 @@ public class GroupCartService {
         Map<Long, Integer> qty = new TreeMap<>();
         lines.forEach(i -> qty.merge(i.getProduct().getId(), i.getQty(), (a, b) -> Math.min(999, a + b)));
         List<OrderLine> orderLines = qty.entrySet().stream().map(e -> new OrderLine(e.getKey(), e.getValue())).toList();
-        OrderRequest req = new OrderRequest(delivery.name(), delivery.phone(), delivery.email(), cart.getClinic().getName(),
+        OrderRequest req = new OrderRequest(delivery.name(), delivery.phone(), delivery.email(),
+                delivery.clinic() == null || delivery.clinic().isBlank() ? cart.getClinic().getName() : delivery.clinic(),
                 delivery.country(), delivery.city(), delivery.address(), delivery.comment(), delivery.paymentMethod(),
                 delivery.lang(), orderLines);
         OrderService.Created created = orders.create(req, u.getId(), clinicId);

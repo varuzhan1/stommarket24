@@ -33,7 +33,7 @@ class ApiTest {
     @Test
     void cashOrderUsesServerPricesAndCanBeTracked() throws Exception {
         String body = """
-                {"name":"Тест","phone":"+374 99 000000","country":"AM","city":"Ереван","address":"ул. 1",
+                {"name":"Тест","phone":"+374 99 000000","country":"AM","city":"Ереван","address":"ул. 1","clinic":"Smile",
                  "payment_method":"cash","items":[{"id":1,"qty":2}]}""";
         String res = mvc.perform(post("/api/v1/orders").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())

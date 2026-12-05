@@ -41,7 +41,7 @@ class StockConcurrencyTest {
     }
 
     private static OrderRequest order(long productId, int qty) {
-        return new OrderRequest("Клиент", "+374 99 123456", null, null, "AM", "Ереван", "ул. 1", null, "cash", "ru",
+        return new OrderRequest("Клиент", "+374 99 123456", null, "Smile", "AM", "Ереван", "ул. 1", null, "cash", "ru",
                 List.of(new OrderLine(productId, qty)));
     }
 
@@ -104,7 +104,7 @@ class StockConcurrencyTest {
     void orderAboveStockIsRejectedWithAvailableQuantity() throws Exception {
         Product p = withStock("optishade", 2);
         mvc.perform(post("/api/v1/orders").contentType(MediaType.APPLICATION_JSON).content("""
-                        {"name":"Тест","phone":"+374 99 000000","country":"AM","city":"Ереван","address":"ул. 1",
+                        {"name":"Тест","phone":"+374 99 000000","country":"AM","city":"Ереван","address":"ул. 1","clinic":"Smile",
                          "items":[{"id":%d,"qty":3}]}""".formatted(p.getId())))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").value("insufficient_stock"))
@@ -117,7 +117,7 @@ class StockConcurrencyTest {
     @Test
     void failedLineRollsBackTheWholeOrder() {
         Product a = withStock("modeling-resin", 5), b = withStock("speedex-kit", 1);
-        OrderRequest r = new OrderRequest("Клиент", "+374 99 123456", null, null, "AM", "Ереван", "ул. 1", null, "cash", "ru",
+        OrderRequest r = new OrderRequest("Клиент", "+374 99 123456", null, "Smile", "AM", "Ереван", "ул. 1", null, "cash", "ru",
                 List.of(new OrderLine(a.getId(), 2), new OrderLine(b.getId(), 2)));
         assertThrows(ApiException.class, () -> orders.create(r));
         assertEquals(5, products.currentStock(a.getId()), "the first line's reservation was rolled back");

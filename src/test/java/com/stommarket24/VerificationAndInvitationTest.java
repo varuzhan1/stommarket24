@@ -63,7 +63,7 @@ class VerificationAndInvitationTest {
     private String order() {
         long id = products.findBySlug("optibond-fl").orElseThrow().getId();
         return """
-                {"name":"Doc","phone":"+374 99 000000","country":"AM","city":"Ереван","address":"ул. 1","items":[{"id":%d,"qty":1}]}""".formatted(id);
+                {"name":"Doc","phone":"+374 99 000000","country":"AM","city":"Ереван","address":"ул. 1","clinic":"Smile","items":[{"id":%d,"qty":1}]}""".formatted(id);
     }
 
     /* ---------------- phone verification ---------------- */

@@ -9,7 +9,8 @@ const L = {
   ru: {
     title: 'Личный кабинет', login: 'Вход', register: 'Регистрация', email: 'E-mail', password: 'Пароль', name: 'Имя и фамилия',
     phone: 'Телефон', signIn: 'Войти', signUp: 'Создать аккаунт', typeCustomer: 'Покупатель', typeOwner: 'Владелец клиники',
-    typeCustomerHint: 'Личные заказы', typeOwnerHint: 'Групповая корзина для врачей клиники', clinicName: 'Название клиники',
+    typeCustomerHint: 'Личные заказы', typeOwnerHint: 'Групповая корзина для врачей клиники', clinicName: 'Название клиники', clinicAddress: 'Адрес клиники',
+    clinicOptional: 'Клиника (необязательно): подставим в заказ автоматически, перед подтверждением заказа можно изменить.',
     badLogin: 'Неверный e-mail или пароль', emailTaken: 'Этот e-mail уже зарегистрирован', min8: 'Минимум 8 символов',
     required: 'Заполните поле', invalid: 'Проверьте значение', logout: 'Выйти', orders: 'Мои заказы', noOrders: 'Заказов пока нет.',
     newClinic: 'Новая клиника', create: 'Создать', owner: 'Владелец', doctor: 'Врач', cart: 'Групповая корзина',
@@ -36,7 +37,8 @@ const L = {
   en: {
     title: 'My account', login: 'Sign in', register: 'Sign up', email: 'E-mail', password: 'Password', name: 'Full name',
     phone: 'Phone', signIn: 'Sign in', signUp: 'Create account', typeCustomer: 'Customer', typeOwner: 'Clinic owner',
-    typeCustomerHint: 'Personal orders', typeOwnerHint: 'Shared cart for your clinic’s doctors', clinicName: 'Clinic name',
+    typeCustomerHint: 'Personal orders', typeOwnerHint: 'Shared cart for your clinic’s doctors', clinicName: 'Clinic name', clinicAddress: 'Clinic address',
+    clinicOptional: 'Clinic (optional): filled into your orders automatically, you can change it before confirming an order.',
     badLogin: 'Wrong e-mail or password', emailTaken: 'This e-mail is already registered', min8: 'At least 8 characters',
     required: 'Required', invalid: 'Check this value', logout: 'Sign out', orders: 'My orders', noOrders: 'No orders yet.',
     newClinic: 'New clinic', create: 'Create', owner: 'Owner', doctor: 'Doctor', cart: 'Shared cart',
@@ -101,11 +103,13 @@ function renderAuth() {
           <label class="is-active"><input type="radio" name="account_type" value="CUSTOMER" checked>${tr('typeCustomer')}<br><small>${tr('typeCustomerHint')}</small></label>
           <label><input type="radio" name="account_type" value="CLINIC_OWNER">${tr('typeOwner')}<br><small>${tr('typeOwnerHint')}</small></label>
         </div>
-        <label class="field" data-field="clinic_name" hidden><span>${tr('clinicName')}</span><input name="clinic_name"><em hidden></em></label>
         <label class="field" data-field="name"><span>${tr('name')}</span><input name="name" autocomplete="name"><em hidden></em></label>
         <label class="field" data-field="email"><span>${tr('email')}</span><input name="email" type="email" autocomplete="email"><em hidden></em></label>
         <label class="field" data-field="phone"><span>${tr('phone')}</span><input name="phone" autocomplete="tel" placeholder="+374 …"><em hidden></em></label>
         <label class="field" data-field="password"><span>${tr('password')}</span><input name="password" type="password" autocomplete="new-password"><em hidden></em></label>
+        <p class="muted">${tr('clinicOptional')}</p>
+        <label class="field" data-field="clinic_name"><span>${tr('clinicName')}</span><input name="clinic_name" autocomplete="organization"><em hidden></em></label>
+        <label class="field" data-field="clinic_address"><span>${tr('clinicAddress')}</span><input name="clinic_address" autocomplete="street-address"><em hidden></em></label>
         <p class="error" id="regErr" hidden></p>
         <button class="btn btn--lime btn--block">${tr('signUp')}</button>
       </form>
@@ -115,7 +119,6 @@ function renderAuth() {
   const reg = $('#regForm');
   reg.querySelectorAll('.seg input').forEach((r) => r.addEventListener('change', () => {
     reg.querySelectorAll('.seg label').forEach((l) => l.classList.toggle('is-active', l.contains(r) && r.checked));
-    reg.querySelector('[data-field="clinic_name"]').hidden = reg.elements.account_type.value !== 'CLINIC_OWNER';
   }));
 
   $('#loginForm').addEventListener('submit', async (e) => {
@@ -228,7 +231,9 @@ function newClinicView() {
     <button class="btn btn--lime">${tr('create')}</button></form>`;
   $('#clinicForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const c = await api(`${API}/clinics`, { method: 'POST', json: { name: e.target.elements.name.value } });
+    const c = await api(`${API}/clinics`, { method: 'POST', json: {
+      name: e.target.elements.name.value, clinic_name: e.target.elements.clinic_name.value, clinic_address: e.target.elements.clinic_address.value,
+    } });
     me = await api(`${API}/account/me`);
     location.hash = `#clinic-${c.id}`;
     renderAccount();
@@ -247,6 +252,7 @@ async function clinicView(id) {
     return;
   }
   const owner = clinic.my_role === 'OWNER';
+  groupClinicName = clinic.name;
   const [invites, orders] = owner
     ? await Promise.all([api(`${API}/clinics/${id}/invitations`), api(`${API}/clinics/${id}/orders`)])
     : [[], []];
@@ -343,6 +349,7 @@ async function clinicView(id) {
   $('#groupCheckout')?.addEventListener('submit', (e) => submitCheckout(e, id));
 }
 
+let groupClinicName = '';
 function checkoutForm() {
   return `
   <form class="panel" id="groupCheckout" novalidate>
@@ -355,7 +362,11 @@ function checkoutForm() {
       <label class="field"><span>${tr('country')}</span><select name="country"><option value="AM">${tr('am')}</option><option value="GE">${tr('ge')}</option></select></label>
       <label class="field" data-field="city"><span>${tr('city')}</span><input name="city"><em hidden></em></label>
     </div>
-    <label class="field" data-field="address"><span>${tr('address')}</span><input name="address"><em hidden></em></label>
+    <div class="row2">
+      <label class="field" data-field="clinic"><span>${t('co.clinic')}</span><input name="clinic" value="${esc(groupClinicName)}"><em hidden></em></label>
+      <label class="field" data-field="address"><span>${t('co.address')}</span><input name="address" value="${esc(me.clinic_address || '')}"><em hidden></em></label>
+    </div>
+    <p class="muted">${t('co.clinicHint')}</p>
     <label class="field"><span>${tr('comment')}</span><textarea name="comment" rows="2"></textarea></label>
     <p class="muted">${icon('cash', 18)} ${tr('cash')}</p>
     ${me.status !== 'VERIFIED' ? `<p class="muted">${tr('verifyFirst')}</p><div id="groupVerify"></div>` : ''}
@@ -459,12 +470,17 @@ function profileView() {
     <form class="panel" id="profileForm">
       <label class="field"><span>${tr('name')}</span><input name="name" value="${esc(me.name)}"></label>
       <label class="field"><span>${tr('email')}</span><input value="${esc(me.email)}" disabled></label>
+      <p class="muted">${tr('clinicOptional')}</p>
+      <label class="field"><span>${tr('clinicName')}</span><input name="clinic_name" value="${esc(me.clinic_name || '')}" autocomplete="organization"></label>
+      <label class="field"><span>${tr('clinicAddress')}</span><input name="clinic_address" value="${esc(me.clinic_address || '')}" autocomplete="street-address"></label>
       <button class="btn btn--lime">${tr('save')}</button> <span class="muted" id="profileOk" hidden>${tr('saved')}</span>
     </form>
     <div class="panel" id="phonePanel"></div>`;
   $('#profileForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    me = await api(`${API}/account/me`, { method: 'PATCH', json: { name: e.target.elements.name.value } });
+    me = await api(`${API}/account/me`, { method: 'PATCH', json: {
+      name: e.target.elements.name.value, clinic_name: e.target.elements.clinic_name.value, clinic_address: e.target.elements.clinic_address.value,
+    } });
     $('#profileOk').hidden = false;
   });
   const panel = $('#phonePanel');

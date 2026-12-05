@@ -54,7 +54,7 @@ public class AccountController {
 
     @PatchMapping("/me")
     Map<String, Object> update(@RequestBody Map<String, String> body, Authentication auth) {
-        return profile(accounts.updateProfile(accounts.current(auth), body.get("name")));
+        return profile(accounts.updateProfile(accounts.current(auth), body.get("name"), body.get("clinic_name"), body.get("clinic_address")));
     }
 
     /* ---------- phone confirmation: NEW -> VERIFIED ---------- */
@@ -126,6 +126,8 @@ public class AccountController {
         m.put("name", u.getName());
         m.put("phone", u.getPhone());
         m.put("account_type", u.getAccountType());
+        m.put("clinic_name", u.getClinicName());
+        m.put("clinic_address", u.getClinicAddress());
         m.put("status", u.getStatus());
         m.put("phone_verified", u.isVerified());
         m.put("phone_verified_at", u.getPhoneVerifiedAt());
