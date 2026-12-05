@@ -30,22 +30,22 @@ public class StockPhotos {
 
     /** name -> Unsplash photo id */
     public static final Map<String, String> PHOTOS = Map.ofEntries(
-            Map.entry("hero", "photo-1588776814546-daab30f310ce"),
-            Map.entry("clinic", "photo-1629909613654-28e377c37b09"),
-            Map.entry("cabinet", "photo-1598256989800-fe5f95da9787"),
+            Map.entry("hero", "photo-1606811841689-23dfddce3e95"),
+            Map.entry("clinic", "photo-1704455306251-b4634215d98f"),
+            Map.entry("cabinet", "photo-1612375689547-b5351e63050b"),
             Map.entry("consult", "photo-1777331903190-341a3dd0441b"),
-            Map.entry("endodontics", "photo-1642844744022-d76a9af3711a"),
-            Map.entry("composites", "photo-1606811971618-4486d14f3f99"),
-            Map.entry("composite-tints", "photo-1728102192583-fa36dba10304"),
-            Map.entry("adhesives", "photo-1606811856475-5e6fcdc6e509"),
-            Map.entry("whitening", "photo-1677026010083-78ec7f1b84ed"),
-            Map.entry("impression", "photo-1593022356769-11f762e25ed9"),
+            Map.entry("endodontics", "photo-1606811856475-5e6fcdc6e509"),
+            Map.entry("composites", "photo-1698749778813-ad5f2814e50f"),
+            Map.entry("composite-tints", "photo-1695275857301-19e5a9995108"),
+            Map.entry("adhesives", "photo-1643660527217-b5e025ac642e"),
+            Map.entry("whitening", "photo-1769559893692-c6d0623bf8e4"),
+            Map.entry("impression", "photo-1620775997990-ee3c25938b4c"),
             Map.entry("cements", "photo-1771442873038-dda05b6ca447"),
             Map.entry("apex-locators", "photo-1698749778813-ad5f2814e50f"),
-            Map.entry("handpieces", "photo-1643660527095-bfb19b49994a"),
-            Map.entry("orthodontics", "photo-1564420228450-d9a5bc8d6565"),
+            Map.entry("handpieces", "photo-1642844808996-f61389364b51"),
+            Map.entry("orthodontics", "photo-1695275857301-19e5a9995108"),
             Map.entry("photo", "photo-1698749778813-ad5f2814e50f"),
-            Map.entry("disinfection", "photo-1728342057953-94bfad8f0e7e"),
+            Map.entry("disinfection", "photo-1619988252418-a1e6ee10b122"),
             Map.entry("books", "photo-1777331903190-341a3dd0441b"),
             Map.entry("implants", "photo-1771442873035-474765b40ac6"));
 
@@ -66,8 +66,12 @@ public class StockPhotos {
     /** Local file if already downloaded. */
     public Optional<Path> local(String name) {
         if (!PHOTOS.containsKey(name)) return Optional.empty();
-        Path f = dir.resolve(name + ".jpg");
+        Path f = file(name, PHOTOS.get(name));
         return Files.exists(f) ? Optional.of(f) : Optional.empty();
+    }
+
+    private Path file(String name, String id) {
+        return dir.resolve(name + "-" + id.substring(id.length() - 8) + ".jpg");
     }
 
     @Async
@@ -78,7 +82,7 @@ public class StockPhotos {
         try {
             Files.createDirectories(dir);
             for (var e : PHOTOS.entrySet()) {
-                Path f = dir.resolve(e.getKey() + ".jpg");
+                Path f = file(e.getKey(), e.getValue());
                 if (Files.exists(f)) continue;
                 HttpResponse<Path> r = http.send(HttpRequest.newBuilder(URI.create(remoteUrl(e.getValue())))
                         .timeout(Duration.ofSeconds(30)).build(), HttpResponse.BodyHandlers.ofFile(Paths.get(f + ".part")));

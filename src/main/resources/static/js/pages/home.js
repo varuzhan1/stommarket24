@@ -15,7 +15,7 @@ const soon = meta.categories.filter((c) => !c.count);
 const brandsLine = ['Dentsply Sirona', 'Kerr', 'Philips Zoom', 'Tokuyama', 'Coltene', 'AH Plus', 'OptiBond FL', 'Harmonize'];
 
 app.innerHTML = `
-<section class="hero hero--photo" style="--hero-img:url(/media/hero.jpg)">
+<section class="hero hero--photo" style="--hero-img:url(/media/hero.jpg?v=3)">
   <div class="container hero__in">
     <div class="hero__copy">
       <span class="kicker">${icon('star', 14)} ${t('hero.kicker')}</span>
@@ -47,7 +47,7 @@ app.innerHTML = `
 <section class="section"><div class="container">
   <div class="section__head"><h2>${t('home.categories')}</h2><a href="/catalog.html" class="link-arrow">${t('home.all')} ${icon('arrow', 18)}</a></div>
   <div class="ptiles">
-    ${cats.map((c, i) => `<a href="/catalog.html?category=${esc(c.slug)}" class="ptile ${i === 0 ? 'ptile--wide' : ''}" style="--img:url(/media/${esc(c.slug)}.jpg)">
+    ${cats.map((c, i) => `<a href="/catalog.html?category=${esc(c.slug)}" class="ptile ${i === 0 ? 'ptile--wide' : ''}" style="--img:url(/media/${esc(c.slug)}.jpg?v=3)">
       <span class="ptile__count">${c.count} ${t('cat.items')}</span>
       <span class="ptile__name">${esc(pick(c, 'name'))} ${icon('arrow', 20)}</span></a>`).join('')}
   </div>
@@ -61,7 +61,7 @@ app.innerHTML = `
 </div></section>
 
 <section class="section"><div class="container b2b">
-  <div class="b2b__img"><img src="/media/clinic.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div class="b2b__badge"><b>AM · GE</b><span>${t('p.freeDelivery')}</span></div></div>
+  <div class="b2b__img"><img src="/media/clinic.jpg?v=3" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div class="b2b__badge"><b>AM · GE</b><span>${t('p.freeDelivery')}</span></div></div>
   <div class="b2b__copy">
     <span class="eyebrow">${t('b2b.kicker')}</span>
     <h2>${t('b2b.title')}</h2>

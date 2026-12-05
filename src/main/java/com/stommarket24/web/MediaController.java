@@ -28,7 +28,7 @@ public class MediaController {
         if (id == null) return ResponseEntity.notFound().build();
         return photos.local(name)
                 .<ResponseEntity<?>>map(f -> ResponseEntity.ok()
-                        .cacheControl(CacheControl.maxAge(Duration.ofDays(30)))
+                        .cacheControl(CacheControl.maxAge(Duration.ofDays(1)))
                         .contentType(MediaType.IMAGE_JPEG)
                         .body(new FileSystemResource(f)))
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.FOUND).location(URI.create(StockPhotos.remoteUrl(id))).build());
