@@ -168,6 +168,8 @@ const PATHS = {
   cart: 'M3 4h2l2.4 11.2a2 2 0 002 1.6h7.8a2 2 0 002-1.6L21 8H6M9 21h.01M18 21h.01',
   search: 'M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.3-4.3',
   check: 'M5 12l5 5L20 7',
+  bell: 'M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0',
+  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2',
   truck: 'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z',
   cash: 'M3 7h18v10H3zM12 15a3 3 0 100-6 3 3 0 000 6zM6 10v4M18 10v4',
   chat: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.4A8 8 0 1121 12z',
@@ -331,7 +333,7 @@ function headerHtml() {
     </nav>
     <form class="search" action="/catalog.html" role="search">${icon('search', 18)}<input name="q" value="${esc(qs('q') || '')}" placeholder="${t('search.placeholder')}" aria-label="${t('search.placeholder')}"></form>
     <a class="header__ig" href="${INSTAGRAM}" target="_blank" rel="noreferrer" aria-label="Instagram">${icon('instagram')}</a>
-    <a class="header__ig header__acc" href="/account.html" aria-label="${t('nav.account')}" title="${t('nav.account')}">${icon('user')}</a>
+    <a class="header__ig header__acc" href="/account.html" aria-label="${t('nav.account')}" title="${t('nav.account')}">${icon('user')}<span class="header__dot" hidden></span></a>
     <a href="/cart.html" class="cartbtn" aria-label="${t('nav.cart')}">${icon('cart')}</a>
     <button class="burger" aria-label="menu">${icon('menu')}</button>
   </div></header>`;
@@ -355,6 +357,7 @@ export function layout() {
   document.body.insertAdjacentHTML('afterbegin', headerHtml());
   document.body.insertAdjacentHTML('beforeend', footerHtml());
   updateCartBadge(false);
+  refreshAccountBadge();
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
   const nav = $('.nav'), burger = $('.burger');
   burger.addEventListener('click', () => { nav.classList.toggle('is-open'); burger.innerHTML = icon(nav.classList.contains('is-open') ? 'close' : 'menu'); });
@@ -371,6 +374,79 @@ export function stockErrorText(err) {
   return name + (n > 0 ? t('stock.left').replace('{n}', n) : t('stock.none'));
 }
 
+/* ---------- Account: unread notifications badge ---------- */
+// Only asked when this browser has signed in before, so guests don't make a request that always ends in 401.
+const ACC_KEY = 'sm24_acc';
+export const accountHint = { set(on) { on ? localStorage.setItem(ACC_KEY, '1') : localStorage.removeItem(ACC_KEY); }, get: () => !!localStorage.getItem(ACC_KEY) };
+export async function refreshAccountBadge() {
+  const dot = $('.header__dot');
+  if (!dot || !accountHint.get()) return;
+  try {
+    const { unread } = await api(`${API}/account/notifications/unread-count`);
+    dot.hidden = !unread;
+    dot.textContent = unread > 9 ? '9+' : unread || '';
+  } catch (e) {
+    if (e.status === 401 || e.status === 403) accountHint.set(false);
+  }
+}
+
+/* ---------- Phone confirmation (NEW -> VERIFIED) ---------- */
+/**
+ * Inline widget: phone -> "send code" -> 6-digit code -> confirmed. Used in the account and before the
+ * first order. In local mode the API returns dev_code and the widget shows it (no real SMS is sent).
+ */
+export function mountPhoneVerify(root, { phone = '', onVerified } = {}) {
+  root.innerHTML = `
+    <div class="pv">
+      <div class="pv__head">${icon('phone', 22)}<div><b>${t('pv.title')}</b><small>${t('pv.text')}</small></div></div>
+      <div class="pv__row" data-step="phone">
+        <input name="pv_phone" type="tel" autocomplete="tel" placeholder="+374 XX XXX XXX" value="${esc(phone)}" aria-label="${t('co.phone')}">
+        <button type="button" class="btn btn--lime" data-send>${t('pv.send')}</button>
+      </div>
+      <div class="pv__row" data-step="code" hidden>
+        <input name="pv_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="${t('pv.code')}">
+        <button type="button" class="btn btn--lime" data-verify>${t('pv.verify')}</button>
+        <button type="button" class="btn btn--ghost-dark btn--sm" data-resend>${t('pv.resend')}</button>
+      </div>
+      <p class="pv__dev" hidden></p>
+      <p class="error" data-err hidden></p>
+    </div>`;
+  const q = (s) => root.querySelector(s);
+  const err = (msg) => { q('[data-err]').textContent = msg || ''; q('[data-err]').hidden = !msg; };
+  const text = (e) => {
+    const d = e?.data || {};
+    if (d.error === 'invalid_code') return t('pv.invalid').replace('{n}', d.attempts_left);
+    if (d.error === 'resend_too_soon' || d.error === 'too_many_codes') return t('pv.wait').replace('{n}', d.retry_after);
+    if (d.error === 'validation') return t('co.invalidPhone');
+    return t(`pv.${d.error}`) !== `pv.${d.error}` ? t(`pv.${d.error}`) : t('co.error');
+  };
+  async function send() {
+    err('');
+    try {
+      const r = await api(`${API}/account/phone/send`, { method: 'POST', json: { phone: q('[name=pv_phone]').value } });
+      q('[data-step=code]').hidden = false;
+      q('[data-send]').textContent = t('pv.sent');
+      q('[data-send]').disabled = true;
+      if (r.dev_code) {
+        q('.pv__dev').innerHTML = `${t('pv.dev')} <b>${esc(r.dev_code)}</b>`;
+        q('.pv__dev').hidden = false;
+      }
+      q('[name=pv_code]').focus();
+    } catch (e) { err(text(e)); }
+  }
+  q('[data-send]').addEventListener('click', send);
+  q('[data-resend]').addEventListener('click', send);
+  q('[data-verify]').addEventListener('click', async () => {
+    err('');
+    try {
+      const me = await api(`${API}/account/phone/verify`, { method: 'POST', json: { code: q('[name=pv_code]').value } });
+      root.innerHTML = `<p class="notice notice--ok">${icon('check', 18)} ${t('pv.done')} <b>${esc(me.phone)}</b></p>`;
+      onVerified?.(me);
+    } catch (e) { err(text(e)); }
+  });
+  q('[name=pv_code]').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); q('[data-verify]').click(); } });
+}
+
 let metaPromise;
 export const getMeta = () => (metaPromise ??= api(API + '/meta'));
 
@@ -385,4 +461,34 @@ Object.assign(en, {
 Object.assign(hy, {
   'nav.account': 'Անձնական էջ', 'stock.left': 'Պահեստում մնացել է ընդամենը {n} հատ։', 'stock.none': 'ապրանքը վերջացել է',
   'p.addClinic': 'Կլինիկայի զամբյուղ', 'p.addedClinic': 'Ավելացվեց կլինիկայի զամբյուղ',
+});
+Object.assign(ru, {
+  'pv.title': 'Подтвердите номер телефона', 'pv.text': 'Нужно один раз перед первым заказом. Мы отправим SMS с 6-значным кодом.',
+  'pv.send': 'Получить код', 'pv.sent': 'Код отправлен', 'pv.resend': 'Отправить ещё раз', 'pv.code': 'Код из SMS', 'pv.verify': 'Подтвердить',
+  'pv.dev': 'Локальный режим: SMS не отправляется, ваш код —', 'pv.done': 'Номер подтверждён:',
+  'pv.invalid': 'Неверный код. Осталось попыток: {n}', 'pv.wait': 'Новый код можно запросить через {n} сек.',
+  'pv.code_expired': 'Срок действия кода истёк. Запросите новый.', 'pv.too_many_attempts': 'Слишком много неверных попыток. Запросите новый код.',
+  'pv.no_active_code': 'Сначала запросите код.', 'pv.phone_taken': 'Этот номер уже подтверждён другим аккаунтом.',
+  'pv.already_verified': 'Этот номер уже подтверждён.',
+  'st.NEW': 'Номер не подтверждён', 'st.VERIFIED': 'Номер подтверждён',
+});
+Object.assign(en, {
+  'pv.title': 'Confirm your phone number', 'pv.text': 'Needed once, before your first order. We will send an SMS with a 6-digit code.',
+  'pv.send': 'Get code', 'pv.sent': 'Code sent', 'pv.resend': 'Send again', 'pv.code': 'SMS code', 'pv.verify': 'Confirm',
+  'pv.dev': 'Local mode: no SMS is sent, your code is', 'pv.done': 'Phone confirmed:',
+  'pv.invalid': 'Wrong code. Attempts left: {n}', 'pv.wait': 'You can request a new code in {n} s.',
+  'pv.code_expired': 'The code has expired. Request a new one.', 'pv.too_many_attempts': 'Too many wrong attempts. Request a new code.',
+  'pv.no_active_code': 'Request a code first.', 'pv.phone_taken': 'This number is already confirmed by another account.',
+  'pv.already_verified': 'This number is already confirmed.',
+  'st.NEW': 'Phone not confirmed', 'st.VERIFIED': 'Phone confirmed',
+});
+Object.assign(hy, {
+  'pv.title': 'Հաստատեք հեռախոսահամարը', 'pv.text': 'Անհրաժեշտ է մեկ անգամ՝ առաջին պատվերից առաջ։ Մենք կուղարկենք SMS 6-նիշանոց կոդով։',
+  'pv.send': 'Ստանալ կոդը', 'pv.sent': 'Կոդն ուղարկված է', 'pv.resend': 'Ուղարկել կրկին', 'pv.code': 'SMS կոդ', 'pv.verify': 'Հաստատել',
+  'pv.dev': 'Տեղային ռեժիմ՝ SMS չի ուղարկվում, ձեր կոդն է', 'pv.done': 'Համարը հաստատված է՝',
+  'pv.invalid': 'Սխալ կոդ։ Մնացած փորձեր՝ {n}', 'pv.wait': 'Նոր կոդ կարող եք խնդրել {n} վրկ անց։',
+  'pv.code_expired': 'Կոդի ժամկետն անցել է։ Խնդրեք նորը։', 'pv.too_many_attempts': 'Չափազանց շատ սխալ փորձեր։ Խնդրեք նոր կոդ։',
+  'pv.no_active_code': 'Նախ խնդրեք կոդը։', 'pv.phone_taken': 'Այս համարն արդեն հաստատված է այլ հաշվով։',
+  'pv.already_verified': 'Այս համարն արդեն հաստատված է։',
+  'st.NEW': 'Համարը հաստատված չէ', 'st.VERIFIED': 'Համարը հաստատված է',
 });

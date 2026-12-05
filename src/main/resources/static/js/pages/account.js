@@ -1,5 +1,6 @@
-// Personal account: sign in / sign up, my orders, clinics (members, invites) and the clinic's shared cart.
-import { API, ApiError, api, esc, formatPrice, icon, lang, layout, pick, productImage, qs, stockErrorText, t, $ } from '../core.js';
+// Personal account: sign in / sign up, profile & phone confirmation, notifications (clinic invitations),
+// my orders, clinics (members, invitations) and the clinic's shared cart.
+import { API, ApiError, accountHint, api, esc, formatPrice, icon, lang, layout, mountPhoneVerify, pick, productImage, refreshAccountBadge, stockErrorText, t, $ } from '../core.js';
 
 layout();
 const app = $('#app');
@@ -14,15 +15,23 @@ const L = {
     newClinic: 'Новая клиника', create: 'Создать', owner: 'Владелец', doctor: 'Врач', cart: 'Групповая корзина',
     cartEmpty: 'Корзина пуста. Добавляйте товары со страницы товара кнопкой «В корзину клиники».', toCatalog: 'Перейти в каталог',
     addedBy: 'Добавил', total: 'Итого', onRequest: 'по запросу', checkout: 'Оформить заказ клиники', onlyOwner: 'Оформить заказ может только владелец клиники.',
-    members: 'Врачи клиники', invite: 'Пригласить врача', inviteEmail: 'E-mail врача (необязательно)', inviteBtn: 'Создать приглашение',
-    inviteHint: 'Отправьте ссылку врачу. Она одноразовая и действует 7 дней.', copy: 'Копировать', copied: 'Скопировано',
-    openInvites: 'Активные приглашения', remove: 'Удалить', clinicOrders: 'Заказы клиники', placed: 'Заказ оформлен',
-    orderNo: 'Номер заказа', invitePending: 'Вас пригласили в клинику. Войдите или зарегистрируйтесь, чтобы присоединиться.',
-    joined: 'Вы присоединились к клинике.', invite_used: 'Это приглашение уже использовано.', invite_expired: 'Срок действия приглашения истёк.',
-    invite_not_found: 'Приглашение не найдено.', invite_for_other_email: 'Это приглашение выписано на другой e-mail.',
+    members: 'Врачи клиники', invite: 'Пригласить врача', remove: 'Удалить', clinicOrders: 'Заказы клиники', placed: 'Заказ оформлен',
+    orderNo: 'Номер заказа', searchPh: 'E-mail или подтверждённый телефон врача', find: 'Найти',
+    searchHint: 'Врач должен быть зарегистрирован на сайте. Поиск — по точному e-mail или подтверждённому номеру.',
+    notFound: 'Пользователь не найден. Попросите врача зарегистрироваться.', sendInvite: 'Пригласить', isMember: 'Уже в клинике',
+    invited: 'Приглашение отправлено', invitations: 'Приглашения', cancelInv: 'Отозвать',
+    notifications: 'Уведомления', noNotes: 'Уведомлений пока нет.', accept: 'Принять', decline: 'Отклонить',
+    n_CLINIC_INVITATION: '{a} приглашает вас в клинику «{c}». После принятия вы сможете добавлять товары в групповую корзину клиники.',
+    n_INVITATION_ACCEPTED: '{a} принял(а) приглашение в клинику «{c}».', n_INVITATION_DECLINED: '{a} отклонил(а) приглашение в клинику «{c}».',
+    n_REMOVED_FROM_CLINIC: 'Вас удалили из клиники «{c}».', openClinic: 'Открыть клинику',
+    inv: { PENDING: 'Ожидает ответа', ACCEPTED: 'Принято', DECLINED: 'Отклонено', CANCELLED: 'Отозвано' },
+    already_member: 'Этот пользователь уже в клинике.', already_invited: 'Приглашение уже отправлено и ждёт ответа.',
+    cannot_invite_self: 'Нельзя пригласить самого себя.', invitation_not_pending: 'На это приглашение уже нельзя ответить.',
+    verifyFirst: 'Перед первым заказом подтвердите номер телефона — это нужно сделать один раз.',
     status: { NEW: 'Новый', CONFIRMED: 'Подтверждён', SHIPPED: 'Отправлен', DELIVERED: 'Доставлен', CANCELLED: 'Отменён' },
     deliveryTo: 'Доставка', city: 'Город', address: 'Адрес', comment: 'Комментарий', country: 'Страна', am: 'Армения', ge: 'Грузия',
     cash: 'Оплата наличными при получении', profile: 'Профиль', save: 'Сохранить', saved: 'Сохранено',
+    phoneConfirmed: 'Телефон подтверждён', phoneChange: 'Изменить номер',
   },
   en: {
     title: 'My account', login: 'Sign in', register: 'Sign up', email: 'E-mail', password: 'Password', name: 'Full name',
@@ -33,15 +42,23 @@ const L = {
     newClinic: 'New clinic', create: 'Create', owner: 'Owner', doctor: 'Doctor', cart: 'Shared cart',
     cartEmpty: 'The cart is empty. Add products from a product page with “Add to clinic cart”.', toCatalog: 'Open catalog',
     addedBy: 'Added by', total: 'Total', onRequest: 'on request', checkout: 'Place clinic order', onlyOwner: 'Only the clinic owner can place the order.',
-    members: 'Clinic doctors', invite: 'Invite a doctor', inviteEmail: 'Doctor’s e-mail (optional)', inviteBtn: 'Create invite',
-    inviteHint: 'Send this link to the doctor. It works once and expires in 7 days.', copy: 'Copy', copied: 'Copied',
-    openInvites: 'Open invites', remove: 'Remove', clinicOrders: 'Clinic orders', placed: 'Order placed',
-    orderNo: 'Order number', invitePending: 'You were invited to a clinic. Sign in or sign up to join.',
-    joined: 'You joined the clinic.', invite_used: 'This invite has already been used.', invite_expired: 'This invite has expired.',
-    invite_not_found: 'Invite not found.', invite_for_other_email: 'This invite is for a different e-mail.',
+    members: 'Clinic doctors', invite: 'Invite a doctor', remove: 'Remove', clinicOrders: 'Clinic orders', placed: 'Order placed',
+    orderNo: 'Order number', searchPh: 'Doctor’s e-mail or confirmed phone', find: 'Find',
+    searchHint: 'The doctor must be registered on the site. Search by exact e-mail or confirmed phone number.',
+    notFound: 'No user found. Ask the doctor to sign up.', sendInvite: 'Invite', isMember: 'Already in the clinic',
+    invited: 'Invitation sent', invitations: 'Invitations', cancelInv: 'Withdraw',
+    notifications: 'Notifications', noNotes: 'No notifications yet.', accept: 'Accept', decline: 'Decline',
+    n_CLINIC_INVITATION: '{a} invites you to the clinic “{c}”. Once you accept, you can add products to the clinic’s shared cart.',
+    n_INVITATION_ACCEPTED: '{a} accepted the invitation to “{c}”.', n_INVITATION_DECLINED: '{a} declined the invitation to “{c}”.',
+    n_REMOVED_FROM_CLINIC: 'You were removed from the clinic “{c}”.', openClinic: 'Open clinic',
+    inv: { PENDING: 'Awaiting answer', ACCEPTED: 'Accepted', DECLINED: 'Declined', CANCELLED: 'Withdrawn' },
+    already_member: 'This user is already in the clinic.', already_invited: 'An invitation is already waiting for an answer.',
+    cannot_invite_self: 'You can’t invite yourself.', invitation_not_pending: 'This invitation can no longer be answered.',
+    verifyFirst: 'Confirm your phone number before the first order. It is needed only once.',
     status: { NEW: 'New', CONFIRMED: 'Confirmed', SHIPPED: 'Shipped', DELIVERED: 'Delivered', CANCELLED: 'Cancelled' },
     deliveryTo: 'Delivery', city: 'City', address: 'Address', comment: 'Comment', country: 'Country', am: 'Armenia', ge: 'Georgia',
     cash: 'Cash on delivery', profile: 'Profile', save: 'Save', saved: 'Saved',
+    phoneConfirmed: 'Phone confirmed', phoneChange: 'Change number',
   },
 };
 const tr = (k) => (L[lang] || L.ru)[k] ?? L.ru[k] ?? k;
@@ -59,29 +76,17 @@ async function load() {
     if (!(e instanceof ApiError) || (e.status !== 401 && e.status !== 403)) throw e;
     me = null;
   }
-  const invite = qs('invite');
-  if (me && invite) {
-    try {
-      const c = await api(`${API}/clinics/join`, { method: 'POST', json: { token: invite } });
-      flash = `<p class="notice notice--ok">${tr('joined')} <b>${esc(c.name)}</b></p>`;
-      me = await api(`${API}/account/me`);
-      history.replaceState(null, '', `/account.html#clinic-${c.id}`);
-    } catch (e) {
-      flash = `<p class="notice">${tr(e.data?.error || 'invalid')}</p>`;
-      history.replaceState(null, '', '/account.html');
-    }
-  }
+  accountHint.set(!!me);
+  refreshAccountBadge();
   me ? renderAccount() : renderAuth();
 }
 
 /* ---------------- sign in / sign up ---------------- */
 
 function renderAuth() {
-  const invited = qs('invite');
   app.innerHTML = `
   <div class="container page">
     <h1>${tr('title')}</h1>
-    ${invited ? `<p class="notice">${tr('invitePending')}</p>` : ''}
     <div class="auth">
       <form class="panel" id="loginForm" novalidate>
         <h2>${tr('login')}</h2>
@@ -118,6 +123,7 @@ function renderAuth() {
     const f = Object.fromEntries(new FormData(e.target));
     try {
       await api(`${API}/auth/login`, { method: 'POST', json: f });
+      accountHint.set(true);
       load();
     } catch {
       $('#loginErr').textContent = tr('badLogin');
@@ -158,13 +164,16 @@ function renderAccount() {
   <div class="container page">
     <div class="acc__head">
       <div><span class="eyebrow">${isOwnerType ? tr('typeOwner') : tr('typeCustomer')}</span>
-        <h1>${esc(me.name)}</h1><p class="muted">${esc(me.email)}${me.phone ? ' · ' + esc(me.phone) : ''}</p></div>
+        <h1>${esc(me.name)}</h1><p class="muted">${esc(me.email)}${me.phone ? ' · ' + esc(me.phone) : ''}
+          ${statusBadge()}</p></div>
       <button class="btn btn--ghost-dark" id="logout">${icon('logout', 18)} ${tr('logout')}</button>
     </div>
     ${flash}
     <div class="acc">
       <nav class="acc__nav">
         <a href="#orders">${icon('box', 18)} ${tr('orders')}</a>
+        <a href="#notifications">${icon('bell', 18)} ${tr('notifications')}${me.unread_notifications ? `<span class="navcount">${me.unread_notifications}</span>` : ''}</a>
+        <a href="#profile">${icon('user', 18)} ${tr('profile')}</a>
         ${me.clinics.map((c) => `<a href="#clinic-${c.id}">${icon('users', 18)} ${esc(c.name)} <small>${c.role === 'OWNER' ? tr('owner') : tr('doctor')}</small></a>`).join('')}
         ${isOwnerType ? `<a href="#new-clinic">${icon('plus', 18)} ${tr('newClinic')}</a>` : ''}
       </nav>
@@ -172,9 +181,17 @@ function renderAccount() {
     </div>
   </div>`;
   flash = '';
-  $('#logout').addEventListener('click', async () => { await api(`${API}/auth/logout`, { method: 'POST' }); location.href = '/'; });
+  $('#logout').addEventListener('click', async () => { await api(`${API}/auth/logout`, { method: 'POST' }); accountHint.set(false); location.href = '/'; });
   window.onhashchange = route;
   route();
+}
+
+const statusBadge = () => `<a href="#profile" class="ustatus ustatus--${me.status}">${me.status === 'VERIFIED' ? icon('check', 14) : icon('phone', 14)} ${t('st.' + me.status)}</a>`;
+/** After the phone is confirmed somewhere on the page, update the header (status badge and phone). */
+function verified(u) {
+  me = u;
+  const head = document.querySelector('.acc__head .muted');
+  if (head) head.innerHTML = `${esc(me.email)}${me.phone ? ' · ' + esc(me.phone) : ''} ${statusBadge()}`;
 }
 
 function route() {
@@ -183,6 +200,8 @@ function route() {
   const m = h.match(/^#clinic-(\d+)$/);
   if (m) return clinicView(Number(m[1]));
   if (h === '#new-clinic') return newClinicView();
+  if (h === '#notifications') return notificationsView();
+  if (h === '#profile') return profileView();
   return ordersView();
 }
 
@@ -229,7 +248,7 @@ async function clinicView(id) {
   }
   const owner = clinic.my_role === 'OWNER';
   const [invites, orders] = owner
-    ? await Promise.all([api(`${API}/clinics/${id}/invites`), api(`${API}/clinics/${id}/orders`)])
+    ? await Promise.all([api(`${API}/clinics/${id}/invitations`), api(`${API}/clinics/${id}/orders`)])
     : [[], []];
 
   const totalHtml = `${cart.total ? price(cart.total) : ''}${cart.has_price_requests ? (cart.total ? ' + ' : '') + tr('onRequest') : ''}`;
@@ -263,14 +282,22 @@ async function clinicView(id) {
       <ul class="members">${clinic.members.map((m) => `<li><span><b>${esc(m.name)}</b> <span class="muted">${esc(m.email)}</span></span>
         <span class="muted">${m.role === 'OWNER' ? tr('owner') : tr('doctor')}</span>
         ${owner && m.role !== 'OWNER' ? `<button class="btn btn--ghost-dark btn--sm" data-kick="${m.user_id}">${tr('remove')}</button>` : '<span></span>'}</li>`).join('')}</ul>
-      ${owner ? `
-      <form id="inviteForm" class="invite">
-        <input name="email" type="email" placeholder="${tr('inviteEmail')}">
-        <button class="btn btn--lime">${icon('link', 18)} ${tr('inviteBtn')}</button>
-      </form>
-      <div id="inviteOut"></div>
-      ${invites.length ? `<p class="muted">${tr('openInvites')}: ${invites.length}</p>` : ''}` : ''}
     </div>
+
+    ${owner ? `
+    <div class="panel">
+      <h3>${icon('plus', 20)} ${tr('invite')}</h3>
+      <p class="muted">${tr('searchHint')}</p>
+      <form id="searchForm" class="usearch">
+        <input name="q" placeholder="${tr('searchPh')}" autocomplete="off">
+        <button class="btn btn--lime">${icon('search', 18)} ${tr('find')}</button>
+      </form>
+      <div id="searchOut"></div>
+      ${invites.length ? `<h4>${tr('invitations')}</h4>
+      <ul class="invlist">${invites.map((i) => `<li><span><b>${esc(i.invitee.name)}</b> <span class="muted">${esc(i.invitee.email)}</span></span>
+        <span class="istatus istatus--${i.status}">${tr('inv')[i.status]}</span>
+        ${i.status === 'PENDING' ? `<button class="btn btn--ghost-dark btn--sm" data-cancel="${i.id}">${tr('cancelInv')}</button>` : ''}</li>`).join('')}</ul>` : ''}
+    </div>` : ''}
 
     ${owner ? `<div class="panel"><h3>${icon('box', 20)} ${tr('clinicOrders')}</h3>${ordersTable(orders)}</div>` : ''}`;
 
@@ -287,17 +314,32 @@ async function clinicView(id) {
     await api(`${API}/clinics/${id}/members/${b.dataset.kick}`, { method: 'DELETE' });
     clinicView(id);
   }));
-  $('#inviteForm')?.addEventListener('submit', async (e) => {
+  view.querySelectorAll('[data-cancel]').forEach((b) => b.addEventListener('click', async () => {
+    await api(`${API}/clinics/${id}/invitations/${b.dataset.cancel}`, { method: 'DELETE' }).catch(() => {});
+    clinicView(id);
+  }));
+  $('#searchForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const inv = await api(`${API}/clinics/${id}/invites`, { method: 'POST', json: { email: e.target.elements.email.value } });
-    const url = location.origin + inv.link;
-    $('#inviteOut').innerHTML = `<p class="muted">${tr('inviteHint')}</p>
-      <div class="linkbox"><input readonly value="${esc(url)}"><button type="button" class="btn btn--dark btn--sm" id="copyInv">${tr('copy')}</button></div>`;
-    $('#copyInv').addEventListener('click', async (ev) => {
-      try { await navigator.clipboard.writeText(url); } catch { $('#inviteOut input').select(); }
-      ev.target.textContent = tr('copied');
-    });
+    const out = $('#searchOut');
+    const found = await api(`${API}/clinics/${id}/user-search?q=${encodeURIComponent(e.target.elements.q.value)}`);
+    if (!found.length) { out.innerHTML = `<p class="notice">${tr('notFound')}</p>`; return; }
+    out.innerHTML = `<ul class="uresults">${found.map((u) => `<li><span><b>${esc(u.name)}</b> <span class="muted">${esc(u.email)}</span></span>
+      ${u.member ? `<span class="istatus istatus--ACCEPTED">${tr('isMember')}</span>`
+        : u.invitation_status === 'PENDING' ? `<span class="istatus istatus--PENDING">${tr('inv').PENDING}</span>`
+        : `<button class="btn btn--lime btn--sm" data-invite="${u.id}">${icon('plus', 16)} ${tr('sendInvite')}</button>`}</li>`).join('')}</ul>`;
+    out.querySelectorAll('[data-invite]').forEach((b) => b.addEventListener('click', async () => {
+      try {
+        await api(`${API}/clinics/${id}/invitations`, { method: 'POST', json: { user_id: Number(b.dataset.invite) } });
+        await clinicView(id);
+        $('#view').insertAdjacentHTML('afterbegin', `<p class="notice notice--ok">${icon('check', 18)} ${tr('invited')}</p>`);
+      } catch (err) {
+        out.insertAdjacentHTML('beforeend', `<p class="error">${tr(err.data?.error || 'invalid')}</p>`);
+      }
+    }));
   });
+  if (owner && me.status !== 'VERIFIED' && $('#groupVerify')) {
+    mountPhoneVerify($('#groupVerify'), { phone: me.phone || '', onVerified: verified });
+  }
   $('#groupCheckout')?.addEventListener('submit', (e) => submitCheckout(e, id));
 }
 
@@ -316,6 +358,7 @@ function checkoutForm() {
     <label class="field" data-field="address"><span>${tr('address')}</span><input name="address"><em hidden></em></label>
     <label class="field"><span>${tr('comment')}</span><textarea name="comment" rows="2"></textarea></label>
     <p class="muted">${icon('cash', 18)} ${tr('cash')}</p>
+    ${me.status !== 'VERIFIED' ? `<p class="muted">${tr('verifyFirst')}</p><div id="groupVerify"></div>` : ''}
     <p class="error" id="groupErr" hidden></p>
     <div id="groupOk"></div>
     <button class="btn btn--lime btn--lg" id="groupSubmit">${tr('checkout')}</button>
@@ -337,7 +380,12 @@ async function submitCheckout(e, id) {
     $('#view').insertAdjacentHTML('afterbegin', `<p class="notice notice--ok">${tr('placed')}. ${tr('orderNo')}: <b>${esc(res.number)}</b></p>`);
   } catch (err) {
     const msg = stockErrorText(err);
-    if (msg) {
+    if (err.data?.error === 'phone_verification_required') {
+      // Shown when the phone wasn't confirmed yet: confirm right here, then the order is sent again automatically.
+      let box = $('#groupVerify');
+      if (!box) { $('#groupErr').insertAdjacentHTML('beforebegin', '<div id="groupVerify"></div>'); box = $('#groupVerify'); }
+      mountPhoneVerify(box, { phone: f.phone || me.phone || '', onVerified: (u) => { verified(u); form.requestSubmit(); } });
+    } else if (msg) {
       $('#groupErr').textContent = msg;
       $('#groupErr').hidden = false;
     } else if (err.data?.fields) {
@@ -353,6 +401,80 @@ async function submitCheckout(e, id) {
       $('#groupErr').hidden = false;
     }
     btn.disabled = false;
+  }
+}
+
+/* ---------------- notifications & invitations ---------------- */
+
+const noteText = (n) => (tr(`n_${n.type}`) || '').replace('{a}', esc(n.actor_name || '')).replace('{c}', esc(n.clinic_name || ''));
+const noteIcon = { CLINIC_INVITATION: 'users', INVITATION_ACCEPTED: 'check', INVITATION_DECLINED: 'close', REMOVED_FROM_CLINIC: 'logout' };
+
+async function notificationsView() {
+  const view = $('#view');
+  const { items } = await api(`${API}/account/notifications`);
+  view.innerHTML = `<h2>${tr('notifications')}</h2>
+    ${items.length ? `<ul class="notes">${items.map((n) => {
+      const inv = n.invitation;
+      const pending = n.type === 'CLINIC_INVITATION' && inv?.status === 'PENDING';
+      return `<li class="note ${n.read ? '' : 'is-unread'}">${icon(noteIcon[n.type] || 'bell', 22)}
+        <div class="note__body"><span>${noteText(n)}</span>
+          <small>${new Date(n.created_at).toLocaleString(lang === 'en' ? 'en-GB' : 'ru-RU')}</small>
+          ${n.type === 'CLINIC_INVITATION' && inv ? `<span class="istatus istatus--${inv.status}">${tr('inv')[inv.status]}</span>` : ''}
+          ${pending ? `<div class="note__actions">
+            <button class="btn btn--lime btn--sm" data-accept="${inv.id}">${icon('check', 16)} ${tr('accept')}</button>
+            <button class="btn btn--ghost-dark btn--sm" data-decline="${inv.id}">${tr('decline')}</button></div>` : ''}
+          ${n.type === 'CLINIC_INVITATION' && inv?.status === 'ACCEPTED' && me.clinics.some((c) => c.id === inv.clinic_id)
+            ? `<div class="note__actions"><a class="btn btn--ghost-dark btn--sm" href="#clinic-${inv.clinic_id}">${tr('openClinic')}</a></div>` : ''}
+          <p class="error" hidden></p>
+        </div></li>`;
+    }).join('')}</ul>` : `<p class="muted">${tr('noNotes')}</p>`}`;
+
+  const answer = async (b, verb) => {
+    try {
+      const inv = await api(`${API}/account/invitations/${b.dataset[verb]}/${verb}`, { method: 'POST' });
+      me = await api(`${API}/account/me`);
+      if (verb === 'accept') { location.hash = `#clinic-${inv.clinic.id}`; renderAccount(); return; }
+      renderAccount();
+    } catch (err) {
+      const e = b.closest('.note__body').querySelector('.error');
+      e.textContent = tr(err.data?.error || 'invalid');
+      e.hidden = false;
+    }
+  };
+  view.querySelectorAll('[data-accept]').forEach((b) => b.addEventListener('click', () => answer(b, 'accept')));
+  view.querySelectorAll('[data-decline]').forEach((b) => b.addEventListener('click', () => answer(b, 'decline')));
+  if (items.some((n) => !n.read)) {
+    await api(`${API}/account/notifications/read-all`, { method: 'POST' });
+    me.unread_notifications = 0;
+    document.querySelector('.acc__nav .navcount')?.remove();
+    refreshAccountBadge();
+  }
+}
+
+/* ---------------- profile & phone ---------------- */
+
+function profileView() {
+  const view = $('#view');
+  view.innerHTML = `<h2>${tr('profile')}</h2>
+    <form class="panel" id="profileForm">
+      <label class="field"><span>${tr('name')}</span><input name="name" value="${esc(me.name)}"></label>
+      <label class="field"><span>${tr('email')}</span><input value="${esc(me.email)}" disabled></label>
+      <button class="btn btn--lime">${tr('save')}</button> <span class="muted" id="profileOk" hidden>${tr('saved')}</span>
+    </form>
+    <div class="panel" id="phonePanel"></div>`;
+  $('#profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    me = await api(`${API}/account/me`, { method: 'PATCH', json: { name: e.target.elements.name.value } });
+    $('#profileOk').hidden = false;
+  });
+  const panel = $('#phonePanel');
+  const showVerify = () => mountPhoneVerify(panel, { phone: me.phone || '', onVerified: (u) => { me = u; renderAccount(); } });
+  if (me.status === 'VERIFIED') {
+    panel.innerHTML = `<p><span class="ustatus ustatus--VERIFIED">${icon('check', 14)} ${tr('phoneConfirmed')}</span> <b>${esc(me.phone)}</b></p>
+      <button class="btn btn--ghost-dark btn--sm" id="changePhone">${tr('phoneChange')}</button>`;
+    $('#changePhone').addEventListener('click', () => { mountPhoneVerify(panel, { phone: '', onVerified: (u) => { me = u; renderAccount(); } }); });
+  } else {
+    showVerify();
   }
 }
 

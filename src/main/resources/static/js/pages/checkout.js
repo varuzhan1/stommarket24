@@ -1,4 +1,4 @@
-import { API, ApiError, api, cart, esc, formatPrice, getMeta, icon, lang, layout, stockErrorText, t, $ } from '../core.js';
+import { API, ApiError, accountHint, api, cart, esc, formatPrice, getMeta, icon, lang, layout, mountPhoneVerify, stockErrorText, t, $ } from '../core.js';
 import { summaryHtml } from '../summary.js';
 
 layout();
@@ -41,6 +41,7 @@ app.innerHTML = `
         <ul class="mini">${lines.map((l) => `<li><span>${esc(l.name)} × ${l.qty}</span><b>${l.price != null ? formatPrice(l.price * l.qty) : t('p.priceRequest')}</b></li>`).join('')}</ul>
       </div>
       ${summaryHtml(false)}
+      <div id="verifyBox"></div>
       <p class="error" id="fail" hidden>${t('co.error')}</p>
       <button class="btn btn--lime btn--block btn--lg" id="submit">${t('co.submit')}</button>
     </div>
@@ -55,6 +56,30 @@ form.querySelectorAll('.seg input').forEach((r) => r.addEventListener('change', 
   form.querySelectorAll('.seg label').forEach((l) => l.classList.toggle('is-active', l.contains(r) && r.checked));
   setCityHint();
 }));
+
+// Signed-in customer whose phone isn't confirmed yet (status NEW): confirm it once, right here, before the first order.
+// The backend enforces this anyway (403 phone_verification_required); this only saves a round trip.
+let me = null;
+if (accountHint.get()) {
+  me = await api(`${API}/account/me`).catch(() => null);
+  if (me) {
+    if (!form.elements.name.value) form.elements.name.value = me.name || '';
+    if (!form.elements.phone.value) form.elements.phone.value = me.phone || '';
+    if (!form.elements.email.value) form.elements.email.value = me.email || '';
+    if (me.status !== 'VERIFIED') showVerify(false);
+  }
+}
+
+function showVerify(resubmit) {
+  mountPhoneVerify($('#verifyBox'), {
+    phone: form.elements.phone.value || me?.phone || '',
+    onVerified: (u) => {
+      me = u;
+      form.elements.phone.value = u.phone;
+      if (resubmit) form.requestSubmit();
+    },
+  });
+}
 
 function showErrors(errs) {
   form.querySelectorAll('[data-field]').forEach((f) => {
@@ -93,7 +118,10 @@ form.addEventListener('submit', async (e) => {
     location.href = `/order.html?number=${encodeURIComponent(res.number)}&phone=${encodeURIComponent(fd.phone)}`;
   } catch (err) {
     const stockMsg = stockErrorText(err);
-    if (stockMsg) {
+    if (err instanceof ApiError && err.data?.error === 'phone_verification_required') {
+      showVerify(true);
+      $('#verifyBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (stockMsg) {
       $('#fail').textContent = stockMsg;
       $('#fail').hidden = false;
     } else if (err instanceof ApiError && err.data?.fields) {
