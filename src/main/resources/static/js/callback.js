@@ -1,7 +1,7 @@
 import { API, api, icon, t } from './core.js';
 
 export const callbackSection = () => `
-<section class="section"><div class="container callback">
+<section class="section"><div class="container callback" style="--img:url(/media/consult.jpg)">
   <div><h2>${t('callback.title')}</h2><p>${t('callback.text')}</p></div>
   <form class="callback__form" id="callback">
     <input name="name" required placeholder="${t('callback.name')}">

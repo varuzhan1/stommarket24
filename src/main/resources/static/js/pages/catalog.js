@@ -19,7 +19,10 @@ function link(changes) {
 
 app.innerHTML = `
 <div class="container page">
-  <div class="page__head"><h1>${esc(cat ? pick(cat, 'name') : t('catalog.title'))}</h1>${q ? `<p class="muted">«${esc(q)}»</p>` : ''}</div>
+  <div class="page__banner" style="--img:url(/media/${cat ? esc(cat.slug) : 'cabinet'}.jpg)">
+    <h1>${esc(cat ? pick(cat, 'name') : t('catalog.title'))}</h1>
+    <p>${q ? `«${esc(q)}»` : t('hero.trust')}</p>
+  </div>
   <div class="catalog">
     <aside class="filters" id="filters">
       <div class="filters__group">

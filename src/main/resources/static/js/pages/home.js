@@ -15,7 +15,7 @@ const soon = meta.categories.filter((c) => !c.count);
 const brandsLine = ['Dentsply Sirona', 'Kerr', 'Philips Zoom', 'Tokuyama', 'Coltene', 'AH Plus', 'OptiBond FL', 'Harmonize'];
 
 app.innerHTML = `
-<section class="hero">
+<section class="hero hero--photo" style="--hero-img:url(/media/hero.jpg)">
   <div class="container hero__in">
     <div class="hero__copy">
       <span class="kicker">${icon('star', 14)} ${t('hero.kicker')}</span>
@@ -26,14 +26,10 @@ app.innerHTML = `
         <a href="${INSTAGRAM}" target="_blank" rel="noreferrer" class="btn btn--ghost btn--lg">${icon('instagram', 18)} ${t('hero.cta2')}</a>
       </div>
     </div>
-    <div class="hero__art">
-      <div class="hero__ring"></div>
-      <div class="hero__collage">
-        ${withImg.length
-          ? withImg.slice(0, 4).map((p, i) => `<a href="/product.html?slug=${esc(p.slug)}" class="tile tile--${i}"><img src="${esc(p.image)}" alt="${esc(pick(p, 'name'))}"></a>`).join('')
-          : ['tooth', 'sparkle', 'drop', 'root'].map((ic, i) => `<div class="tile tile--${i} tile--empty">${icon(ic, 48)}</div>`).join('')}
-      </div>
-      <div class="hero__sticker"><b>100%</b><span>original</span></div>
+    <div class="hero__card">
+      <div class="hero__card-head">${icon('shield', 22)} ${t('hero.trust')}</div>
+      ${withImg.length ? `<div class="hero__thumbs">${withImg.slice(0, 3).map((p) => `<a href="/product.html?slug=${esc(p.slug)}"><img src="${esc(p.image)}" alt="${esc(pick(p, 'name'))}"></a>`).join('')}</div>` : ''}
+      <div class="hero__brands">${meta.brands.map((b) => `<span>${esc(b.name)}</span>`).join('')}</div>
     </div>
   </div>
   <div class="container stats">
@@ -50,10 +46,12 @@ app.innerHTML = `
 
 <section class="section"><div class="container">
   <div class="section__head"><h2>${t('home.categories')}</h2><a href="/catalog.html" class="link-arrow">${t('home.all')} ${icon('arrow', 18)}</a></div>
-  <div class="cats">
-    ${cats.map((c) => `<a href="/catalog.html?category=${esc(c.slug)}" class="cat"><span class="cat__icon">${icon(c.icon, 28)}</span><span class="cat__name">${esc(pick(c, 'name'))}</span><span class="cat__count">${c.count}</span></a>`).join('')}
-    ${soon.map((c) => `<div class="cat cat--soon"><span class="cat__icon">${icon(c.icon, 28)}</span><span class="cat__name">${esc(pick(c, 'name'))}</span><span class="cat__count">${t('catalog.soon')}</span></div>`).join('')}
+  <div class="ptiles">
+    ${cats.map((c, i) => `<a href="/catalog.html?category=${esc(c.slug)}" class="ptile ${i === 0 ? 'ptile--wide' : ''}" style="--img:url(/media/${esc(c.slug)}.jpg)">
+      <span class="ptile__count">${c.count} ${t('cat.items')}</span>
+      <span class="ptile__name">${esc(pick(c, 'name'))} ${icon('arrow', 20)}</span></a>`).join('')}
   </div>
+  ${soon.length ? `<div class="chips"><span class="muted">${t('catalog.soon')}:</span>${soon.map((c) => `<span class="chip">${icon(c.icon, 16)} ${esc(pick(c, 'name'))}</span>`).join('')}</div>` : ''}
 </div></section>
 
 <section class="section section--dark"><div class="container">
@@ -62,8 +60,20 @@ app.innerHTML = `
   <div class="grid" id="featured">${featured.slice(0, 8).map(productCard).join('')}</div>
 </div></section>
 
-<section class="section"><div class="container">
+<section class="section"><div class="container b2b">
+  <div class="b2b__img"><img src="/media/clinic.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div class="b2b__badge"><b>AM · GE</b><span>${t('p.freeDelivery')}</span></div></div>
+  <div class="b2b__copy">
+    <span class="eyebrow">${t('b2b.kicker')}</span>
+    <h2>${t('b2b.title')}</h2>
+    <p class="lead">${t('b2b.text')}</p>
+    <ul class="ticks">${[1, 2, 3].map((n) => `<li>${icon('check', 18)} ${t(`b2b.${n}`)}</li>`).join('')}</ul>
+    <a href="${INSTAGRAM}" target="_blank" rel="noreferrer" class="btn btn--dark btn--lg">${icon('chat', 18)} ${t('hero.cta2')}</a>
+  </div>
+</div></section>
+
+<section class="section section--soft"><div class="container">
   <h2 class="center">${t('home.why')}</h2>
+
   <div class="why">${['shield', 'clock', 'truck', 'chat'].map((ic, i) => `
     <div class="why__item"><span class="why__n">0${i + 1}</span>${icon(ic, 32)}<h3>${t(`why.${i + 1}.t`)}</h3><p>${t(`why.${i + 1}.d`)}</p></div>`).join('')}
   </div>

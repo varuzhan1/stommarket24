@@ -399,3 +399,81 @@ legend span { width: 32px; height: 32px; border-radius: 50%; display: grid; plac
   .hero__cta .btn { width: 100%; }
   .logo { font-size: 17px; }
 }
+
+/* ======================= v2: photography & polish ======================= */
+h2 { text-transform: none; font-weight: 700; letter-spacing: -.025em; }
+.eyebrow { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #6d9a00; margin-bottom: 14px; }
+.section--soft { background: var(--cream); }
+
+/* Hero with photo */
+.hero--photo { background: var(--ink) var(--hero-img) center / cover no-repeat; padding-top: 90px; }
+.hero--photo::before { background:
+  linear-gradient(90deg, rgba(15,21,19,.97) 0%, rgba(15,21,19,.9) 38%, rgba(15,21,19,.55) 70%, rgba(15,21,19,.35) 100%),
+  radial-gradient(600px 400px at 0% 100%, rgba(201,240,90,.12), transparent 70%); }
+.hero--photo .hero__in { grid-template-columns: 1.35fr .85fr; align-items: end; }
+.hero__card { align-self: end; background: rgba(15,21,19,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,.14); border-radius: 28px; padding: 22px; display: grid; gap: 16px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.7); }
+.hero__card-head { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #fff; }
+.hero__card-head .icon { color: var(--lime); }
+.hero__thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.hero__thumbs a { aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: #fff; transition: transform .25s; }
+.hero__thumbs a:hover { transform: translateY(-4px); }
+.hero__thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.hero__brands { display: flex; flex-wrap: wrap; gap: 6px; }
+.hero__brands span { font-size: 12px; font-weight: 700; color: #d7ddd9; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 6px 11px; }
+.hero--photo .stats { margin-top: 70px; background: rgba(15,21,19,.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+/* Category photo tiles */
+.ptiles { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 250px; gap: 16px; }
+.ptile { position: relative; overflow: hidden; border-radius: var(--radius); color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 22px; isolation: isolate; background: var(--ink-2); }
+.ptile::before { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--img) center / cover no-repeat; transition: transform .6s ease; }
+.ptile::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(15,21,19,.92) 0%, rgba(15,21,19,.35) 55%, rgba(15,21,19,.1) 100%); }
+.ptile:hover::before { transform: scale(1.07); }
+.ptile--wide { grid-column: span 2; }
+.ptile__count { align-self: flex-start; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: var(--lime); color: var(--ink); padding: 6px 11px; border-radius: 999px; }
+.ptile__name { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: var(--head); font-weight: 700; font-size: 21px; line-height: 1.15; }
+.ptile__name .icon { flex: none; width: 42px; height: 42px; padding: 10px; border-radius: 50%; background: rgba(255,255,255,.16); transition: background .2s, color .2s; }
+.ptile:hover .ptile__name .icon { background: var(--lime); color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; color: #3f4744; }
+
+/* Product images: show the whole product on white */
+.card__media, .pdp__media { background: #fff; }
+.card__media .pimg:not(.pimg--empty) { object-fit: contain; padding: 12px; }
+.pdp__media { border: 1px solid var(--line); }
+.pdp__media .pimg:not(.pimg--empty) { object-fit: contain; padding: 28px; }
+.card { box-shadow: 0 1px 0 rgba(15,21,19,.04); }
+.card__media { border-bottom: 1px solid #f0ece3; }
+
+/* Clinics (B2B) */
+.b2b { display: grid; grid-template-columns: 1.05fr 1fr; gap: 60px; align-items: center; }
+.b2b__img { position: relative; }
+.b2b__img img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 32px; background: var(--cream); }
+.b2b__badge { position: absolute; right: -18px; bottom: 28px; background: var(--lime); border-radius: 20px; padding: 16px 20px; display: grid; box-shadow: var(--shadow); }
+.b2b__badge b { font-family: var(--head); font-size: 22px; }
+.b2b__badge span { font-size: 13px; font-weight: 600; }
+.ticks { list-style: none; padding: 0; margin: 22px 0 30px; display: grid; gap: 12px; }
+.ticks li { display: flex; gap: 12px; align-items: flex-start; font-weight: 600; }
+.ticks .icon { flex: none; width: 26px; height: 26px; padding: 4px; border-radius: 50%; background: var(--lime); }
+
+/* Callback with photo */
+.callback { background: linear-gradient(90deg, rgba(15,21,19,.96) 0%, rgba(15,21,19,.86) 55%, rgba(15,21,19,.6) 100%), var(--img, none) center / cover, var(--ink); padding: 64px 56px; }
+
+/* Catalog header banner */
+.page__banner { position: relative; overflow: hidden; border-radius: 28px; padding: 46px 40px; margin-bottom: 34px; color: #fff; isolation: isolate; background: var(--ink); }
+.page__banner::before { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--img) center / cover; }
+.page__banner::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(15,21,19,.94), rgba(15,21,19,.55)); }
+.page__banner h1 { margin: 0; }
+.page__banner p { color: #c5ccc8; margin: 8px 0 0; }
+
+@media (max-width: 1080px) { .ptiles { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 860px) {
+  .hero--photo .hero__in, .b2b { grid-template-columns: 1fr; }
+  .hero--photo { background-position: 70% center; }
+  .b2b__badge { right: 12px; }
+}
+@media (max-width: 560px) {
+  .ptiles { grid-template-columns: 1fr; grid-auto-rows: 190px; }
+  .ptile--wide { grid-column: auto; }
+  .callback { padding: 36px 24px; }
+}

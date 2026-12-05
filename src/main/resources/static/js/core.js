@@ -184,6 +184,25 @@ const PATHS = {
 };
 
 
+Object.assign(ru, {
+  'b2b.kicker': 'Для клиник и врачей', 'b2b.title': 'Снабжение кабинета без лишних хлопот',
+  'b2b.text': 'Работаем с частными врачами и клиниками по всей Армении и Грузии. Подберём материалы под ваши протоколы и привезём бесплатно.',
+  'b2b.1': 'Персональный менеджер и быстрые ответы в Direct', 'b2b.2': 'Специальные условия для постоянных клиентов', 'b2b.3': 'Привезём под заказ то, чего нет в каталоге',
+  'hero.trust': 'Оригинальная продукция мировых брендов', 'cat.items': 'товаров',
+});
+Object.assign(en, {
+  'b2b.kicker': 'For clinics and dentists', 'b2b.title': 'Supplying your practice, made simple',
+  'b2b.text': 'We work with private dentists and clinics across Armenia and Georgia. We will match materials to your protocols and deliver for free.',
+  'b2b.1': 'A personal manager and quick replies on Instagram', 'b2b.2': 'Special terms for regular clients', 'b2b.3': 'We source what is not in the catalog',
+  'hero.trust': 'Original products from leading brands', 'cat.items': 'products',
+});
+Object.assign(hy, {
+  'b2b.kicker': 'Կլինիկաների և բժիշկների համար', 'b2b.title': 'Կաբինետի մատակարարում՝ առանց անհանգստության',
+  'b2b.text': 'Աշխատում ենք մասնավոր բժիշկների և կլինիկաների հետ ամբողջ Հայաստանում և Վրաստանում։ Կընտրենք նյութերը և կառաքենք անվճար։',
+  'b2b.1': 'Անձնական մենեջեր և արագ պատասխաններ Direct-ում', 'b2b.2': 'Հատուկ պայմաններ մշտական հաճախորդների համար', 'b2b.3': 'Կբերենք պատվերով այն, ինչ չկա կատալոգում',
+  'hero.trust': 'Համաշխարհային բրենդների օրիգինալ արտադրանք', 'cat.items': 'ապրանք',
+});
+
 const DICTS = { ru, en, hy };
 export const API = '/api/v1';
 export const INSTAGRAM = 'https://www.instagram.com/stommarket24_/';
