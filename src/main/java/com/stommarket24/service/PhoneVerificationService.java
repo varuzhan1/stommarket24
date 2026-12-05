@@ -2,7 +2,6 @@ package com.stommarket24.service;
 
 import com.stommarket24.domain.AppUser;
 import com.stommarket24.domain.PhoneVerification;
-import com.stommarket24.domain.UserStatus;
 import com.stommarket24.repo.AppUserRepository;
 import com.stommarket24.repo.PhoneVerificationRepository;
 import com.stommarket24.sms.SmsSender;
@@ -27,7 +26,7 @@ import java.util.Map;
  * <p>Protection: only a SHA-256 hash of the code is stored; a code lives 10 minutes; 5 wrong attempts
  * burn it; a new code at most once a minute and 5 per hour; the code row is locked while it is checked,
  * so parallel guesses can't bypass the counter; comparison is constant-time. A number already confirmed by
- * another account can't be confirmed again.
+ * another account (one account per number, also enforced by the database) can't be used.
  */
 @Service
 public class PhoneVerificationService {
@@ -60,7 +59,7 @@ public class PhoneVerificationService {
         if (phone == null) throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("error", "validation", "fields", Map.of("phone", "invalid")));
         AppUser u = users.lockById(who.getId()).orElseThrow();
         if (u.isVerified() && phone.equals(u.getPhone())) throw new ApiException(HttpStatus.CONFLICT, "already_verified");
-        if (users.existsByPhoneAndStatusAndIdNot(phone, UserStatus.VERIFIED, u.getId())) throw new ApiException(HttpStatus.CONFLICT, "phone_taken");
+        if (users.existsByPhoneAndIdNot(phone, u.getId())) throw new ApiException(HttpStatus.CONFLICT, "phone_taken");
         LocalDateTime now = LocalDateTime.now();
         var last = codes.findFirstByUserIdOrderByIdDesc(u.getId());
         if (last.isPresent() && last.get().getCreatedAt().plus(RESEND).isAfter(now)) {
@@ -96,7 +95,7 @@ public class PhoneVerificationService {
             throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("error", "invalid_code", "attempts_left", left));
         }
         AppUser u = users.lockById(who.getId()).orElseThrow();
-        if (users.existsByPhoneAndStatusAndIdNot(v.getPhone(), UserStatus.VERIFIED, u.getId())) throw new ApiException(HttpStatus.CONFLICT, "phone_taken");
+        if (users.existsByPhoneAndIdNot(v.getPhone(), u.getId())) throw new ApiException(HttpStatus.CONFLICT, "phone_taken");
         v.consume();
         u.verifyPhone(v.getPhone());
         return u;

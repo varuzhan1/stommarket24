@@ -42,8 +42,8 @@ class ClinicFlowTest {
     private MockHttpSession register(String type, String clinic) throws Exception {
         String email = UUID.randomUUID() + "@test.am";
         String body = """
-                {"email":"%s","password":"secret123","name":"User","account_type":"%s"%s}"""
-                .formatted(email, type, clinic == null ? "" : ",\"clinic_name\":\"" + clinic + "\"");
+                {"email":"%s","password":"secret123","name":"User","phone":"%s","account_type":"%s"%s}"""
+                .formatted(email, TestPhones.unique(), type, clinic == null ? "" : ",\"clinic_name\":\"" + clinic + "\"");
         return (MockHttpSession) mvc.perform(post("/api/v1/account/register").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andReturn().getRequest().getSession(false);
     }
@@ -116,7 +116,7 @@ class ClinicFlowTest {
         mvc.perform(post("/api/v1/clinics").session(customer).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"X\"}"))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/api/v1/account/register").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"admin@stommarket24.local\",\"password\":\"secret123\",\"name\":\"x\"}")).andExpect(status().isConflict());
+                .content("{\"email\":\"admin@stommarket24.local\",\"password\":\"secret123\",\"name\":\"x\",\"phone\":\"" + TestPhones.unique() + "\"}")).andExpect(status().isConflict());
         mvc.perform(post("/api/v1/account/register").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"bad\",\"password\":\"1\",\"name\":\"\"}")).andExpect(status().isBadRequest());
     }

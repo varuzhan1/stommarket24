@@ -11,7 +11,8 @@ const L = {
     phone: 'Телефон', signIn: 'Войти', signUp: 'Создать аккаунт', typeCustomer: 'Покупатель', typeOwner: 'Владелец клиники',
     typeCustomerHint: 'Личные заказы', typeOwnerHint: 'Групповая корзина для врачей клиники', clinicName: 'Название клиники', clinicAddress: 'Адрес клиники',
     clinicOptional: 'Клиника (необязательно): подставим в заказ автоматически, перед подтверждением заказа можно изменить.',
-    badLogin: 'Неверный e-mail или пароль', emailTaken: 'Этот e-mail уже зарегистрирован', min8: 'Минимум 8 символов',
+    badLogin: 'Неверный логин или пароль', emailTaken: 'Этот e-mail уже зарегистрирован. Войдите в свой аккаунт слева.',
+    phoneTaken: 'Этот номер уже зарегистрирован. Войдите в свой аккаунт слева, повторная регистрация не нужна.', min8: 'Минимум 8 символов',
     required: 'Заполните поле', invalid: 'Проверьте значение', logout: 'Выйти', orders: 'Мои заказы', noOrders: 'Заказов пока нет.',
     newClinic: 'Новая клиника', create: 'Создать', owner: 'Владелец', doctor: 'Врач', cart: 'Групповая корзина',
     cartEmpty: 'Корзина пуста. Добавляйте товары со страницы товара кнопкой «В корзину клиники».', toCatalog: 'Перейти в каталог',
@@ -39,7 +40,8 @@ const L = {
     phone: 'Phone', signIn: 'Sign in', signUp: 'Create account', typeCustomer: 'Customer', typeOwner: 'Clinic owner',
     typeCustomerHint: 'Personal orders', typeOwnerHint: 'Shared cart for your clinic’s doctors', clinicName: 'Clinic name', clinicAddress: 'Clinic address',
     clinicOptional: 'Clinic (optional): filled into your orders automatically, you can change it before confirming an order.',
-    badLogin: 'Wrong e-mail or password', emailTaken: 'This e-mail is already registered', min8: 'At least 8 characters',
+    badLogin: 'Wrong login or password', emailTaken: 'This e-mail is already registered. Sign in on the left.',
+    phoneTaken: 'This number is already registered. Sign in on the left, no need to sign up again.', min8: 'At least 8 characters',
     required: 'Required', invalid: 'Check this value', logout: 'Sign out', orders: 'My orders', noOrders: 'No orders yet.',
     newClinic: 'New clinic', create: 'Create', owner: 'Owner', doctor: 'Doctor', cart: 'Shared cart',
     cartEmpty: 'The cart is empty. Add products from a product page with “Add to clinic cart”.', toCatalog: 'Open catalog',
@@ -92,7 +94,7 @@ function renderAuth() {
     <div class="auth">
       <form class="panel" id="loginForm" novalidate>
         <h2>${tr('login')}</h2>
-        <label class="field"><span>${tr('email')}</span><input name="email" type="email" autocomplete="email" required></label>
+        <label class="field"><span>${t('acc.loginPh')}</span><input name="email" autocomplete="username" required></label>
         <label class="field"><span>${tr('password')}</span><input name="password" type="password" autocomplete="current-password" required></label>
         <p class="error" id="loginErr" hidden></p>
         <button class="btn btn--lime btn--block">${tr('signIn')}</button>
@@ -152,8 +154,15 @@ function renderAuth() {
           x.querySelector('em').hidden = false;
         });
       } else {
-        $('#regErr').textContent = err.data?.error === 'email_taken' ? tr('emailTaken') : t('co.error');
+        const code = err.data?.error;
+        $('#regErr').textContent = code === 'email_taken' ? tr('emailTaken') : code === 'phone_taken' ? tr('phoneTaken') : t('co.error');
         $('#regErr').hidden = false;
+        if (code === 'phone_taken' || code === 'email_taken') {
+          // Existing customer: put the number / e-mail into the sign-in form instead of creating a second account.
+          const lf = $('#loginForm');
+          lf.elements.email.value = code === 'phone_taken' ? f.phone : f.email;
+          lf.elements.password.focus();
+        }
       }
     }
   });

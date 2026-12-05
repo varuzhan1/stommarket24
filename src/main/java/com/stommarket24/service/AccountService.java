@@ -40,16 +40,20 @@ public class AccountService {
     public AppUser register(Registration r) {
         Map<String, String> errors = new LinkedHashMap<>();
         String email = r.email() == null ? null : r.email().strip().toLowerCase();
-        String name = clean(r.name(), 120), phone = clean(r.phone(), 40);
+        String name = clean(r.name(), 120), phone = PhoneVerificationService.normalize(r.phone());
         AccountType type = r.accountType() == null ? AccountType.CUSTOMER : r.accountType();
         String clinicName = clean(r.clinicName(), 120), clinicAddress = clean(r.clinicAddress(), 300);
         if (email == null || email.length() > 120 || !EMAIL.matcher(email).matches()) errors.put("email", "invalid");
         if (r.password() == null || r.password().length() < 8 || r.password().length() > 100) errors.put("password", "min_8");
         if (name == null) errors.put("name", "required");
+        if (phone == null) errors.put("phone", r.phone() == null || r.phone().isBlank() ? "required" : "invalid");
         if (!errors.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("error", "validation", "fields", errors));
         if (users.existsByEmailIgnoreCase(email) || admins.findByEmailIgnoreCase(email).isPresent() || email.equalsIgnoreCase(adminEmail)) {
-            throw new ApiException(HttpStatus.CONFLICT, "email_taken");
+            throw new ApiException(HttpStatus.CONFLICT, Map.of("error", "email_taken", "suggest", "login"));
         }
+        // One account per phone. This check gives a friendly answer; the UNIQUE constraint (ux_app_user_phone)
+        // decides when two sign-ups with the same number arrive at the same moment (see ApiErrorHandler).
+        if (users.existsByPhone(phone)) throw new ApiException(HttpStatus.CONFLICT, Map.of("error", "phone_taken", "suggest", "login"));
         AppUser fresh = new AppUser(email, encoder.encode(r.password()), name, phone, type);
         fresh.setClinicDetails(clinicName, clinicAddress);   // both optional
         AppUser u = users.saveAndFlush(fresh);

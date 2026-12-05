@@ -33,7 +33,7 @@ class ClinicDetailsTest {
 
     private MockHttpSession register(String extra) throws Exception {
         String body = """
-                {"email":"%s@test.am","password":"secret123","name":"Doc"%s}""".formatted(UUID.randomUUID(), extra);
+                {"email":"%s@test.am","password":"secret123","name":"Doc","phone":"%s"%s}""".formatted(UUID.randomUUID(), TestPhones.unique(), extra);
         return (MockHttpSession) mvc.perform(post("/api/v1/account/register").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andReturn().getRequest().getSession(false);
     }

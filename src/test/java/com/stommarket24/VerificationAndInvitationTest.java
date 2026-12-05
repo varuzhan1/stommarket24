@@ -42,8 +42,8 @@ class VerificationAndInvitationTest {
 
     private MockHttpSession register(String type, String clinic) throws Exception {
         String body = """
-                {"email":"%s@test.am","password":"secret123","name":"User","phone":"+37400000000","account_type":"%s"%s}"""
-                .formatted(UUID.randomUUID(), type, clinic == null ? "" : ",\"clinic_name\":\"" + clinic + "\"");
+                {"email":"%s@test.am","password":"secret123","name":"User","phone":"%s","account_type":"%s"%s}"""
+                .formatted(UUID.randomUUID(), TestPhones.unique(), type, clinic == null ? "" : ",\"clinic_name\":\"" + clinic + "\"");
         return (MockHttpSession) mvc.perform(post("/api/v1/account/register").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("NEW"))
                 .andReturn().getRequest().getSession(false);
@@ -78,7 +78,7 @@ class VerificationAndInvitationTest {
         // the phone can't be "confirmed" by editing the profile
         mvc.perform(patch("/api/v1/account/me").session(s).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"New name\",\"phone\":\"+37411111111\"}")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("NEW")).andExpect(jsonPath("$.phone").value("+37400000000"));
+                .andExpect(jsonPath("$.status").value("NEW")).andExpect(jsonPath("$.phone").value(me(s).get("phone").asText()));
 
         String phone = TestPhones.verify(mvc, json, s);
         JsonNode me = me(s);
@@ -197,7 +197,7 @@ class VerificationAndInvitationTest {
         // partial text finds nobody
         assertEquals(0, read(mvc.perform(get("/api/v1/clinics/" + clinicId + "/user-search").param("q", "test.am").session(owner))).size());
         // unconfirmed phone isn't searchable, a confirmed one is
-        assertEquals(0, read(mvc.perform(get("/api/v1/clinics/" + clinicId + "/user-search").param("q", "+37400000000").session(owner))).size());
+        assertEquals(0, read(mvc.perform(get("/api/v1/clinics/" + clinicId + "/user-search").param("q", docMe.get("phone").asText()).session(owner))).size());
         String phone = TestPhones.verify(mvc, json, doc);
         assertEquals(docMe.get("id").asLong(), read(mvc.perform(get("/api/v1/clinics/" + clinicId + "/user-search").param("q", phone).session(owner))).get(0).get("id").asLong());
         // non-owners

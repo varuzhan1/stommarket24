@@ -1,4 +1,4 @@
-import { API, ApiError, accountHint, api, cart, esc, formatPrice, getMeta, icon, lang, layout, mountPhoneVerify, stockErrorText, t, $ } from '../core.js';
+import { API, ApiError, accountHint, api, cart, esc, formatPrice, getMeta, icon, lang, layout, mountPhoneVerify, mountQuickAuth, stockErrorText, t, $ } from '../core.js';
 import { summaryHtml } from '../summary.js';
 
 layout();
@@ -16,6 +16,7 @@ const field = (name, label, attrs = '') => `
 app.innerHTML = `
 <div class="container page">
   <h1>${t('co.title')}</h1>
+  <div id="authBox" class="checkout__auth"></div>
   <form class="checkout" id="checkout" novalidate>
     <div class="checkout__main">
       <fieldset><legend><span>1</span>${t('co.contact')}</legend>
@@ -62,9 +63,15 @@ form.querySelectorAll('.seg input').forEach((r) => r.addEventListener('change', 
 // Signed-in customer whose phone isn't confirmed yet (status NEW): confirm it once, right here, before the first order.
 // The backend enforces this anyway (403 phone_verification_required); this only saves a round trip.
 let me = null;
-if (accountHint.get()) {
-  me = await api(`${API}/account/me`).catch(() => null);
+me = await api(`${API}/account/me`).catch(() => null);
+accountHint.set(!!me);
+if (!me) {
+  // Guest: offer sign-in (existing customers) or sign-up right here; the cart stays as it is.
+  mountQuickAuth($('#authBox'), { onDone: () => location.reload() });
+}
+{
   if (me) {
+    $('#authBox').innerHTML = `<p class="qa__me">${icon('check', 18)} ${t('qa.signedIn')} <b>${esc(me.name)}</b> · ${esc(me.email)}</p>`;
     if (!form.elements.name.value) form.elements.name.value = me.name || '';
     if (!form.elements.phone.value) form.elements.phone.value = me.phone || '';
     if (!form.elements.email.value) form.elements.email.value = me.email || '';

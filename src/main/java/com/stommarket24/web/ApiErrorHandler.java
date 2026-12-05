@@ -23,7 +23,11 @@ public class ApiErrorHandler {
     }
 
     @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
-    ResponseEntity<Map<String, Object>> conflict(Exception e) {
+    ResponseEntity<Map<String, Object>> conflict(org.springframework.dao.DataIntegrityViolationException e) {
+        // The database is the last line against duplicates that slip past the service checks in a race.
+        String msg = String.valueOf(e.getMostSpecificCause() == null ? e.getMessage() : e.getMostSpecificCause().getMessage()).toLowerCase();
+        if (msg.contains("ux_app_user_phone")) return ResponseEntity.status(409).body(Map.of("error", "phone_taken", "suggest", "login"));
+        if (msg.contains("app_user") && msg.contains("email")) return ResponseEntity.status(409).body(Map.of("error", "email_taken", "suggest", "login"));
         return ResponseEntity.badRequest().body(Map.of("error", "duplicate_or_invalid"));
     }
 }

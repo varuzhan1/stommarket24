@@ -1,6 +1,8 @@
 package com.stommarket24.config;
 
 import com.stommarket24.domain.AccountType;
+import com.stommarket24.domain.AppUser;
+import com.stommarket24.service.PhoneVerificationService;
 import com.stommarket24.repo.AdminUserRepository;
 import com.stommarket24.repo.AppUserRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -72,12 +74,17 @@ public class SecurityConfig {
     UserDetailsService userDetailsService(AdminUserRepository admins, AppUserRepository users) {
         // Admins: ROLE_ADMIN. Customers: ROLE_USER (+ ROLE_CLINIC_OWNER). Clinic roles (owner/doctor) are per clinic
         // and are checked in ClinicService against the database on every request.
-        return email -> admins.findByEmailIgnoreCase(email)
+        // Customers sign in with e-mail or phone number (phones are unique); admins with e-mail.
+        return login -> {
+            String phone = login.contains("@") ? null : PhoneVerificationService.normalize(login);
+            String email = phone == null ? login : users.findByPhone(phone).map(AppUser::getEmail).orElse(login);
+            return admins.findByEmailIgnoreCase(email)
                 .map(a -> User.withUsername(a.getEmail()).password(a.getPasswordHash()).roles("ADMIN").build())
                 .or(() -> users.findByEmailIgnoreCase(email).map(u -> User.withUsername(u.getEmail()).password(u.getPasswordHash())
                         .roles(u.getAccountType() == AccountType.CLINIC_OWNER ? new String[]{"USER", "CLINIC_OWNER"} : new String[]{"USER"})
                         .build()))
-                .orElseThrow(() -> new UsernameNotFoundException(email));
+                .orElseThrow(() -> new UsernameNotFoundException(login));
+        };
     }
 
     @Bean

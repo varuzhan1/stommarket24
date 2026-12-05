@@ -447,6 +447,74 @@ export function mountPhoneVerify(root, { phone = '', onVerified } = {}) {
   q('[name=pv_code]').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); q('[data-verify]').click(); } });
 }
 
+/* ---------- Sign in / sign up inside checkout ---------- */
+/**
+ * "Already have an account? Sign in" box with a sign-up tab. Sign-in accepts e-mail or phone. If the phone or
+ * e-mail is already registered, the sign-up tab switches to sign-in with the value filled in, so nobody ends up
+ * with a second account. Calls onDone() once signed in.
+ */
+export function mountQuickAuth(root, { onDone } = {}) {
+  root.innerHTML = `
+    <div class="qa">
+      <div class="qa__head">${icon('user', 22)}<div><b>${t('qa.title')}</b><small>${t('qa.text')}</small></div></div>
+      <div class="qa__tabs" role="tablist">
+        <button type="button" class="is-active" data-tab="login">${t('qa.login')}</button>
+        <button type="button" data-tab="register">${t('qa.register')}</button>
+      </div>
+      <form class="qa__form" data-form="login" novalidate>
+        <input name="login" autocomplete="username" placeholder="${t('qa.loginPh')}" aria-label="${t('qa.loginPh')}">
+        <input name="password" type="password" autocomplete="current-password" placeholder="${t('qa.password')}" aria-label="${t('qa.password')}">
+        <button class="btn btn--lime">${t('qa.loginBtn')}</button>
+      </form>
+      <form class="qa__form" data-form="register" novalidate hidden>
+        <input name="name" autocomplete="name" placeholder="${t('co.name')}" aria-label="${t('co.name')}">
+        <input name="phone" type="tel" autocomplete="tel" placeholder="${t('co.phone')} +374 …" aria-label="${t('co.phone')}">
+        <input name="email" type="email" autocomplete="email" placeholder="E-mail" aria-label="E-mail">
+        <input name="password" type="password" autocomplete="new-password" placeholder="${t('qa.newPassword')}" aria-label="${t('qa.newPassword')}">
+        <button class="btn btn--lime">${t('qa.registerBtn')}</button>
+      </form>
+      <p class="error" data-err hidden></p>
+      <p class="muted qa__guest">${t('qa.guest')}</p>
+    </div>`;
+  const q = (sel) => root.querySelector(sel);
+  const err = (html) => { q('[data-err]').innerHTML = html || ''; q('[data-err]').hidden = !html; };
+  const tab = (name) => {
+    root.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === name));
+    root.querySelectorAll('[data-form]').forEach((f) => { f.hidden = f.dataset.form !== name; });
+    err('');
+  };
+  root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => tab(b.dataset.tab)));
+  const done = () => { accountHint.set(true); onDone?.(); };
+
+  q('[data-form=login]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target.elements;
+    try {
+      await api(`${API}/auth/login`, { method: 'POST', json: { email: f.login.value.trim(), password: f.password.value } });
+      done();
+    } catch { err(t('qa.badLogin')); }
+  });
+  q('[data-form=register]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    try {
+      await api(`${API}/account/register`, { method: 'POST', json: f });
+      done();
+    } catch (x) {
+      const d = x.data || {};
+      if (d.error === 'phone_taken' || d.error === 'email_taken') {
+        // Existing customer: no second account, offer to sign in with the same number / e-mail.
+        tab('login');
+        q('[data-form=login] [name=login]').value = d.error === 'phone_taken' ? f.phone : f.email;
+        q('[data-form=login] [name=password]').focus();
+        err(t(d.error === 'phone_taken' ? 'qa.phoneTaken' : 'qa.emailTaken'));
+      } else if (d.fields) {
+        err(Object.keys(d.fields).map((k) => t(`qa.f.${k}`)).join('<br>'));
+      } else err(t('co.error'));
+    }
+  });
+}
+
 let metaPromise;
 export const getMeta = () => (metaPromise ??= api(API + '/meta'));
 
@@ -495,3 +563,33 @@ Object.assign(hy, {
 Object.assign(ru, { 'co.clinicHint': 'Подставлено из профиля. Изменения сохранятся только в этом заказе, профиль не изменится.' });
 Object.assign(en, { 'co.clinicHint': 'Filled in from your profile. Changes apply to this order only; your profile stays the same.' });
 Object.assign(hy, { 'co.clinicHint': 'Լրացված է պրոֆիլից։ Փոփոխությունները կպահվեն միայն այս պատվերում, պրոֆիլը չի փոխվի։' });
+Object.assign(ru, {
+  'qa.title': 'Уже есть аккаунт? Войдите, чтобы оформить заказ', 'qa.text': 'Телефон, клиника и адрес подставятся из профиля, заказ сохранится в личном кабинете.',
+  'qa.login': 'Войти', 'qa.register': 'Создать аккаунт', 'qa.loginPh': 'E-mail или телефон', 'qa.password': 'Пароль', 'qa.newPassword': 'Пароль (мин. 8 символов)',
+  'qa.loginBtn': 'Войти', 'qa.registerBtn': 'Зарегистрироваться', 'qa.badLogin': 'Неверный логин или пароль.',
+  'qa.phoneTaken': 'Аккаунт с этим номером уже есть. Введите пароль, чтобы войти, повторно регистрироваться не нужно.',
+  'qa.emailTaken': 'Аккаунт с этим e-mail уже есть. Введите пароль, чтобы войти.',
+  'qa.guest': 'Или оформите заказ без регистрации: просто заполните форму ниже.',
+  'qa.f.name': 'Укажите имя.', 'qa.f.phone': 'Укажите корректный номер телефона.', 'qa.f.email': 'Укажите корректный e-mail.', 'qa.f.password': 'Пароль: минимум 8 символов.',
+  'qa.signedIn': 'Вы вошли как', 'acc.loginPh': 'E-mail или телефон',
+});
+Object.assign(en, {
+  'qa.title': 'Already have an account? Sign in to place the order', 'qa.text': 'Your phone, clinic and address are filled in from your profile, and the order is saved in your account.',
+  'qa.login': 'Sign in', 'qa.register': 'Create account', 'qa.loginPh': 'E-mail or phone', 'qa.password': 'Password', 'qa.newPassword': 'Password (min. 8 characters)',
+  'qa.loginBtn': 'Sign in', 'qa.registerBtn': 'Sign up', 'qa.badLogin': 'Wrong login or password.',
+  'qa.phoneTaken': 'An account with this number already exists. Enter the password to sign in, no need to sign up again.',
+  'qa.emailTaken': 'An account with this e-mail already exists. Enter the password to sign in.',
+  'qa.guest': 'Or check out without an account: just fill in the form below.',
+  'qa.f.name': 'Enter your name.', 'qa.f.phone': 'Enter a valid phone number.', 'qa.f.email': 'Enter a valid e-mail.', 'qa.f.password': 'Password: at least 8 characters.',
+  'qa.signedIn': 'Signed in as', 'acc.loginPh': 'E-mail or phone',
+});
+Object.assign(hy, {
+  'qa.title': 'Արդեն ունե՞ք հաշիվ։ Մուտք գործեք՝ պատվերը ձևակերպելու համար', 'qa.text': 'Հեռախոսը, կլինիկան և հասցեն կլրացվեն պրոֆիլից, պատվերը կպահվի անձնական էջում։',
+  'qa.login': 'Մուտք', 'qa.register': 'Ստեղծել հաշիվ', 'qa.loginPh': 'E-mail կամ հեռախոս', 'qa.password': 'Գաղտնաբառ', 'qa.newPassword': 'Գաղտնաբառ (նվազ. 8 նիշ)',
+  'qa.loginBtn': 'Մուտք', 'qa.registerBtn': 'Գրանցվել', 'qa.badLogin': 'Սխալ մուտքանուն կամ գաղտնաբառ։',
+  'qa.phoneTaken': 'Այս համարով հաշիվ արդեն կա։ Մուտքագրեք գաղտնաբառը՝ մուտք գործելու համար, կրկին գրանցվել պետք չէ։',
+  'qa.emailTaken': 'Այս e-mail-ով հաշիվ արդեն կա։ Մուտքագրեք գաղտնաբառը։',
+  'qa.guest': 'Կամ ձևակերպեք պատվերն առանց գրանցման՝ լրացրեք ստորև ձևը։',
+  'qa.f.name': 'Նշեք անունը։', 'qa.f.phone': 'Նշեք ճիշտ հեռախոսահամար։', 'qa.f.email': 'Նշեք ճիշտ e-mail։', 'qa.f.password': 'Գաղտնաբառ՝ առնվազն 8 նիշ։',
+  'qa.signedIn': 'Դուք մուտք եք գործել որպես', 'acc.loginPh': 'E-mail կամ հեռախոս',
+});
