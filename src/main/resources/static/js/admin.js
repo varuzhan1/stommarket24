@@ -42,6 +42,9 @@ async function dashboard() {
       <a href="#/products" class="kpi"><b>${s.products}</b><span>товаров</span></a>
       <a href="#/messages" class="kpi"><b>${s.messages}</b><span>заявок на звонок</span></a>
     </div>
+    ${s.photos_pending ? `<div class="notice"><b>Фото на проверке:</b>
+      <p>${s.photos_pending} обработанных фото ждут вашего подтверждения — откройте товар, чтобы принять или отклонить.</p>
+      <a href="#/products" class="btn btn--dark btn--sm">К товарам</a></div>` : ''}
     ${s.no_price || s.no_image ? `<div class="notice"><b>Что стоит заполнить:</b>
       ${s.no_price ? `<p>У ${s.no_price} товаров нет цены — на сайте показывается «Цена по запросу».</p>` : ''}
       ${s.no_image ? `<p>У ${s.no_image} товаров нет фото — загрузите в карточке товара (фото из Instagram подтягиваются автоматически при запуске).</p>` : ''}
@@ -164,7 +167,11 @@ async function productEdit(id) {
       </div>
       <div class="panel">
         <div class="pedit__img"><div id="img">${productImage(p.image, '')}</div>
-          <label class="btn btn--dark btn--sm">Загрузить фото<input type="file" accept="image/*" hidden id="upload"></label>
+          ${isNew ? '<p class="muted pedit__hint">Фото можно загрузить после сохранения товара.</p>'
+            : `<label class="btn btn--dark btn--sm" id="uploadbtn">Загрузить фото<input type="file" accept="image/jpeg,image/png,image/gif" hidden id="upload"></label>
+          <small class="muted">Фото будет автоматически оформлено в стиле сайта. На сайте оно появится только после вашего подтверждения.</small>`}
+          <p class="error" id="imgerr" hidden></p>
+          <div id="draft"></div>
           <input type="hidden" name="image" value="${v('image')}"></div>
         <div class="row2">
           <label class="field"><span>Цена, ֏</span><input name="price" type="number" min="0" value="${p.price ?? ''}" placeholder="по запросу"></label>
@@ -202,15 +209,63 @@ async function productEdit(id) {
     form.querySelectorAll('[data-pane]').forEach((d) => (d.hidden = d.dataset.pane !== l));
     renderSpecs();
   });
-  document.getElementById('upload').addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const fd = new FormData();
-    fd.append('file', file);
-    const r = await api(`${API}/admin/upload`, { method: 'POST', body: fd });
-    form.elements.image.value = r.url;
-    document.getElementById('img').innerHTML = productImage(r.url, '');
-  });
+  const imgErr = (msg) => { const el = document.getElementById('imgerr'); el.textContent = msg || ''; el.hidden = !msg; };
+  const PHOTO_ERRORS = { image_required: 'Выберите файл JPG, PNG или GIF.', image_unreadable: 'Не удалось прочитать изображение. Попробуйте другой файл (JPG или PNG).', image_too_large: 'Слишком большое изображение.', file_too_large: 'Файл больше 8 МБ — уменьшите его и попробуйте снова.', busy: 'Сервер обрабатывает другое фото, попробуйте через минуту.' };
+  const renderDraft = (d) => {
+    const box = document.getElementById('draft');
+    if (!d) { box.innerHTML = ''; return; }
+    box.innerHTML = `
+      <div class="pdraft">
+        <p class="pdraft__title"><b>Новое фото ждёт подтверждения</b><br><span class="muted">На сайте пока показывается текущее фото.</span></p>
+        <div class="pdraft__pair">
+          <figure><a href="${esc(d.original)}" target="_blank" rel="noopener"><img src="${esc(d.original)}" alt=""></a><figcaption>Исходное</figcaption></figure>
+          <figure class="pdraft__styled"><a href="${esc(d.styled)}" target="_blank" rel="noopener"><img src="${esc(d.styled)}" alt=""></a><figcaption>После обработки</figcaption></figure>
+        </div>
+        <div class="pdraft__actions">
+          <button type="button" class="btn btn--lime btn--sm" id="draft-accept">Принять и опубликовать</button>
+          <button type="button" class="btn btn--ghost-dark btn--sm" id="draft-reject">Отклонить</button>
+        </div>
+      </div>`;
+    document.getElementById('draft-accept').onclick = async () => {
+      imgErr();
+      try {
+        const saved = await api(`${API}/admin/products/${id}/photo-draft/accept`, { method: 'POST' });
+        form.elements.image.value = saved.image;
+        document.getElementById('img').innerHTML = productImage(saved.image, '');
+        renderDraft(null);
+      } catch (ex) { imgErr(`Не удалось опубликовать: ${ex.message}`); }
+    };
+    document.getElementById('draft-reject').onclick = async () => {
+      imgErr();
+      try {
+        await api(`${API}/admin/products/${id}/photo-draft`, { method: 'DELETE' });
+        renderDraft(null);
+      } catch (ex) { imgErr(`Не удалось отклонить: ${ex.message}`); }
+    };
+  };
+  if (!isNew) {
+    api(`${API}/admin/products/${id}/photo-draft`).then((r) => renderDraft(r.draft)).catch(() => {});
+    document.getElementById('upload').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const btn = document.getElementById('uploadbtn');
+      btn.classList.add('is-busy');
+      btn.firstChild.textContent = 'Обработка…';
+      imgErr();
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const r = await api(`${API}/admin/products/${id}/photo-draft`, { method: 'POST', body: fd });
+        renderDraft(r.draft);
+      } catch (ex) {
+        imgErr(PHOTO_ERRORS[ex.message] || `Не удалось загрузить фото: ${ex.message}`);
+      } finally {
+        btn.classList.remove('is-busy');
+        btn.firstChild.textContent = 'Загрузить фото';
+      }
+    });
+  }
   document.getElementById('del')?.addEventListener('click', async () => {
     if (!confirm('Удалить товар?')) return;
     await api(`${API}/admin/products/${id}`, { method: 'DELETE' });

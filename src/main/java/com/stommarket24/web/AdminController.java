@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import com.stommarket24.domain.*;
 import com.stommarket24.repo.*;
 import com.stommarket24.service.ImageStorage;
+import com.stommarket24.service.ProductPhotoService;
 import com.stommarket24.web.Dtos.OrderPatch;
 import com.stommarket24.web.Dtos.ProductDto;
 import com.stommarket24.web.Dtos.ProductForm;
@@ -29,12 +30,14 @@ public class AdminController {
     private final CallbackRequestRepository callbacks;
     private final ImageStorage images;
     private final com.stommarket24.service.OrderService orderService;
+    private final ProductPhotoService photos;
 
     public AdminController(ProductRepository products, CategoryRepository categories, BrandRepository brands,
                            OrderRepository orders, CallbackRequestRepository callbacks, ImageStorage images,
-                           com.stommarket24.service.OrderService orderService) {
+                           com.stommarket24.service.OrderService orderService, ProductPhotoService photos) {
         this.products = products; this.categories = categories; this.brands = brands;
         this.orders = orders; this.callbacks = callbacks; this.images = images; this.orderService = orderService;
+        this.photos = photos;
     }
 
     @GetMapping("/stats")
@@ -43,6 +46,7 @@ public class AdminController {
                 "products", products.count(),
                 "no_price", products.countByPriceIsNull(),
                 "no_image", products.countByImageIsNull(),
+                "photos_pending", products.countByPendingImageIsNotNull(),
                 "orders_new", orders.countByStatus(OrderStatus.NEW),
                 "orders_total", orders.count(),
                 "revenue", orders.deliveredRevenue(),
@@ -146,6 +150,41 @@ public class AdminController {
         }
     }
 
+    /* ---------------- Product photo: process → preview → accept / reject ---------------- */
+
+    /** The processed photo waiting for approval, or {"draft": null}. */
+    @GetMapping("/products/{id}/photo-draft")
+    Map<String, Object> photoDraft(@PathVariable Long id) {
+        return draftBody(photos.draft(id));
+    }
+
+    /** Uploads a photo: the original is kept, a styled copy is made. Nothing is published yet. */
+    @PostMapping("/products/{id}/photo-draft")
+    @ResponseStatus(HttpStatus.CREATED)
+    Map<String, Object> uploadPhotoDraft(@PathVariable Long id, @RequestParam("file") MultipartFile file) throws IOException {
+        return draftBody(photos.upload(id, file));
+    }
+
+    /** Publishes the processed photo on the site. */
+    @PostMapping("/products/{id}/photo-draft/accept")
+    ProductDto acceptPhotoDraft(@PathVariable Long id) {
+        return ProductDto.of(photos.accept(id));
+    }
+
+    /** Rejects the processed photo; the site keeps the current one. */
+    @DeleteMapping("/products/{id}/photo-draft")
+    Map<String, Object> rejectPhotoDraft(@PathVariable Long id) {
+        photos.reject(id);
+        return Map.of("ok", true);
+    }
+
+    private static Map<String, Object> draftBody(ProductPhotoService.Draft d) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("draft", d);
+        return body;
+    }
+
+    /** Stores a file as is (no processing, no approval). Kept for API clients; the admin panel uses photo-draft. */
     @PostMapping("/upload")
     @ResponseStatus(HttpStatus.CREATED)
     Map<String, Object> upload(@RequestParam("file") MultipartFile file) throws IOException {
