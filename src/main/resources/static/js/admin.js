@@ -17,7 +17,7 @@ const options = (map, sel) => Object.entries(map).map(([k, v]) => `<option value
 const dt = (s) => (s ? s.replace('T', ' ').slice(0, 16) : '');
 
 /* ---------- Sidebar ---------- */
-const NAV = [['#/', 'gauge', 'Обзор'], ['#/orders', 'box', 'Заказы'], ['#/products', 'tooth', 'Товары'], ['#/categories', 'layers', 'Категории и бренды'], ['#/messages', 'phone', 'Заявки на звонок']];
+const NAV = [['#/', 'gauge', 'Обзор'], ['#/orders', 'box', 'Заказы'], ['#/products', 'tooth', 'Товары'], ['#/categories', 'layers', 'Категории и бренды'], ['#/messages', 'phone', 'Заявки на звонок'], ['#/settings', 'tool', 'Настройки сайта']];
 function side() {
   const h = location.hash || '#/';
   document.getElementById('side').innerHTML = `
@@ -341,6 +341,26 @@ async function messages() {
       : '<tr><td colspan="4" class="muted">Пока нет заявок</td></tr>'}</tbody></table>`;
 }
 
+/* ---------- Site settings ---------- */
+async function settingsView() {
+  const s = await api(`${API}/admin/settings`);
+  view.innerHTML = `<h1>Настройки сайта</h1>
+    <label class="switch"><input type="checkbox" id="soon" ${s.soon_notice ? 'checked' : ''}>
+      <span><b>Баннер «Скоро открытие»</b>
+      <span class="muted">Полоса вверху каждой страницы: сайт работает в тестовом режиме, полноценный запуск скоро. Заказы при этом принимаются.
+      Снимите галочку в день запуска — баннер исчезнет сразу.</span></span></label>
+    <p class="muted" id="saved" hidden></p>`;
+  const box = document.getElementById('soon'), saved = document.getElementById('saved');
+  box.onchange = async () => {
+    box.disabled = true;
+    try {
+      const r = await api(`${API}/admin/settings`, { method: 'PUT', json: { soon_notice: box.checked } });
+      box.checked = r.soon_notice;
+      saved.hidden = false; saved.textContent = r.soon_notice ? 'Сохранено: баннер показывается на сайте.' : 'Сохранено: баннер скрыт.';
+    } finally { box.disabled = false; }
+  };
+}
+
 /* ---------- Router ---------- */
 async function route() {
   side();
@@ -353,6 +373,7 @@ async function route() {
     else if (m) await productEdit(m[1]);
     else if (path === '/categories') await dictionaries();
     else if (path === '/messages') await messages();
+    else if (path === '/settings') await settingsView();
     else await dashboard();
   } catch (e) {
     if (!(e instanceof ApiError && e.status === 401)) view.innerHTML = `<p class="error">Ошибка: ${esc(e.message)}</p>`;
