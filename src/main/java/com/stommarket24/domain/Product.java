@@ -27,12 +27,15 @@ public class Product {
     private String nameRu;
     private String nameHy;
     private String nameEn;
+    private String nameKa;
     @Column(length = 1000) private String shortRu;
     @Column(length = 1000) private String shortHy;
     @Column(length = 1000) private String shortEn;
+    @Column(length = 1000) private String shortKa;
     @Column(length = 8000) private String descRu;
     @Column(length = 8000) private String descHy;
     @Column(length = 8000) private String descEn;
+    @Column(length = 8000) private String descKa;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @OrderColumn
@@ -77,18 +80,24 @@ public class Product {
     public void setNameHy(String v) { this.nameHy = v; }
     public String getNameEn() { return nameEn; }
     public void setNameEn(String v) { this.nameEn = v; }
+    public String getNameKa() { return nameKa; }
+    public void setNameKa(String v) { this.nameKa = v; }
     public String getShortRu() { return shortRu; }
     public void setShortRu(String v) { this.shortRu = v; }
     public String getShortHy() { return shortHy; }
     public void setShortHy(String v) { this.shortHy = v; }
     public String getShortEn() { return shortEn; }
     public void setShortEn(String v) { this.shortEn = v; }
+    public String getShortKa() { return shortKa; }
+    public void setShortKa(String v) { this.shortKa = v; }
     public String getDescRu() { return descRu; }
     public void setDescRu(String v) { this.descRu = v; }
     public String getDescHy() { return descHy; }
     public void setDescHy(String v) { this.descHy = v; }
     public String getDescEn() { return descEn; }
     public void setDescEn(String v) { this.descEn = v; }
+    public String getDescKa() { return descKa; }
+    public void setDescKa(String v) { this.descKa = v; }
     public List<Spec> getSpecs() { return specs; }
     public void setSpecs(List<Spec> specs) { this.specs = specs; }
     public Long getPrice() { return price; }

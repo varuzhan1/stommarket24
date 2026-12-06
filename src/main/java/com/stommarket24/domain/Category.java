@@ -12,6 +12,7 @@ public class Category {
     private String nameRu;
     private String nameHy;
     private String nameEn;
+    private String nameKa;
     private String icon;
     private int sort;
 
@@ -29,6 +30,8 @@ public class Category {
     public void setNameHy(String nameHy) { this.nameHy = nameHy; }
     public String getNameEn() { return nameEn; }
     public void setNameEn(String nameEn) { this.nameEn = nameEn; }
+    public String getNameKa() { return nameKa; }
+    public void setNameKa(String nameKa) { this.nameKa = nameKa; }
     public String getIcon() { return icon; }
     public void setIcon(String icon) { this.icon = icon; }
     public int getSort() { return sort; }

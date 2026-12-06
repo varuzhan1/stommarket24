@@ -118,12 +118,15 @@ public class AdminController {
         if (f.nameRu() != null) p.setNameRu(clean(f.nameRu(), 300));
         if (f.nameHy() != null) p.setNameHy(clean(f.nameHy(), 300));
         if (f.nameEn() != null) p.setNameEn(clean(f.nameEn(), 300));
+        if (f.nameKa() != null) p.setNameKa(clean(f.nameKa(), 300));
         if (f.shortRu() != null) p.setShortRu(clean(f.shortRu(), 1000));
         if (f.shortHy() != null) p.setShortHy(clean(f.shortHy(), 1000));
         if (f.shortEn() != null) p.setShortEn(clean(f.shortEn(), 1000));
+        if (f.shortKa() != null) p.setShortKa(clean(f.shortKa(), 1000));
         if (f.descRu() != null) p.setDescRu(clean(f.descRu(), 8000));
         if (f.descHy() != null) p.setDescHy(clean(f.descHy(), 8000));
         if (f.descEn() != null) p.setDescEn(clean(f.descEn(), 8000));
+        if (f.descKa() != null) p.setDescKa(clean(f.descKa(), 8000));
         if (f.sku() != null) p.setSku(clean(f.sku(), 100));
         if (f.image() != null) p.setImage(clean(f.image(), 500));
         if (f.instagramUrl() != null) p.setInstagramUrl(clean(f.instagramUrl(), 500));
@@ -220,8 +223,10 @@ public class AdminController {
         String ru = clean(b.get("name_ru"), 200);
         if (ru == null) throw new ApiException(HttpStatus.BAD_REQUEST, "name_ru_required");
         String slug = slugify(b.getOrDefault("name_en", null) != null && !b.get("name_en").isBlank() ? b.get("name_en") : ru);
-        return categories.save(new Category(slug, ru, clean(b.get("name_hy"), 200), clean(b.get("name_en"), 200),
-                clean(b.get("icon"), 40), parseInt(b.get("sort"))));
+        Category c = new Category(slug, ru, clean(b.get("name_hy"), 200), clean(b.get("name_en"), 200),
+                clean(b.get("icon"), 40), parseInt(b.get("sort")));
+        c.setNameKa(clean(b.get("name_ka"), 200));
+        return categories.save(c);
     }
 
     @org.springframework.cache.annotation.CacheEvict(cacheNames = "meta", allEntries = true)
@@ -231,6 +236,7 @@ public class AdminController {
         if (b.containsKey("name_ru") && clean(b.get("name_ru"), 200) != null) c.setNameRu(clean(b.get("name_ru"), 200));
         if (b.containsKey("name_hy")) c.setNameHy(clean(b.get("name_hy"), 200));
         if (b.containsKey("name_en")) c.setNameEn(clean(b.get("name_en"), 200));
+        if (b.containsKey("name_ka")) c.setNameKa(clean(b.get("name_ka"), 200));
         if (b.containsKey("icon")) c.setIcon(clean(b.get("icon"), 40));
         if (b.containsKey("sort")) c.setSort(parseInt(b.get("sort")));
         return categories.save(c);

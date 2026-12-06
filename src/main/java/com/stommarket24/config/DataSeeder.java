@@ -46,6 +46,8 @@ public class DataSeeder implements ApplicationRunner {
             log.info("Admin account created: {} (password from app.admin.password)", adminEmail);
         }
         if (categories.count() == 0) seedCatalog();
+        int translated = CatalogTranslations.apply(categories, products);
+        if (translated > 0) log.info("Catalog translations filled in for {} categories/products", translated);
     }
 
     private void seedCatalog() {

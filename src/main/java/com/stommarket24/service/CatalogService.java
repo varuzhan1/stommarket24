@@ -20,7 +20,7 @@ public class CatalogService {
         Stream<Product> s = products.findByActiveTrue().stream();
         if (q != null && !q.isBlank()) {
             String needle = q.toLowerCase(Locale.ROOT).strip();
-            s = s.filter(p -> Stream.of(p.getNameRu(), p.getNameHy(), p.getNameEn(), p.getShortRu(), p.getSku(),
+            s = s.filter(p -> Stream.of(p.getNameRu(), p.getNameHy(), p.getNameEn(), p.getNameKa(), p.getShortRu(), p.getSku(),
                             p.getBrand() == null ? null : p.getBrand().getName())
                     .anyMatch(v -> v != null && v.toLowerCase(Locale.ROOT).contains(needle)));
         }
