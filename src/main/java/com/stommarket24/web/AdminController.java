@@ -31,13 +31,30 @@ public class AdminController {
     private final ImageStorage images;
     private final com.stommarket24.service.OrderService orderService;
     private final ProductPhotoService photos;
+    private final com.stommarket24.service.SiteSettings settings;
 
     public AdminController(ProductRepository products, CategoryRepository categories, BrandRepository brands,
                            OrderRepository orders, CallbackRequestRepository callbacks, ImageStorage images,
-                           com.stommarket24.service.OrderService orderService, ProductPhotoService photos) {
+                           com.stommarket24.service.OrderService orderService, ProductPhotoService photos,
+                           com.stommarket24.service.SiteSettings settings) {
         this.products = products; this.categories = categories; this.brands = brands;
         this.orders = orders; this.callbacks = callbacks; this.images = images; this.orderService = orderService;
-        this.photos = photos;
+        this.photos = photos; this.settings = settings;
+    }
+
+    /* ---------------- Site settings ---------------- */
+
+    @GetMapping("/settings")
+    Map<String, Object> settings() {
+        return Map.of("soon_notice", settings.flag(com.stommarket24.service.SiteSettings.SOON_NOTICE, true));
+    }
+
+    /** Body: {"soon_notice": true|false}. Evicts the cached /meta so the storefront sees it at once. */
+    @org.springframework.cache.annotation.CacheEvict(cacheNames = "meta", allEntries = true)
+    @PutMapping("/settings")
+    Map<String, Object> updateSettings(@RequestBody Map<String, Object> body) {
+        if (body.get("soon_notice") instanceof Boolean b) settings.setFlag(com.stommarket24.service.SiteSettings.SOON_NOTICE, b);
+        return settings();
     }
 
     @GetMapping("/stats")

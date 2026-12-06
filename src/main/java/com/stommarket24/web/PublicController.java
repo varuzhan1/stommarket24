@@ -10,6 +10,7 @@ import com.stommarket24.repo.BrandRepository;
 import com.stommarket24.repo.CallbackRequestRepository;
 import com.stommarket24.repo.CategoryRepository;
 import com.stommarket24.service.CatalogService;
+import com.stommarket24.service.SiteSettings;
 import com.stommarket24.web.Dtos.CallbackForm;
 import com.stommarket24.web.Dtos.ProductDto;
 import org.springframework.http.HttpStatus;
@@ -28,10 +29,12 @@ public class PublicController {
     private final BrandRepository brands;
     private final CallbackRequestRepository callbacks;
     private final PaymentRegistry payments;
+    private final SiteSettings settings;
 
     public PublicController(CatalogService catalog, CategoryRepository categories, BrandRepository brands,
-                            CallbackRequestRepository callbacks, PaymentRegistry payments) {
+                            CallbackRequestRepository callbacks, PaymentRegistry payments, SiteSettings settings) {
         this.catalog = catalog; this.categories = categories; this.brands = brands; this.callbacks = callbacks; this.payments = payments;
+        this.settings = settings;
     }
 
     @GetMapping("/health")
@@ -66,7 +69,8 @@ public class PublicController {
                 "brands", brs,
                 "payment_methods", payments.enabledMethods(),
                 "countries", List.of(Map.of("code", "AM", "free_delivery", true), Map.of("code", "GE", "free_delivery", true)),
-                "contacts", Map.of("instagram", "https://www.instagram.com/stommarket24_/"));
+                "contacts", Map.of("instagram", "https://www.instagram.com/stommarket24_/"),
+                "soon_notice", settings.flag(SiteSettings.SOON_NOTICE, true));
     }
 
     @GetMapping("/products")
