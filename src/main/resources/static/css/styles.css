@@ -667,3 +667,11 @@ h2 { text-transform: none; font-weight: 700; letter-spacing: -.025em; }
 /* Georgian: capitalising Georgian letters turns them into Mtavruli, which reads poorly in long headings; long words must wrap on phones. */
 html:lang(ka) * { text-transform: none !important; }
 html:lang(ka) h1, html:lang(ka) h2, html:lang(ka) h3 { overflow-wrap: anywhere; hyphens: auto; letter-spacing: 0; }
+
+/* Admin: rows of the page keep their natural height (the status filter pills were stretched to fill the screen). */
+#view { align-content: start; }
+.tabs { align-items: center; }
+.admin__side .admin__langs { margin: 10px 8px 0; flex-wrap: wrap; }
+.admin__side .admin__langs button { padding: 6px 10px; font-size: 12px; color: #c9cfcc; }
+.admin__side .admin__langs button.is-active { background: var(--lime); color: var(--ink); }
+.admin-login .admin__langs { justify-content: flex-end; }
