@@ -45,7 +45,15 @@
 
 **App Store** — Apple Developer Program $99 в год (developer.apple.com). Сборку для iPhone делает только macOS:
 свой Mac с Xcode или облачная сборка (например, Codemagic, есть бесплатный план; GitHub Actions на macOS тоже подходит).
-Нужны сертификат и профиль подписи из аккаунта Apple, затем загрузка в App Store Connect → TestFlight → публикация.
+Сборка в TestFlight настроена в GitHub Actions (job `testflight`, подпись автоматическая, сертификаты хранить не нужно):
+1. App Store Connect → Apps → «+» → новое приложение, Bundle ID `shop.stommarket24.app` (если его нет в списке,
+   создать в developer.apple.com → Certificates, IDs & Profiles → Identifiers).
+2. App Store Connect → Users and Access → Integrations → App Store Connect API → создать ключ с доступом **Admin**,
+   скачать файл `AuthKey_XXXX.p8` (скачивается один раз).
+3. GitHub → Settings → Secrets and variables → Actions → добавить секреты:
+   `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` (содержимое .p8 в base64: `base64 -i AuthKey_XXXX.p8`).
+4. Actions → Mobile app → Run workflow → отметить «testflight». Через 10–30 минут сборка появится в TestFlight.
+5. TestFlight → добавить тестировщиков (себя) → установить приложение TestFlight на iPhone и поставить сборку.
 
 Идентификатор приложения в обоих магазинах: `shop.stommarket24.app`.
 
