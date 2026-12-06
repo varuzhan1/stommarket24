@@ -369,7 +369,21 @@ function footerHtml() {
 }
 
 /** Renders header + footer around <main id="app"> and wires their behaviour. */
+/* ---------- Yandex Metrica (visitor statistics) — storefront pages only, never the admin panel ---------- */
+const METRIKA_ID = 114913105;
+function loadMetrika() {
+  if (!METRIKA_ID || ['localhost', '127.0.0.1'].includes(location.hostname)) return;
+  window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
+  window.ym.l = Date.now();
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = `https://mc.yandex.ru/metrika/tag.js?id=${METRIKA_ID}`;
+  document.head.appendChild(s);
+  window.ym(METRIKA_ID, 'init', { ssr: true, webvisor: true, clickmap: true, accurateTrackBounce: true, trackLinks: true, params: { lang } });
+}
+
 export function layout() {
+  loadMetrika();
   document.body.insertAdjacentHTML('afterbegin', headerHtml());
   document.body.insertAdjacentHTML('beforeend', footerHtml());
   updateCartBadge(false);
