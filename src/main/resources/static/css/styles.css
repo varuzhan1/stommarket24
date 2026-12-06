@@ -635,3 +635,10 @@ h2 { text-transform: none; font-weight: 700; letter-spacing: -.025em; }
 .pdraft__styled img { border-color: var(--teal); }
 .pdraft__pair figcaption { font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; }
 .pdraft__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Server-rendered page text for search engines; the page script replaces it a moment after load. */
+.seo-content { line-height: 1.6; }
+.seo-content h1 { margin: 0 0 12px; }
+.seo-content h2 { margin: 28px 0 10px; font-size: 1.2rem; }
+.seo-content ul { padding-left: 20px; }
+.seo-content img { max-width: 320px; height: auto; border-radius: 12px; }
