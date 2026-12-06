@@ -1,0 +1,67 @@
+# Builds the Flutter app (mobile/) for Android and iOS on every change to it.
+# Results are on the run page under "Artifacts":
+#   stommarket24-android-apk  -> install on an Android phone for testing
+#   stommarket24-android-aab  -> the file Google Play wants (sign it first, see mobile/README.md)
+#   stommarket24-ios-unsigned -> proves the iOS build works; App Store upload needs an Apple account + signing
+name: Mobile app
+
+on:
+  push:
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+  pull_request:
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+
+env:
+  FLUTTER_VERSION: '3.50.2'
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --release
+      - run: flutter build appbundle --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stommarket24-android-apk
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stommarket24-android-aab
+          path: mobile/build/app/outputs/bundle/release/app-release.aab
+
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+      - run: cd build/ios/iphoneos && zip -qry Runner-unsigned.zip Runner.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stommarket24-ios-unsigned
+          path: mobile/build/ios/iphoneos/Runner-unsigned.zip
