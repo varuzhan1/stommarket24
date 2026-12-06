@@ -46,6 +46,12 @@ public class Product {
     /** Units on hand; null = not tracked. Changed only by atomic UPDATEs in ProductRepository. */
     private Integer stockQty;
     private String image;
+    /** Uploaded source of {@link #image} (kept as is); null for photos imported automatically. */
+    private String imageOriginal;
+    /** Processed photo waiting for the admin's approval. Not published: the site only ever shows {@link #image}. */
+    private String pendingImage;
+    private String pendingImageOriginal;
+    private LocalDateTime pendingImageAt;
     private String instagramUrl;
     private boolean featured;
     private boolean newArrival;
@@ -97,6 +103,16 @@ public class Product {
     public StockStatus effectiveStock() { return stockQty != null && stockQty <= 0 ? StockStatus.out : stock; }
     public String getImage() { return image; }
     public void setImage(String image) { this.image = image; }
+    public String getImageOriginal() { return imageOriginal; }
+    public void setImageOriginal(String v) { this.imageOriginal = v; }
+    public String getPendingImage() { return pendingImage; }
+    public String getPendingImageOriginal() { return pendingImageOriginal; }
+    public LocalDateTime getPendingImageAt() { return pendingImageAt; }
+    public void setPendingImage(String styled, String original) {
+        this.pendingImage = styled;
+        this.pendingImageOriginal = original;
+        this.pendingImageAt = styled == null ? null : LocalDateTime.now();
+    }
     public String getInstagramUrl() { return instagramUrl; }
     public void setInstagramUrl(String v) { this.instagramUrl = v; }
     public boolean isFeatured() { return featured; }

@@ -17,6 +17,11 @@ public class ApiErrorHandler {
         return ResponseEntity.status(e.getStatus()).body(e.getBody());
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ResponseEntity<Map<String, Object>> tooLarge() {
+        return ResponseEntity.status(413).body(Map.of("error", "file_too_large"));
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<Map<String, Object>> badJson(HttpMessageNotReadableException e) {
         return ResponseEntity.badRequest().body(Map.of("error", "bad_request"));
