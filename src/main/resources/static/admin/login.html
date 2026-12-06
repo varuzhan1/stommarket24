@@ -11,14 +11,22 @@
   <div class="admin-login">
     <form id="login">
       <div class="logo"><img class="logo__img" src="/logo.svg" alt="" width="42" height="42"><span class="logo__text">stommarket<b>24</b></span></div>
-      <h1>Вход в админ-панель</h1>
+      <div class="langs admin__langs" id="langs"></div>
+      <h1 data-t="Вход в админ-панель">Вход в админ-панель</h1>
       <label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" required></label>
-      <label class="field"><span>Пароль</span><input name="password" type="password" autocomplete="current-password" required></label>
-      <p class="error" id="err" hidden>Неверный email или пароль</p>
-      <button class="btn btn--lime btn--block">Войти</button>
+      <label class="field"><span data-t="Пароль">Пароль</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="error" id="err" hidden data-t="Неверный email или пароль">Неверный email или пароль</p>
+      <button class="btn btn--lime btn--block" data-t="Войти">Войти</button>
     </form>
   </div>
   <script type="module">
+    import { LANGS, lang, setLang } from '/js/core.js';
+    import { T } from '/js/admin-i18n.js';
+    document.title = `${T('Вход в админ-панель')} — Stommarket24`;
+    document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = T(el.dataset.t)));
+    const langs = document.getElementById('langs');
+    langs.innerHTML = LANGS.map((l) => `<button type="button" data-lang="${l}" class="${l === lang ? 'is-active' : ''}">${l.toUpperCase()}</button>`).join('');
+    langs.addEventListener('click', (e) => { if (e.target.dataset.lang) setLang(e.target.dataset.lang); });
     const form = document.getElementById('login');
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
