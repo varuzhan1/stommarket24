@@ -214,10 +214,17 @@ export const API = '/api/v1';
 export const INSTAGRAM = 'https://www.instagram.com/stommarket24_/';
 
 /* ---------- Language ---------- */
+// ?lang=hy|ru|en (links from search engines) wins and is remembered; otherwise the saved choice; Russian by default.
+const urlLang = new URLSearchParams(location.search).get('lang');
+if (['ru', 'hy', 'en'].includes(urlLang)) localStorage.setItem('sm24_lang', urlLang);
 export const lang = ['ru', 'hy', 'en'].includes(localStorage.getItem('sm24_lang')) ? localStorage.getItem('sm24_lang') : 'ru';
 document.documentElement.lang = lang;
 export const t = (k) => DICTS[lang][k] ?? ru[k] ?? k;
-export function setLang(l) { localStorage.setItem('sm24_lang', l); location.reload(); }
+export function setLang(l) {
+  localStorage.setItem('sm24_lang', l);
+  const u = new URL(location.href);
+  if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); location.href = u.toString(); } else location.reload();
+}
 
 /* ---------- Helpers ---------- */
 export function esc(v) {
