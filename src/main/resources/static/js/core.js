@@ -347,13 +347,14 @@ function headerHtml() {
       <a href="/catalog.html" ${active('/catalog.html')}>${t('nav.catalog')}</a>
       <a href="/delivery.html" ${active('/delivery.html')}>${t('nav.delivery')}</a>
       <a href="/track.html" ${active('/track.html')}>${t('nav.track')}</a>
-      <form class="search search--mobile" action="/catalog.html"><input name="q" placeholder="${t('search.placeholder')}"></form>
+      <a class="nav__ig" href="${INSTAGRAM}" target="_blank" rel="noreferrer">${icon('instagram', 18)} Instagram</a>
+      <form class="search search--mobile" action="/catalog.html" role="search">${icon('search', 18)}<input name="q" value="${esc(qs('q') || '')}" placeholder="${t('search.placeholder')}" aria-label="${t('search.placeholder')}"></form>
     </nav>
     <form class="search" action="/catalog.html" role="search">${icon('search', 18)}<input name="q" value="${esc(qs('q') || '')}" placeholder="${t('search.placeholder')}" aria-label="${t('search.placeholder')}"></form>
     <a class="header__ig" href="${INSTAGRAM}" target="_blank" rel="noreferrer" aria-label="Instagram">${icon('instagram')}</a>
     <a class="header__ig header__acc" href="/account.html" aria-label="${t('nav.account')}" title="${t('nav.account')}">${icon('user')}<span class="header__dot" hidden></span></a>
     <a href="/cart.html" class="cartbtn" aria-label="${t('nav.cart')}">${icon('cart')}</a>
-    <button class="burger" aria-label="menu">${icon('menu')}</button>
+    <button class="burger" aria-label="menu" aria-expanded="false">${icon('menu')}</button>
   </div></header>`;
 }
 
@@ -392,7 +393,11 @@ export function layout() {
   refreshAccountBadge();
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
   const nav = $('.nav'), burger = $('.burger');
-  burger.addEventListener('click', () => { nav.classList.toggle('is-open'); burger.innerHTML = icon(nav.classList.contains('is-open') ? 'close' : 'menu'); });
+  const setMenu = (open) => { nav.classList.toggle('is-open', open); burger.innerHTML = icon(open ? 'close' : 'menu'); burger.setAttribute('aria-expanded', String(open)); };
+  burger.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+  // Phones: close the menu when a link in it is tapped or the screen is rotated to a wide layout.
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  matchMedia('(min-width: 861px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
   const header = $('.header');
   window.addEventListener('scroll', () => header.classList.toggle('is-scrolled', window.scrollY > 20), { passive: true });
   soonNotice();

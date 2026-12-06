@@ -25,13 +25,16 @@ function side() {
   const h = location.hash || '#/';
   document.getElementById('side').innerHTML = `
     <div class="logo"><img class="logo__img" src="/logo.svg" alt="" width="38" height="38"><span class="logo__text">admin<b>24</b></span></div>
+    <nav class="admin__nav">
     ${NAV.map(([href, ic, label]) => `<a href="${href}" class="${(href === '#/' ? h === '#/' : h.startsWith(href)) ? 'active' : ''}">${icon(ic, 18)} ${label}</a>`).join('')}
     <div class="admin__spacer"></div>
     <a href="/" target="_blank">${icon('arrow', 18)} ${T('Открыть сайт')}</a>
     <a href="/swagger-ui.html" target="_blank">${icon('book', 18)} API (Swagger)</a>
     <button id="logout">${icon('close', 18)} ${T('Выйти')}</button>
+    </nav>
     <div class="langs admin__langs" aria-label="${T('Язык')}">${LANGS.map((l) => `<button data-lang="${l}" class="${l === lang ? 'is-active' : ''}">${l.toUpperCase()}</button>`).join('')}</div>`;
   document.querySelectorAll('#side [data-lang]').forEach((b) => (b.onclick = () => setLang(b.dataset.lang)));
+  document.querySelector('#side .admin__nav a.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   document.getElementById('logout').onclick = async () => { await api(`${API}/auth/logout`, { method: 'POST' }); location.href = '/admin/login.html'; };
 }
 
@@ -384,6 +387,24 @@ async function route() {
   }
 }
 window.addEventListener('hashchange', route);
+
+/* Phones and tablets: every table gets a scroll box, and each cell the name of its column,
+   so that on a narrow screen a row can be shown as a card (see .table-wrap in styles.css). */
+function fitTables() {
+  view.querySelectorAll('table.table').forEach((tb) => {
+    if (!tb.parentElement.classList.contains('table-wrap')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      tb.replaceWith(wrap);
+      wrap.append(tb);
+    }
+    const heads = [...tb.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    tb.querySelectorAll('tbody tr').forEach((tr) => {
+      [...tr.children].forEach((td, i) => { if (!td.hasAttribute('colspan') && td.dataset.label !== heads[i]) td.dataset.label = heads[i] || ''; });
+    });
+  });
+}
+new MutationObserver(fitTables).observe(view, { childList: true, subtree: true });
 try {
   const who = await api(`${API}/auth/me`);
   if (!who.roles?.includes('ADMIN')) location.href = '/admin/login.html'; // a customer session is not an admin

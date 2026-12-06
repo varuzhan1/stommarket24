@@ -675,3 +675,156 @@ html:lang(ka) h1, html:lang(ka) h2, html:lang(ka) h3 { overflow-wrap: anywhere; 
 .admin__side .admin__langs button { padding: 6px 10px; font-size: 12px; color: #c9cfcc; }
 .admin__side .admin__langs button.is-active { background: var(--lime); color: var(--ink); }
 .admin-login .admin__langs { justify-content: flex-end; }
+
+/* ======================= v9: phones and tablets (iOS / Android browsers) ======================= */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-wrap: break-word; }
+.nav__ig { display: none; }
+.admin__nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 30px; border-radius: 16px; }
+.table-wrap > .table { margin-bottom: 0; }
+.admin__head { flex-wrap: wrap; }
+.pedit__grid > * { min-width: 0; }
+.toolbar { flex-wrap: wrap; }
+.toolbar select { max-width: 100%; }
+.clinic__head { flex-wrap: wrap; }
+
+@media (max-width: 1180px) {
+  .admin { grid-template-columns: 220px 1fr; }
+  .admin__main { padding: 28px 24px; }
+  .pedit__grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  /* Header: logo · account · cart · menu. Instagram and search move into the menu. */
+  .header__in { height: 64px; gap: 12px; }
+  .header__ig:not(.header__acc) { display: none; }
+  .header__acc { margin-left: auto; padding: 8px; }
+  .burger { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; flex: none; }
+  .logo { min-width: 0; }
+  .logo__text { white-space: nowrap; }
+  .nav { left: calc(50% - 50vw); right: calc(50% - 50vw); gap: 2px; padding: 12px max(20px, calc(50vw - 50% + 20px)) 20px; max-height: calc(100vh - 64px); max-height: calc(100dvh - 64px); overflow-y: auto; box-shadow: 0 20px 30px -20px rgba(0,0,0,.6); }
+  .nav a { padding: 12px 0; font-size: 16px; opacity: 1; border-bottom: 1px solid var(--ink-3); }
+  .nav a.active::after { display: none; }
+  .nav a.active { color: var(--lime); }
+  .nav__ig { display: flex; align-items: center; gap: 10px; }
+  .search--mobile { height: 48px; margin-top: 12px; }
+  .search--mobile input { font-size: 16px; } /* 16px stops iPhone from zooming into the field */
+  .filters-toggle { margin-bottom: 4px; }
+  .hero--photo { padding-top: 44px; }
+  .hero--photo .stats { margin-top: 40px; }
+  .page { padding: 32px 0 60px; }
+  .page__banner { padding: 30px 24px; border-radius: 22px; margin-bottom: 24px; }
+  .pdp { gap: 26px; }
+  .pdp__details { margin-top: 36px; gap: 26px; }
+
+  /* Admin: compact top bar with a sideways-scrolling menu instead of the sidebar. */
+  .admin { grid-template-columns: 1fr; }
+  .admin__side { position: sticky; top: 0; z-index: 20; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 16px 8px; }
+  .admin__side .logo { margin: 0 auto 0 0; font-size: 17px; }
+  .admin__side .logo__img { width: 32px; height: 32px; }
+  .admin__side .admin__langs { margin: 0; order: 1; }
+  .admin__nav { order: 2; }
+  .admin__nav { flex-basis: 100%; flex-direction: row; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 4px; }
+  .admin__nav::-webkit-scrollbar { display: none; }
+  .admin__nav a, .admin__nav button { flex: none; white-space: nowrap; padding: 9px 12px; font-size: 14px; }
+  .admin__spacer { display: none; }
+  .admin__main { padding: 22px 16px 40px; }
+  .admin__main h1 { font-size: 22px; margin: 4px 0 18px; }
+  .admin__head { margin-bottom: 16px; gap: 10px; }
+  .admin__head h1 { margin: 0 auto 0 0; flex-basis: 100%; }
+  .admin__search { flex: 1 1 200px; min-width: 0; }
+}
+
+@media (max-width: 640px) {
+  .container { width: calc(100% - 32px); }
+  .header__in { gap: 8px; }
+  .logo { gap: 8px; font-size: 16px; }
+  .logo__img { width: 36px; height: 36px; }
+  .cartbtn { width: 42px; height: 42px; }
+  .header__acc { padding: 8px 6px; }
+  .topbar__in { height: 36px; gap: 8px; }
+  .langs button { padding: 6px 8px; }
+  .section { padding: 48px 0; }
+  .section__head { flex-wrap: wrap; align-items: flex-start; margin-bottom: 24px; }
+  .hero__text { font-size: 16px; }
+  .stats > div { padding: 18px 14px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .card__body { padding: 12px 12px 14px; }
+  .card__title { font-size: 15px; }
+  .card__short { display: none; }
+  .card__foot { flex-wrap: wrap; }
+  .price strong { font-size: 17px; }
+  .card__badges { top: 8px; left: 8px; }
+  .btn--icon { width: 40px; height: 40px; }
+  .footer { padding: 44px 0 26px; }
+  .footer__big { margin-bottom: 28px; }
+  .footer__bottom { flex-wrap: wrap; gap: 6px; }
+  .toolbar select { margin-left: 0; flex: 1 1 100%; }
+  .pdp__price strong { font-size: 28px; }
+  .pdp__buy .btn { flex: 1 1 auto; }
+  .specs div { flex-direction: column; gap: 2px; }
+  .specs dd { text-align: left; }
+  .line { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px 12px; padding: 10px 12px 10px 10px; }
+  .line__img { width: 56px; height: 56px; }
+  .line .qty { grid-column: 2; justify-self: start; }
+  .line__sum { grid-column: 2; }
+  .line__rm { grid-column: 3; grid-row: 1; align-self: start; }
+  .line--group { grid-template-columns: 56px minmax(0, 1fr) auto; }
+  fieldset { padding: 18px 16px; }
+  legend { font-size: 16px; }
+  .seg label { flex: 1 1 100%; }
+  .qa { padding: 18px 16px; }
+  .qa__tabs { justify-self: stretch; }
+  .qa__tabs button { flex: 1; padding: 8px 10px; }
+  .qa__form .btn, .pv__row .btn, .invite .btn, .usearch .btn { flex: 1 1 100%; }
+  .pv__row input[name=pv_code] { max-width: none; }
+  .done__cta { flex-direction: column; width: 100%; }
+  .acc__head { flex-direction: column; align-items: flex-start; }
+  .acc__nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 4px; }
+  .acc__nav::-webkit-scrollbar { display: none; }
+  .acc__nav a { flex: none; white-space: nowrap; }
+  .acc__nav a small { margin-left: 4px; }
+  .members li { grid-template-columns: 1fr auto; }
+  .note { padding: 14px; }
+  .orders__sum { margin-left: 0; flex-basis: 100%; }
+  .trackres { padding: 18px; }
+  .progress { grid-template-columns: repeat(2, 1fr); row-gap: 14px; }
+  /* Inputs at 16px: iPhone does not zoom the page when a field is tapped. */
+  input, select, textarea { font-size: 16px; }
+
+  /* Admin tables become cards: one card per row, the column name on the left. */
+  .table-wrap { overflow: visible; }
+  .table-wrap > .table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; }
+  .table-wrap tr[hidden] { display: none; }
+  .table-wrap thead { display: none; }
+  .table-wrap > .table { background: none; border: 0; border-radius: 0; overflow: visible; }
+  .table-wrap tbody tr { background: #fff; border: 1px solid var(--line); border-radius: 16px; margin-bottom: 10px; padding: 6px 0; }
+  .table-wrap tbody tr.details { margin-top: -6px; background: #faf8f3; }
+  .table-wrap td { border-top: 0; padding: 8px 14px; text-align: right; overflow: hidden; }
+  .table-wrap td[colspan] { display: block; text-align: left; }
+  .table-wrap td[data-label]::before { content: attr(data-label); float: left; margin: 3px 12px 0 0; max-width: 42%; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .table-wrap td[data-label=""]::before { display: none; }
+  .table-wrap td > .inline { width: 58%; text-align: left; }
+  .table-wrap td.thumb { width: 100%; }
+  .table-wrap .inline-num { width: 100%; max-width: 160px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi { padding: 16px; }
+  .kpi b { font-size: 22px; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  #view > .tabs { margin-left: -16px; margin-right: -16px; padding: 0 16px 4px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button, .tabs > a { flex: none; white-space: nowrap; }
+  .pdraft__pair { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 380px) {
+  .logo__text { font-size: 15px; }
+  .grid { gap: 10px; }
+  .card__body { padding: 10px 10px 12px; }
+}
+.admin > * { min-width: 0; }
+@media (max-width: 860px) { .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.panel > * { min-width: 0; }
+@media (max-width: 640px) { .qa__me { display: flex; flex-wrap: wrap; border-radius: 16px; } .qa__me b { overflow-wrap: anywhere; } }
+.row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; } .row3 > input { min-width: 0; width: 100%; }
