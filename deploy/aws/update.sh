@@ -38,8 +38,8 @@ running=$(docker compose -f compose.prod.yaml ps --status running -q | wc -l)
 if [ -n "$changed" ]; then
   docker compose -f compose.prod.yaml build app
   docker compose -f compose.prod.yaml up -d
-  # The Caddyfile is a bind mount: apply edits to it without recreating the container
-  docker compose -f compose.prod.yaml exec -T caddy caddy reload --config /etc/caddy/Caddyfile > /dev/null 2>&1 || true
+  # Apply Caddyfile edits without recreating the container
+  docker compose -f compose.prod.yaml exec -T caddy caddy reload --config /etc/caddy/conf/Caddyfile --adapter caddyfile > /dev/null 2>&1 || true
   docker image prune -f > /dev/null
   echo "$(date -Is) site is up: https://$(grep '^SITE_DOMAIN=' .env | cut -d= -f2)"
 fi
