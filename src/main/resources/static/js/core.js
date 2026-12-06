@@ -50,6 +50,9 @@ const ru = {
   'delivery.title': 'Доставка и оплата',
   'delivery.text': 'Доставляем бесплатно по Армении и Грузии. После оформления менеджер позвонит, подтвердит наличие, цену и удобное время. Оплата — наличными курьеру при получении. Онлайн-оплата картой появится в ближайшее время.',
   'notFound': 'Страница не найдена',
+  'soon.badge': 'Скоро открытие',
+  'soon.text': 'Сайт работает в тестовом режиме — полноценный запуск совсем скоро. Заказы уже принимаем: менеджер подтвердит наличие и цену по телефону.',
+  'soon.close': 'Скрыть',
 };
 
 const en = {
@@ -100,6 +103,9 @@ const en = {
   'delivery.title': 'Delivery & payment',
   'delivery.text': 'Free delivery across Armenia and Georgia. After you order, our manager will call to confirm availability, price and a convenient time. Pay the courier in cash on delivery. Online card payment is coming soon.',
   'notFound': 'Page not found',
+  'soon.badge': 'Coming soon',
+  'soon.text': 'The site is in test mode — the full launch is coming very soon. We already accept orders: our manager will confirm availability and price by phone.',
+  'soon.close': 'Hide',
 };
 
 const hy = {
@@ -148,6 +154,9 @@ const hy = {
   'delivery.title': 'Առաքում և վճարում',
   'delivery.text': 'Անվճար առաքում Հայաստանում և Վրաստանում։ Պատվերից հետո մենեջերը կզանգահարի՝ հաստատելու գինը և ժամը։ Վճարումը՝ կանխիկ առաքիչին։ Առցանց վճարումը շուտով։',
   'notFound': 'Էջը չի գտնվել',
+  'soon.badge': 'Շուտով բացում',
+  'soon.text': 'Կայքն աշխատում է փորձնական ռեժիմով՝ լիարժեք մեկնարկը շատ շուտով։ Պատվերներ արդեն ընդունում ենք՝ մենեջերը կհաստատի առկայությունը և գինը հեռախոսով։',
+  'soon.close': 'Թաքցնել',
 };
 
 
@@ -214,10 +223,17 @@ export const API = '/api/v1';
 export const INSTAGRAM = 'https://www.instagram.com/stommarket24_/';
 
 /* ---------- Language ---------- */
+// ?lang=hy|ru|en (links from search engines) wins and is remembered; otherwise the saved choice; Russian by default.
+const urlLang = new URLSearchParams(location.search).get('lang');
+if (['ru', 'hy', 'en'].includes(urlLang)) localStorage.setItem('sm24_lang', urlLang);
 export const lang = ['ru', 'hy', 'en'].includes(localStorage.getItem('sm24_lang')) ? localStorage.getItem('sm24_lang') : 'ru';
 document.documentElement.lang = lang;
 export const t = (k) => DICTS[lang][k] ?? ru[k] ?? k;
-export function setLang(l) { localStorage.setItem('sm24_lang', l); location.reload(); }
+export function setLang(l) {
+  localStorage.setItem('sm24_lang', l);
+  const u = new URL(location.href);
+  if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); location.href = u.toString(); } else location.reload();
+}
 
 /* ---------- Helpers ---------- */
 export function esc(v) {
@@ -363,6 +379,34 @@ export function layout() {
   burger.addEventListener('click', () => { nav.classList.toggle('is-open'); burger.innerHTML = icon(nav.classList.contains('is-open') ? 'close' : 'menu'); });
   const header = $('.header');
   window.addEventListener('scroll', () => header.classList.toggle('is-scrolled', window.scrollY > 20), { passive: true });
+  soonNotice();
+}
+
+/**
+ * "Coming soon" banner above the header, switched on/off in the admin (Settings → soon_notice).
+ * The last known state is remembered so the banner appears without waiting for /meta; a visitor can hide it for the session.
+ */
+const SOON_KEY = 'sm24_soon', SOON_HIDDEN = 'sm24_soon_hidden';
+function soonNotice() {
+  if (sessionStorage.getItem(SOON_HIDDEN)) return;
+  const show = (on) => {
+    const el = $('.soonbar');
+    if (!on) { el?.remove(); return; }
+    if (el) return;
+    document.body.insertAdjacentHTML('afterbegin', `
+      <div class="soonbar" role="status"><div class="container soonbar__in">
+        <span class="soonbar__badge">${icon('sparkle', 16)} ${t('soon.badge')}</span>
+        <span class="soonbar__text">${t('soon.text')}</span>
+        <button class="soonbar__close" aria-label="${t('soon.close')}" title="${t('soon.close')}">${icon('close', 16)}</button>
+      </div></div>`);
+    $('.soonbar__close').addEventListener('click', () => { sessionStorage.setItem(SOON_HIDDEN, '1'); $('.soonbar')?.remove(); });
+  };
+  if (localStorage.getItem(SOON_KEY) === '1') show(true);
+  getMeta().then((m) => {
+    const on = !!m.soon_notice;
+    on ? localStorage.setItem(SOON_KEY, '1') : localStorage.removeItem(SOON_KEY);
+    show(on);
+  }).catch(() => {});
 }
 
 /** Text for the backend's stock errors (409 insufficient_stock / unavailable). Null for other errors. */
