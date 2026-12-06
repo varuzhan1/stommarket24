@@ -24,6 +24,10 @@
 
 Встроенная база нужна для локальной работы. Для своего сервера задайте `APP_DB_EMBEDDED=false` и `DB_URL`, `DB_USER`, `DB_PASSWORD`. Для Docker есть `compose.yaml` (`docker compose up -d`, порт 5432).
 
+### Сервер на AWS
+
+Один сервер Lightsail с Docker (PostgreSQL + приложение + HTTPS через Caddy), около 12 $/мес. Запуск и автообновления: [deploy/aws/README.md](deploy/aws/README.md).
+
 ### Настройки
 
 Всё в `src/main/resources/application.properties`; главное можно задать переменными окружения:
