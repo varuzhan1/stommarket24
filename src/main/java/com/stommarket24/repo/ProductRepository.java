@@ -15,6 +15,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findAllByOrderByIdDesc();
     long countByPriceIsNull();
     long countByImageIsNull();
+    long countByPendingImageIsNotNull();
 
     /**
      * Atomically takes {@code qty} units if (and only if) that many are on hand.
