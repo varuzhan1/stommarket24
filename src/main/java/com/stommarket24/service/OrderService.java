@@ -114,7 +114,7 @@ public class OrderService {
         o.setEmail(clean(r.email(), 120)); o.setClinic(clinic); o.setComment(clean(r.comment(), 1000));
         o.setPaymentMethod(provider.get().id());
         o.setTotal(total); o.setHasPriceRequests(priceRequests); o.setCurrency(currency);
-        o.setLang(r.lang() != null && Set.of("ru", "hy", "en").contains(r.lang()) ? r.lang() : "ru");
+        o.setLang(r.lang() != null && Set.of("ru", "hy", "en", "ka").contains(r.lang()) ? r.lang() : "ru");
         o.setUserId(userId);
         o.setClinicId(clinicId);
         orders.save(o);

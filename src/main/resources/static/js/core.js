@@ -218,15 +218,17 @@ Object.assign(hy, {
   'hero.trust': 'Համաշխարհային բրենդների օրիգինալ արտադրանք', 'cat.items': 'ապրանք',
 });
 
-const DICTS = { ru, en, hy };
+const ka = {};
+const DICTS = { ru, en, hy, ka };
+export const LANGS = ['hy', 'ru', 'en', 'ka'];
 export const API = '/api/v1';
 export const INSTAGRAM = 'https://www.instagram.com/stommarket24_/';
 
 /* ---------- Language ---------- */
-// ?lang=hy|ru|en (links from search engines) wins and is remembered; otherwise the saved choice; Russian by default.
+// ?lang=hy|ru|en|ka (links from search engines) wins and is remembered; otherwise the saved choice; Russian by default.
 const urlLang = new URLSearchParams(location.search).get('lang');
-if (['ru', 'hy', 'en'].includes(urlLang)) localStorage.setItem('sm24_lang', urlLang);
-export const lang = ['ru', 'hy', 'en'].includes(localStorage.getItem('sm24_lang')) ? localStorage.getItem('sm24_lang') : 'ru';
+if (LANGS.includes(urlLang)) localStorage.setItem('sm24_lang', urlLang);
+export const lang = LANGS.includes(localStorage.getItem('sm24_lang')) ? localStorage.getItem('sm24_lang') : 'ru';
 document.documentElement.lang = lang;
 export const t = (k) => DICTS[lang][k] ?? ru[k] ?? k;
 export function setLang(l) {
@@ -337,7 +339,7 @@ function headerHtml() {
   return `
   <div class="topbar"><div class="container topbar__in">
     <span>${icon('truck', 16)} ${t('top.note')}</span>
-    <div class="langs">${['hy', 'ru', 'en'].map((l) => `<button data-lang="${l}" class="${l === lang ? 'is-active' : ''}">${l.toUpperCase()}</button>`).join('')}</div>
+    <div class="langs">${LANGS.map((l) => `<button data-lang="${l}" class="${l === lang ? 'is-active' : ''}">${l.toUpperCase()}</button>`).join('')}</div>
   </div></div>
   <header class="header"><div class="container header__in">
     <a href="/" class="logo"><img class="logo__img" src="/logo.svg" alt="" width="42" height="42"><span class="logo__text">stommarket<b>24</b></span></a>
@@ -651,3 +653,84 @@ Object.assign(hy, {
   'qa.f.name': 'Նշեք անունը։', 'qa.f.phone': 'Նշեք ճիշտ հեռախոսահամար։', 'qa.f.email': 'Նշեք ճիշտ e-mail։', 'qa.f.password': 'Գաղտնաբառ՝ առնվազն 8 նիշ։',
   'qa.signedIn': 'Դուք մուտք եք գործել որպես', 'acc.loginPh': 'E-mail կամ հեռախոս',
 });
+
+/* ---------- Georgian (ka). Machine translation: to be reviewed by a native speaker. ---------- */
+Object.assign(ka, {
+  'nav.catalog': 'კატალოგი', 'nav.brands': 'ბრენდები', 'nav.delivery': 'მიწოდება', 'nav.about': 'ჩვენ შესახებ', 'nav.contacts': 'კონტაქტი',
+  'nav.track': 'შეკვეთის სტატუსი', 'nav.cart': 'კალათა', 'search.placeholder': 'ძიება: კომპოზიტი, AH Plus, Kerr…',
+  'top.note': 'უფასო მიწოდება სომხეთსა და საქართველოში · მხოლოდ ორიგინალი',
+  'hero.kicker': 'სტომატოლოგიური მასალები', 'hero.title1': 'ორიგინალი', 'hero.title2': 'მასალები', 'hero.title3': 'თქვენი კლინიკისთვის',
+  'hero.text': 'კომპოზიტები, ადჰეზივები, ენდოდონტია და გათეთრება მსოფლიო ბრენდებისგან. შეუკვეთეთ ონლაინ — უფასოდ მოგაწვდით სომხეთსა და საქართველოში.',
+  'hero.cta': 'კატალოგში გადასვლა', 'hero.cta2': 'მოგვწერეთ Direct-ში',
+  'stats.clients': 'კმაყოფილი კლიენტი', 'stats.original': 'ორიგინალი პროდუქცია', 'stats.delivery': 'მიწოდება AM და GE',
+  'home.categories': 'კატეგორიები', 'home.featured': 'გაყიდვების ლიდერები', 'home.featuredText': 'რასაც სტომატოლოგები ყველაზე ხშირად უკვეთავენ',
+  'home.all': 'ყველას ნახვა', 'home.brands': 'სანდო ბრენდები', 'home.why': 'რატომ Stommarket24',
+  'why.1.t': 'მხოლოდ ორიგინალი', 'why.1.d': 'ვმუშაობთ პირდაპირ შემოწმებულ მომწოდებლებთან. ქარხნული შეფუთვა და პლომბები.',
+  'why.2.t': 'ვარგისიანობის ახალი ვადები', 'why.2.d': 'ვარგისიანობის ვადას გაგზავნამდე გეტყვით — მოთხოვნით გამოგიგზავნით პარტიის ფოტოს.',
+  'why.3.t': 'უფასო მიწოდება', 'why.3.d': 'უფასოდ მოგაწვდით სომხეთსა და საქართველოში. გადახდა ნაღდი ფულით მიღებისას.',
+  'why.4.t': 'კონსულტაცია', 'why.4.d': 'დაგეხმარებით მასალის შერჩევაში თქვენი ამოცანისა და ბიუჯეტის მიხედვით.',
+  'how.title': 'როგორ შევუკვეთოთ', 'how.1': 'აირჩიეთ პროდუქტები კატალოგში', 'how.2': 'გააფორმეთ შეკვეთა — რეგისტრაციის გარეშე',
+  'how.3': 'ფასსა და ვადას ტელეფონით დაგიდასტურებთ', 'how.4': 'მიიღეთ შეკვეთა და გადაიხადეთ ნაღდი ფულით',
+  'insta.title': 'ჩვენ Instagram-ზე', 'insta.text': 'სიახლეები, მასალების მიმოხილვები და აქციები — პირველად @stommarket24_-ზე', 'insta.cta': 'გამოწერა',
+  'callback.title': 'ვერ იპოვეთ საჭირო მასალა?', 'callback.text': 'დაგვიტოვეთ ნომერი — მოვძებნით და შეკვეთით ჩამოვიტანთ.',
+  'callback.name': 'თქვენი სახელი', 'callback.phone': 'ტელეფონი', 'callback.send': 'გადმომირეკეთ', 'callback.ok': 'გმადლობთ! მალე დაგიკავშირდებით.',
+  'catalog.title': 'კატალოგი', 'catalog.all': 'ყველა პროდუქტი', 'catalog.brands': 'ბრენდები', 'catalog.sort': 'დალაგება',
+  'sort.popular': 'პოპულარული', 'sort.new': 'სიახლეები', 'sort.price_asc': 'ჯერ იაფი', 'sort.price_desc': 'ჯერ ძვირი', 'sort.name': 'სახელით',
+  'catalog.empty': 'ვერაფერი მოიძებნა. მოგვწერეთ — შეკვეთით მოვძებნით.', 'catalog.found': 'ნაპოვნია',
+  'catalog.reset': 'გასუფთავება', 'catalog.filters': 'ფილტრები', 'catalog.soon': 'მალე',
+  'p.priceRequest': 'ფასი მოთხოვნით', 'p.add': 'კალათაში', 'p.added': 'დამატებულია', 'p.inStock': 'მარაგშია', 'p.onOrder': 'შეკვეთით',
+  'p.out': 'არ არის მარაგში', 'p.new': 'სიახლე', 'p.hit': 'ჰიტი', 'p.brand': 'ბრენდი', 'p.category': 'კატეგორია', 'p.specs': 'მახასიათებლები',
+  'p.description': 'აღწერა', 'p.related': 'მსგავსი პროდუქტები', 'p.instagram': 'ნახვა Instagram-ზე', 'p.qty': 'რაოდენობა',
+  'p.original': 'ორიგინალი პროდუქცია', 'p.freeDelivery': 'უფასო მიწოდება AM და GE', 'p.cash': 'ნაღდი ფულით გადახდა მიღებისას',
+  'p.notFound': 'პროდუქტი ვერ მოიძებნა',
+  'cart.title': 'კალათა', 'cart.empty': 'კალათა ცარიელია', 'cart.emptyText': 'დაამატეთ პროდუქტები კატალოგიდან.',
+  'cart.total': 'სულ', 'cart.checkout': 'შეკვეთის გაფორმება', 'cart.continue': 'შოპინგის გაგრძელება', 'cart.remove': 'წაშლა',
+  'cart.priceNote': '„მოთხოვნით“ ფასს მენეჯერი ტელეფონით დაადასტურებს.', 'cart.delivery': 'მიწოდება', 'cart.free': 'უფასოდ',
+  'co.title': 'შეკვეთის გაფორმება', 'co.contact': 'საკონტაქტო მონაცემები', 'co.deliveryT': 'მიწოდება', 'co.paymentT': 'გადახდა',
+  'co.name': 'სახელი და გვარი', 'co.phone': 'ტელეფონი', 'co.email': 'Email (არასავალდებულო)', 'co.clinic': 'კლინიკის დასახელება',
+  'co.country': 'ქვეყანა', 'co.city': 'ქალაქი', 'co.address': 'კლინიკის მისამართი', 'co.comment': 'კომენტარი შეკვეთაზე',
+  'co.AM': 'სომხეთი', 'co.GE': 'საქართველო', 'co.cash': 'ნაღდი ფულით მიღებისას', 'co.cashText': 'გადაუხადეთ კურიერს შეკვეთის შემოწმების შემდეგ.',
+  'co.onlineSoon': 'ბარათით ონლაინ გადახდა — მალე', 'co.submit': 'შეკვეთის დადასტურება', 'co.sending': 'იგზავნება…',
+  'co.required': 'შეავსეთ ველი', 'co.invalidPhone': 'შეამოწმეთ ტელეფონის ნომერი', 'co.error': 'შეკვეთის გაფორმება ვერ მოხერხდა. სცადეთ თავიდან.',
+  'co.summary': 'თქვენი შეკვეთა',
+  'done.title': 'გმადლობთ შეკვეთისთვის!', 'done.text': 'თქვენი შეკვეთის ნომერი', 'done.next': 'მალე დაგიკავშირდებით შეკვეთისა და მიწოდების დროის დასადასტურებლად.',
+  'done.home': 'მთავარი', 'done.track': 'სტატუსის შემოწმება',
+  'track.title': 'შეკვეთის სტატუსი', 'track.number': 'შეკვეთის ნომერი', 'track.phone': 'შეკვეთისას მითითებული ტელეფონი', 'track.check': 'შემოწმება',
+  'track.notFound': 'შეკვეთა ვერ მოიძებნა. შეამოწმეთ ნომერი და ტელეფონი.',
+  'status.new': 'ახალი', 'status.confirmed': 'დადასტურებული', 'status.shipped': 'გზაშია', 'status.delivered': 'მიწოდებულია', 'status.cancelled': 'გაუქმებულია',
+  'footer.about': 'ორიგინალი სტომატოლოგიური მასალები კლინიკებისა და ექიმებისთვის. სომხეთი და საქართველო.',
+  'footer.shop': 'მაღაზია', 'footer.help': 'მყიდველებს', 'footer.follow': 'სოციალური ქსელები', 'footer.rights': 'ყველა უფლება დაცულია.',
+  'delivery.title': 'მიწოდება და გადახდა',
+  'delivery.text': 'უფასოდ მოგაწვდით სომხეთსა და საქართველოში. შეკვეთის შემდეგ მენეჯერი დაგირეკავთ და დაადასტურებს მარაგს, ფასს და მოსახერხებელ დროს. გადახდა — ნაღდი ფულით კურიერთან მიღებისას. ბარათით ონლაინ გადახდა მალე დაემატება.',
+  'notFound': 'გვერდი ვერ მოიძებნა',
+  'soon.badge': 'მალე გაიხსნება',
+  'soon.text': 'საიტი სატესტო რეჟიმში მუშაობს — სრული გაშვება სულ მალე. შეკვეთებს უკვე ვიღებთ: მენეჯერი ტელეფონით დაადასტურებს მარაგსა და ფასს.',
+  'soon.close': 'დამალვა',
+  'b2b.kicker': 'კლინიკებისა და ექიმებისთვის', 'b2b.title': 'კაბინეტის მომარაგება ზედმეტი საზრუნავის გარეშე',
+  'b2b.text': 'ვმუშაობთ კერძო ექიმებთან და კლინიკებთან მთელ სომხეთსა და საქართველოში. შევარჩევთ მასალებს თქვენი პროტოკოლებისთვის და უფასოდ მოგაწვდით.',
+  'b2b.1': 'პერსონალური მენეჯერი და სწრაფი პასუხები Direct-ში', 'b2b.2': 'სპეციალური პირობები მუდმივი კლიენტებისთვის', 'b2b.3': 'შეკვეთით ჩამოვიტანთ იმას, რაც კატალოგში არ არის',
+  'hero.trust': 'მსოფლიო ბრენდების ორიგინალი პროდუქცია', 'cat.items': 'პროდუქტი',
+  'nav.account': 'პირადი კაბინეტი', 'stock.left': 'მარაგში დარჩა მხოლოდ {n} ცალი.', 'stock.none': 'პროდუქტი ამოიწურა',
+  'p.addClinic': 'კლინიკის კალათაში', 'p.addedClinic': 'დაემატა კლინიკის კალათას',
+  'pv.title': 'დაადასტურეთ ტელეფონის ნომერი', 'pv.text': 'საჭიროა ერთხელ, პირველ შეკვეთამდე. გამოგიგზავნით SMS-ს 6-ნიშნა კოდით.',
+  'pv.send': 'კოდის მიღება', 'pv.sent': 'კოდი გაიგზავნა', 'pv.resend': 'ხელახლა გაგზავნა', 'pv.code': 'SMS კოდი', 'pv.verify': 'დადასტურება',
+  'pv.dev': 'ლოკალური რეჟიმი: SMS არ იგზავნება, თქვენი კოდია', 'pv.done': 'ნომერი დადასტურებულია:',
+  'pv.invalid': 'არასწორი კოდი. დარჩენილი მცდელობები: {n}', 'pv.wait': 'ახალი კოდის მოთხოვნა შეგიძლიათ {n} წამში.',
+  'pv.code_expired': 'კოდს ვადა გაუვიდა. მოითხოვეთ ახალი.', 'pv.too_many_attempts': 'ძალიან ბევრი არასწორი მცდელობა. მოითხოვეთ ახალი კოდი.',
+  'pv.no_active_code': 'ჯერ მოითხოვეთ კოდი.', 'pv.phone_taken': 'ეს ნომერი უკვე დადასტურებულია სხვა ანგარიშით.',
+  'pv.already_verified': 'ეს ნომერი უკვე დადასტურებულია.',
+  'st.NEW': 'ნომერი არ არის დადასტურებული', 'st.VERIFIED': 'ნომერი დადასტურებულია',
+  'co.clinicHint': 'შევსებულია პროფილიდან. ცვლილებები მხოლოდ ამ შეკვეთაში შეინახება, პროფილი არ შეიცვლება.',
+  'qa.title': 'უკვე გაქვთ ანგარიში? შედით შეკვეთის გასაფორმებლად', 'qa.text': 'ტელეფონი, კლინიკა და მისამართი პროფილიდან შეივსება, შეკვეთა კი პირად კაბინეტში შეინახება.',
+  'qa.login': 'შესვლა', 'qa.register': 'ანგარიშის შექმნა', 'qa.loginPh': 'E-mail ან ტელეფონი', 'qa.password': 'პაროლი', 'qa.newPassword': 'პაროლი (მინ. 8 სიმბოლო)',
+  'qa.loginBtn': 'შესვლა', 'qa.registerBtn': 'რეგისტრაცია', 'qa.badLogin': 'არასწორი ლოგინი ან პაროლი.',
+  'qa.phoneTaken': 'ამ ნომრით ანგარიში უკვე არსებობს. შესასვლელად შეიყვანეთ პაროლი, ხელახლა რეგისტრაცია საჭირო არ არის.',
+  'qa.emailTaken': 'ამ e-mail-ით ანგარიში უკვე არსებობს. შესასვლელად შეიყვანეთ პაროლი.',
+  'qa.guest': 'ან გააფორმეთ შეკვეთა რეგისტრაციის გარეშე: უბრალოდ შეავსეთ ქვემოთ მოცემული ფორმა.',
+  'qa.f.name': 'მიუთითეთ სახელი.', 'qa.f.phone': 'მიუთითეთ სწორი ტელეფონის ნომერი.', 'qa.f.email': 'მიუთითეთ სწორი e-mail.', 'qa.f.password': 'პაროლი: მინიმუმ 8 სიმბოლო.',
+  'qa.signedIn': 'შესული ხართ როგორც', 'acc.loginPh': 'E-mail ან ტელეფონი',
+});
+Object.assign(ru, { 'co.cityAM': 'Ереван', 'co.cityGE': 'Тбилиси' });
+Object.assign(en, { 'co.cityAM': 'Yerevan', 'co.cityGE': 'Tbilisi' });
+Object.assign(hy, { 'co.cityAM': 'Երևան', 'co.cityGE': 'Թբիլիսի' });
+Object.assign(ka, { 'co.cityAM': 'ერევანი', 'co.cityGE': 'თბილისი' });

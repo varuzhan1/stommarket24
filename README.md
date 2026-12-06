@@ -1,6 +1,6 @@
 # Stommarket24 — интернет-магазин стоматологических материалов
 
-Сайт для [@stommarket24_](https://www.instagram.com/stommarket24_/): витрина на трёх языках (HY / RU / EN), корзина, заказ с оплатой наличными, отслеживание заказа и админ-панель. Тот же REST API пригоден для будущих мобильных приложений на Flutter.
+Сайт для [@stommarket24_](https://www.instagram.com/stommarket24_/): витрина на четырёх языках (HY / RU / EN / KA), корзина, заказ с оплатой наличными, отслеживание заказа и админ-панель. Тот же REST API пригоден для будущих мобильных приложений на Flutter.
 
 **Стек:** Java 21 · Spring Boot 3.5 (Web, Data JPA, Security, Validation) · Maven · PostgreSQL 16 + Flyway · springdoc OpenAPI · чистые HTML/CSS/JavaScript (ES-модули, без сборки).
 

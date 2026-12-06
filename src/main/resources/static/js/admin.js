@@ -154,8 +154,8 @@ async function productEdit(id) {
     <p class="error" id="perr" hidden></p>
     <div class="pedit__grid">
       <div class="panel">
-        <div class="tabs" id="langtabs">${[['ru', 'Русский'], ['hy', 'Հայերեն'], ['en', 'English']].map(([l, n]) => `<button type="button" data-tab="${l}" class="${l === 'ru' ? 'is-active' : ''}">${n}</button>`).join('')}</div>
-        ${['ru', 'hy', 'en'].map((l) => `
+        <div class="tabs" id="langtabs">${[['ru', 'Русский'], ['hy', 'Հայերեն'], ['en', 'English'], ['ka', 'ქართული']].map(([l, n]) => `<button type="button" data-tab="${l}" class="${l === 'ru' ? 'is-active' : ''}">${n}</button>`).join('')}</div>
+        ${['ru', 'hy', 'en', 'ka'].map((l) => `
         <div data-pane="${l}" ${l === 'ru' ? '' : 'hidden'}>
           <label class="field"><span>Название ${l === 'ru' ? '*' : ''}</span><input name="name_${l}" value="${v(`name_${l}`)}" ${l === 'ru' ? 'required' : ''}></label>
           <label class="field"><span>Кратко (в карточке)</span><input name="short_${l}" value="${v(`short_${l}`)}"></label>
@@ -200,7 +200,7 @@ async function productEdit(id) {
   renderSpecs();
   document.getElementById('specs').addEventListener('input', (e) => { const i = e.target.dataset.si; if (i != null) specs[i][e.target.dataset.k] = e.target.value; });
   document.getElementById('specs').addEventListener('click', (e) => { if (e.target.dataset.rm != null) { specs.splice(Number(e.target.dataset.rm), 1); renderSpecs(); } });
-  document.getElementById('addspec').onclick = () => { specs.push({ ru: '', hy: '', en: '', value: '' }); renderSpecs(); };
+  document.getElementById('addspec').onclick = () => { specs.push({ ru: '', hy: '', en: '', ka: '', value: '' }); renderSpecs(); };
   document.getElementById('langtabs').addEventListener('click', (e) => {
     const l = e.target.dataset.tab;
     if (!l) return;
@@ -280,7 +280,7 @@ async function productEdit(id) {
       category_id: Number(f.category_id.value), brand_id: Number(f.brand_id.value),
       is_active: f.is_active.checked, is_featured: f.is_featured.checked, is_new: f.is_new.checked, specs,
     };
-    for (const l of ['ru', 'hy', 'en']) for (const k of ['name', 'short', 'desc']) body[`${k}_${l}`] = f[`${k}_${l}`].value;
+    for (const l of ['ru', 'hy', 'en', 'ka']) for (const k of ['name', 'short', 'desc']) body[`${k}_${l}`] = f[`${k}_${l}`].value;
     const err = document.getElementById('perr');
     err.hidden = true;
     try {
@@ -309,7 +309,7 @@ async function dictionaries() {
         <tr>${fields.map(([k, l]) => `<td><input class="inline" data-new="${k}" placeholder="${l}"></td>`).join('')}
         <td><button class="btn btn--lime btn--sm" data-add>+</button></td></tr></tbody></table>`;
   };
-  view.innerHTML = `<h1>Категории</h1>${await editor('categories', [['name_ru', 'Русский'], ['name_hy', 'Հայերեն'], ['name_en', 'English'], ['sort', 'Порядок']])}
+  view.innerHTML = `<h1>Категории</h1>${await editor('categories', [['name_ru', 'Русский'], ['name_hy', 'Հայերեն'], ['name_en', 'English'], ['name_ka', 'ქართული'], ['sort', 'Порядок']])}
     <h1>Бренды</h1>${await editor('brands', [['name', 'Название'], ['country', 'Страна']])}`;
   view.querySelectorAll('[data-table]').forEach((tbl) => {
     const table = tbl.dataset.table;

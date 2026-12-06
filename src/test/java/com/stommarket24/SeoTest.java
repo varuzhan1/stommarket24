@@ -49,4 +49,17 @@ class SeoTest {
                 .andExpect(content().string(containsString("\"@type\":\"ItemList\"")));
         mvc.perform(get("/delivery.html")).andExpect(status().isOk());
     }
+
+    @Test
+    void georgianPages() throws Exception {
+        mvc.perform(get("/product.html").param("slug", "ah-plus").param("lang", "ka")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("<html lang=\"ka\">")))
+                .andExpect(content().string(containsString("og:locale\" content=\"ka_GE\"")))
+                .andExpect(content().string(containsString("AH Plus — არხების სილერი")))
+                .andExpect(content().string(containsString("hreflang=\"ka\" href=\"https://stommarket24.shop/product.html?slug=ah-plus&amp;lang=ka\"")));
+        mvc.perform(get("/sitemap.xml")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("hreflang=\"ka\"")));
+        mvc.perform(get("/api/v1/meta")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("\"name_ka\":\"გათეთრება\"")));
+    }
 }

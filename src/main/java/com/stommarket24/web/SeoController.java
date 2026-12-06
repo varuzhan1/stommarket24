@@ -37,13 +37,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * schema.org JSON-LD and a plain-text version of the page content inside {@code <main id="app">}.
  * The page script replaces that content as before, so visitors see no difference.
  * <p>
- * Languages: {@code ?lang=hy|ru|en} selects the language (Russian by default). Also serves robots.txt,
+ * Languages: {@code ?lang=hy|ru|en|ka} selects the language (Russian by default). Also serves robots.txt,
  * sitemap.xml and llms.txt.
  */
 @Hidden
 @Controller
 public class SeoController {
-    static final List<String> LANGS = List.of("hy", "ru", "en");
+    static final List<String> LANGS = List.of("hy", "ru", "en", "ka");
     static final String DEFAULT_LANG = "ru";
     private static final MediaType HTML = new MediaType("text", "html", StandardCharsets.UTF_8);
     private static final MediaType TEXT = new MediaType("text", "plain", StandardCharsets.UTF_8);
@@ -105,8 +105,27 @@ public class SeoController {
                     Map.entry("onOrder", "On order"),
                     Map.entry("out", "Out of stock"),
                     Map.entry("contacts", "Contacts"),
-                    Map.entry("loading", "Loading…")));
-    private static final Map<String, String> OG_LOCALE = Map.of("ru", "ru_RU", "hy", "hy_AM", "en", "en_US");
+                    Map.entry("loading", "Loading…")),
+            "ka", Map.ofEntries(
+                    Map.entry("home.title", "Stommarket24 — სტომატოლოგიური მასალები სომხეთსა და საქართველოში"),
+                    Map.entry("home.desc", "ორიგინალი სტომატოლოგიური მასალების ონლაინ მაღაზია კლინიკებისა და ექიმებისთვის. უფასო მიწოდება სომხეთსა და საქართველოში, გადახდა მიღებისას."),
+                    Map.entry("catalog.title", "სტომატოლოგიური მასალების კატალოგი"),
+                    Map.entry("catalog.desc", "ორიგინალი სტომატოლოგიური მასალების კატალოგი: კომპოზიტები, ადჰეზივები, ენდოდონტია, გათეთრება და სხვა. მიწოდება სომხეთსა და საქართველოში."),
+                    Map.entry("category.desc", "%s — ორიგინალი სტომატოლოგიური მასალები Stommarket24-ში. უფასო მიწოდება სომხეთსა და საქართველოში."),
+                    Map.entry("delivery.title", "მიწოდება და გადახდა"),
+                    Map.entry("delivery.desc", "სტომატოლოგიური მასალების უფასო მიწოდება სომხეთსა და საქართველოში. ნაღდი ფულით გადახდა მიღებისას."),
+                    Map.entry("catalog", "კატალოგი"),
+                    Map.entry("categories", "კატეგორიები"),
+                    Map.entry("products", "პროდუქტები"),
+                    Map.entry("price", "ფასი"),
+                    Map.entry("priceRequest", "ფასი მოთხოვნით"),
+                    Map.entry("brand", "ბრენდი"),
+                    Map.entry("inStock", "მარაგშია"),
+                    Map.entry("onOrder", "შეკვეთით"),
+                    Map.entry("out", "არ არის მარაგში"),
+                    Map.entry("contacts", "კონტაქტები"),
+                    Map.entry("loading", "იტვირთება…")));
+    private static final Map<String, String> OG_LOCALE = Map.of("ru", "ru_RU", "hy", "hy_AM", "en", "en_US", "ka", "ka_GE");
 
     private final CatalogService catalog;
     private final CategoryRepository categories;
@@ -197,7 +216,7 @@ public class SeoController {
         }
         Product p = found.get();
         String name = name(p, l);
-        String shortText = firstNonBlank(pick(p::getShortRu, p::getShortHy, p::getShortEn, l), pick(p::getDescRu, p::getDescHy, p::getDescEn, l));
+        String shortText = firstNonBlank(pick(p::getShortRu, p::getShortHy, p::getShortEn, p::getShortKa, l), pick(p::getDescRu, p::getDescHy, p::getDescEn, p::getDescKa, l));
         String desc = trim((p.getBrand() == null ? "" : p.getBrand().getName() + " — ") + name + ". "
                 + firstNonBlank(shortText, t.get("home.desc")), 300);
         Map<String, String> params = Map.of("slug", p.getSlug());
@@ -220,12 +239,12 @@ public class SeoController {
         if (p.getBrand() != null) body.append("<p>").append(esc(t.get("brand"))).append(": ").append(esc(p.getBrand().getName())).append("</p>");
         body.append("<p>").append(esc(t.get("price"))).append(": ").append(esc(priceText(p, l))).append(" · ").append(esc(stockText(p, l))).append("</p>");
         if (!shortText.isBlank()) body.append("<p>").append(esc(shortText)).append("</p>");
-        String full = pick(p::getDescRu, p::getDescHy, p::getDescEn, l);
+        String full = pick(p::getDescRu, p::getDescHy, p::getDescEn, p::getDescKa, l);
         if (!full.isBlank() && !full.equals(shortText)) body.append("<p>").append(esc(full)).append("</p>");
         if (!p.getSpecs().isEmpty()) {
             body.append("<ul>");
             for (Spec s : p.getSpecs()) {
-                body.append("<li>").append(esc(pick(s::getRu, s::getHy, s::getEn, l))).append(": ").append(esc(Objects.toString(s.getValue(), ""))).append("</li>");
+                body.append("<li>").append(esc(pick(s::getRu, s::getHy, s::getEn, s::getKa, l))).append(": ").append(esc(Objects.toString(s.getValue(), ""))).append("</li>");
             }
             body.append("</ul>");
         }
@@ -302,7 +321,7 @@ public class SeoController {
     ResponseEntity<String> llms() {
         StringBuilder s = new StringBuilder("# Stommarket24\n\n")
                 .append("> Online store of original dental materials for dental clinics and dentists in Armenia. ")
-                .append("Free delivery across Armenia and Georgia, cash payment on delivery. Site languages: Armenian, Russian, English.\n\n")
+                .append("Free delivery across Armenia and Georgia, cash payment on delivery. Site languages: Armenian, Russian, English, Georgian.\n\n")
                 .append("Интернет-магазин оригинальных стоматологических материалов для клиник и врачей в Армении. ")
                 .append("Бесплатная доставка по Армении и Грузии, оплата наличными при получении.\n\n")
                 .append("## Contacts\n\n")
@@ -398,7 +417,7 @@ public class SeoController {
         StringBuilder s = new StringBuilder("<h2>").append(esc(T.get(l).get("contacts"))).append("</h2><ul>");
         if (!phone.isEmpty()) s.append("<li><a href=\"tel:").append(esc(phone.replaceAll("[^+0-9]", ""))).append("\">").append(esc(phone)).append("</a></li>");
         if (!email.isEmpty()) s.append("<li><a href=\"mailto:").append(esc(email)).append("\">").append(esc(email)).append("</a></li>");
-        String where = String.join(", ", java.util.stream.Stream.of(street, city, l.equals("hy") ? "Հայաստան" : l.equals("en") ? "Armenia" : "Армения")
+        String where = String.join(", ", java.util.stream.Stream.of(street, city, l.equals("hy") ? "Հայաստան" : l.equals("en") ? "Armenia" : l.equals("ka") ? "სომხეთი" : "Армения")
                 .filter(v -> !v.isEmpty()).toList());
         s.append("<li>").append(esc(where)).append("</li>");
         if (!instagram.isEmpty()) s.append("<li><a href=\"").append(esc(instagram)).append("\">Instagram</a></li>");
@@ -426,14 +445,14 @@ public class SeoController {
         o.put("areaServed", List.of(Map.of("@type", "Country", "name", "Armenia"), Map.of("@type", "Country", "name", "Georgia")));
         o.put("currenciesAccepted", "AMD");
         o.put("paymentAccepted", "Cash");
-        o.put("knowsLanguage", List.of("hy", "ru", "en"));
+        o.put("knowsLanguage", List.of("hy", "ru", "en", "ka"));
         if (!phone.isEmpty()) o.put("telephone", phone);
         if (!email.isEmpty()) o.put("email", email);
         Map<String, Object> contact = new LinkedHashMap<>();
         contact.put("@type", "ContactPoint");
         contact.put("contactType", "customer service");
         contact.put("areaServed", List.of("AM", "GE"));
-        contact.put("availableLanguage", List.of("Armenian", "Russian", "English"));
+        contact.put("availableLanguage", List.of("Armenian", "Russian", "English", "Georgian"));
         if (!phone.isEmpty()) contact.put("telephone", phone);
         if (!email.isEmpty()) contact.put("email", email);
         if (!instagram.isEmpty()) contact.put("url", instagram);
@@ -464,7 +483,7 @@ public class SeoController {
         m.put("name", name(p, l));
         m.put("url", self);
         m.put("image", List.of(image));
-        String d = firstNonBlank(pick(p::getDescRu, p::getDescHy, p::getDescEn, l), shortText);
+        String d = firstNonBlank(pick(p::getDescRu, p::getDescHy, p::getDescEn, p::getDescKa, l), shortText);
         if (!d.isBlank()) m.put("description", trim(d, 5000));
         if (p.getSku() != null && !p.getSku().isBlank()) m.put("sku", p.getSku());
         if (p.getBrand() != null) m.put("brand", Map.of("@type", "Brand", "name", p.getBrand().getName()));
@@ -545,14 +564,14 @@ public class SeoController {
 
     private static String lang(String l) { return l != null && LANGS.contains(l) ? l : DEFAULT_LANG; }
 
-    private static String name(Product p, String l) { return pick(p::getNameRu, p::getNameHy, p::getNameEn, l); }
+    private static String name(Product p, String l) { return pick(p::getNameRu, p::getNameHy, p::getNameEn, p::getNameKa, l); }
 
-    private static String name(Category c, String l) { return pick(c::getNameRu, c::getNameHy, c::getNameEn, l); }
+    private static String name(Category c, String l) { return pick(c::getNameRu, c::getNameHy, c::getNameEn, c::getNameKa, l); }
 
     /** The value in the language, falling back to Russian, then English (same order as the site scripts). */
     private static String pick(java.util.function.Supplier<String> ru, java.util.function.Supplier<String> hy,
-                               java.util.function.Supplier<String> en, String l) {
-        String v = switch (l) { case "hy" -> hy.get(); case "en" -> en.get(); default -> ru.get(); };
+                               java.util.function.Supplier<String> en, java.util.function.Supplier<String> ka, String l) {
+        String v = switch (l) { case "hy" -> hy.get(); case "en" -> en.get(); case "ka" -> ka.get(); default -> ru.get(); };
         return firstNonBlank(v, ru.get(), en.get());
     }
 

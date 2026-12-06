@@ -64,10 +64,69 @@ const L = {
     cash: 'Cash on delivery', profile: 'Profile', save: 'Save', saved: 'Saved',
     phoneConfirmed: 'Phone confirmed', phoneChange: 'Change number',
   },
+  hy: {
+    title: 'Անձնական էջ', login: 'Մուտք', register: 'Գրանցում', email: 'E-mail', password: 'Գաղտնաբառ', name: 'Անուն ազգանուն',
+    phone: 'Հեռախոս', signIn: 'Մուտք գործել', signUp: 'Ստեղծել հաշիվ', typeCustomer: 'Գնորդ', typeOwner: 'Կլինիկայի սեփականատեր',
+    typeCustomerHint: 'Անձնական պատվերներ', typeOwnerHint: 'Ընդհանուր զամբյուղ կլինիկայի բժիշկների համար', clinicName: 'Կլինիկայի անվանումը', clinicAddress: 'Կլինիկայի հասցեն',
+    clinicOptional: 'Կլինիկա (ըստ ցանկության)՝ ինքնաշխատ կլրացվի պատվերում, պատվերը հաստատելուց առաջ կարող եք փոխել։',
+    badLogin: 'Սխալ մուտքանուն կամ գաղտնաբառ', emailTaken: 'Այս e-mail-ն արդեն գրանցված է։ Մուտք գործեք ձեր հաշիվ ձախ կողմում։',
+    phoneTaken: 'Այս համարն արդեն գրանցված է։ Մուտք գործեք ձեր հաշիվ ձախ կողմում, կրկին գրանցվել պետք չէ։', min8: 'Առնվազն 8 նիշ',
+    required: 'Լրացրեք դաշտը', invalid: 'Ստուգեք արժեքը', logout: 'Ելք', orders: 'Իմ պատվերները', noOrders: 'Պատվերներ դեռ չկան։',
+    newClinic: 'Նոր կլինիկա', create: 'Ստեղծել', owner: 'Սեփականատեր', doctor: 'Բժիշկ', cart: 'Ընդհանուր զամբյուղ',
+    cartEmpty: 'Զամբյուղը դատարկ է։ Ավելացրեք ապրանքներ ապրանքի էջից՝ «Կլինիկայի զամբյուղ» կոճակով։', toCatalog: 'Դիտել կատալոգը',
+    addedBy: 'Ավելացրել է', total: 'Ընդամենը', onRequest: 'ըստ հարցման', checkout: 'Ձևակերպել կլինիկայի պատվերը', onlyOwner: 'Պատվերը կարող է ձևակերպել միայն կլինիկայի սեփականատերը։',
+    members: 'Կլինիկայի բժիշկները', invite: 'Հրավիրել բժշկի', remove: 'Հեռացնել', clinicOrders: 'Կլինիկայի պատվերները', placed: 'Պատվերը ձևակերպված է',
+    orderNo: 'Պատվերի համար', searchPh: 'Բժշկի e-mail-ը կամ հաստատված հեռախոսահամարը', find: 'Գտնել',
+    searchHint: 'Բժիշկը պետք է գրանցված լինի կայքում։ Որոնումը՝ ճշգրիտ e-mail-ով կամ հաստատված համարով։',
+    notFound: 'Օգտատերը չի գտնվել։ Խնդրեք բժշկին գրանցվել։', sendInvite: 'Հրավիրել', isMember: 'Արդեն կլինիկայում է',
+    invited: 'Հրավերն ուղարկված է', invitations: 'Հրավերներ', cancelInv: 'Հետ կանչել',
+    notifications: 'Ծանուցումներ', noNotes: 'Ծանուցումներ դեռ չկան։', accept: 'Ընդունել', decline: 'Մերժել',
+    n_CLINIC_INVITATION: '{a}-ը հրավիրում է ձեզ «{c}» կլինիկա։ Ընդունելուց հետո կկարողանաք ապրանքներ ավելացնել կլինիկայի ընդհանուր զամբյուղում։',
+    n_INVITATION_ACCEPTED: '{a}-ն ընդունեց «{c}» կլինիկայի հրավերը։', n_INVITATION_DECLINED: '{a}-ը մերժեց «{c}» կլինիկայի հրավերը։',
+    n_REMOVED_FROM_CLINIC: 'Ձեզ հեռացրել են «{c}» կլինիկայից։', openClinic: 'Բացել կլինիկան',
+    inv: { PENDING: 'Սպասում է պատասխանի', ACCEPTED: 'Ընդունված', DECLINED: 'Մերժված', CANCELLED: 'Հետ կանչված' },
+    already_member: 'Այս օգտատերն արդեն կլինիկայում է։', already_invited: 'Հրավերն արդեն ուղարկված է և սպասում է պատասխանի։',
+    cannot_invite_self: 'Չեք կարող հրավիրել ինքներդ ձեզ։', invitation_not_pending: 'Այս հրավերին այլևս հնարավոր չէ պատասխանել։',
+    verifyFirst: 'Առաջին պատվերից առաջ հաստատեք հեռախոսահամարը՝ դա պետք է անել միայն մեկ անգամ։',
+    status: { NEW: 'Նոր', CONFIRMED: 'Հաստատված', SHIPPED: 'Ուղարկված', DELIVERED: 'Առաքված', CANCELLED: 'Չեղարկված' },
+    deliveryTo: 'Առաքում', city: 'Քաղաք', address: 'Հասցե', comment: 'Մեկնաբանություն', country: 'Երկիր', am: 'Հայաստան', ge: 'Վրաստան',
+    cash: 'Կանխիկ վճարում ստանալիս', profile: 'Պրոֆիլ', save: 'Պահպանել', saved: 'Պահպանված է',
+    phoneConfirmed: 'Հեռախոսը հաստատված է', phoneChange: 'Փոխել համարը',
+  },
+  ka: {
+    title: 'პირადი კაბინეტი', login: 'შესვლა', register: 'რეგისტრაცია', email: 'E-mail', password: 'პაროლი', name: 'სახელი და გვარი',
+    phone: 'ტელეფონი', signIn: 'შესვლა', signUp: 'ანგარიშის შექმნა', typeCustomer: 'მყიდველი', typeOwner: 'კლინიკის მფლობელი',
+    typeCustomerHint: 'პირადი შეკვეთები', typeOwnerHint: 'საერთო კალათა კლინიკის ექიმებისთვის', clinicName: 'კლინიკის დასახელება', clinicAddress: 'კლინიკის მისამართი',
+    clinicOptional: 'კლინიკა (არასავალდებულო): შეკვეთაში ავტომატურად ჩაჯდება, შეკვეთის დადასტურებამდე შეგიძლიათ შეცვალოთ.',
+    badLogin: 'არასწორი ლოგინი ან პაროლი', emailTaken: 'ეს e-mail უკვე რეგისტრირებულია. შედით თქვენს ანგარიშში მარცხნივ.',
+    phoneTaken: 'ეს ნომერი უკვე რეგისტრირებულია. შედით თქვენს ანგარიშში მარცხნივ, ხელახლა რეგისტრაცია საჭირო არ არის.', min8: 'მინიმუმ 8 სიმბოლო',
+    required: 'შეავსეთ ველი', invalid: 'შეამოწმეთ მნიშვნელობა', logout: 'გასვლა', orders: 'ჩემი შეკვეთები', noOrders: 'შეკვეთები ჯერ არ არის.',
+    newClinic: 'ახალი კლინიკა', create: 'შექმნა', owner: 'მფლობელი', doctor: 'ექიმი', cart: 'საერთო კალათა',
+    cartEmpty: 'კალათა ცარიელია. დაამატეთ პროდუქტები პროდუქტის გვერდიდან ღილაკით „კლინიკის კალათაში“.', toCatalog: 'კატალოგში გადასვლა',
+    addedBy: 'დაამატა', total: 'სულ', onRequest: 'მოთხოვნით', checkout: 'კლინიკის შეკვეთის გაფორმება', onlyOwner: 'შეკვეთის გაფორმება მხოლოდ კლინიკის მფლობელს შეუძლია.',
+    members: 'კლინიკის ექიმები', invite: 'ექიმის მოწვევა', remove: 'წაშლა', clinicOrders: 'კლინიკის შეკვეთები', placed: 'შეკვეთა გაფორმებულია',
+    orderNo: 'შეკვეთის ნომერი', searchPh: 'ექიმის e-mail ან დადასტურებული ტელეფონი', find: 'ძიება',
+    searchHint: 'ექიმი საიტზე რეგისტრირებული უნდა იყოს. ძიება — ზუსტი e-mail-ით ან დადასტურებული ნომრით.',
+    notFound: 'მომხმარებელი ვერ მოიძებნა. სთხოვეთ ექიმს დარეგისტრირდეს.', sendInvite: 'მოწვევა', isMember: 'უკვე კლინიკაშია',
+    invited: 'მოწვევა გაიგზავნა', invitations: 'მოწვევები', cancelInv: 'გაუქმება',
+    notifications: 'შეტყობინებები', noNotes: 'შეტყობინებები ჯერ არ არის.', accept: 'მიღება', decline: 'უარყოფა',
+    n_CLINIC_INVITATION: '{a} გიწვევთ კლინიკაში „{c}“. მიღების შემდეგ შეძლებთ პროდუქტების დამატებას კლინიკის საერთო კალათაში.',
+    n_INVITATION_ACCEPTED: '{a}-მ მიიღო მოწვევა კლინიკაში „{c}“.', n_INVITATION_DECLINED: '{a}-მ უარყო მოწვევა კლინიკაში „{c}“.',
+    n_REMOVED_FROM_CLINIC: 'თქვენ წაგშალეს კლინიკიდან „{c}“.', openClinic: 'კლინიკის გახსნა',
+    inv: { PENDING: 'ელოდება პასუხს', ACCEPTED: 'მიღებულია', DECLINED: 'უარყოფილია', CANCELLED: 'გაუქმებულია' },
+    already_member: 'ეს მომხმარებელი უკვე კლინიკაშია.', already_invited: 'მოწვევა უკვე გაგზავნილია და პასუხს ელოდება.',
+    cannot_invite_self: 'საკუთარი თავის მოწვევა შეუძლებელია.', invitation_not_pending: 'ამ მოწვევაზე პასუხის გაცემა აღარ შეიძლება.',
+    verifyFirst: 'პირველ შეკვეთამდე დაადასტურეთ ტელეფონის ნომერი — ეს მხოლოდ ერთხელ არის საჭირო.',
+    status: { NEW: 'ახალი', CONFIRMED: 'დადასტურებული', SHIPPED: 'გაგზავნილია', DELIVERED: 'მიწოდებულია', CANCELLED: 'გაუქმებულია' },
+    deliveryTo: 'მიწოდება', city: 'ქალაქი', address: 'მისამართი', comment: 'კომენტარი', country: 'ქვეყანა', am: 'სომხეთი', ge: 'საქართველო',
+    cash: 'ნაღდი ფულით გადახდა მიღებისას', profile: 'პროფილი', save: 'შენახვა', saved: 'შენახულია',
+    phoneConfirmed: 'ტელეფონი დადასტურებულია', phoneChange: 'ნომრის შეცვლა',
+  },
 };
 const tr = (k) => (L[lang] || L.ru)[k] ?? L.ru[k] ?? k;
 const price = (n) => formatPrice(n);
-const date = (s) => new Date(s).toLocaleDateString(lang === 'en' ? 'en-GB' : 'ru-RU');
+const LOCALE = { ru: 'ru-RU', en: 'en-GB', hy: 'hy-AM', ka: 'ka-GE' }[lang] || 'ru-RU';
+const date = (s) => new Date(s).toLocaleDateString(LOCALE);
 const fieldErr = (code) => ({ min_8: tr('min8'), required: tr('required') }[code] || tr('invalid'));
 
 let me = null;
@@ -438,7 +497,7 @@ async function notificationsView() {
       const pending = n.type === 'CLINIC_INVITATION' && inv?.status === 'PENDING';
       return `<li class="note ${n.read ? '' : 'is-unread'}">${icon(noteIcon[n.type] || 'bell', 22)}
         <div class="note__body"><span>${noteText(n)}</span>
-          <small>${new Date(n.created_at).toLocaleString(lang === 'en' ? 'en-GB' : 'ru-RU')}</small>
+          <small>${new Date(n.created_at).toLocaleString(LOCALE)}</small>
           ${n.type === 'CLINIC_INVITATION' && inv ? `<span class="istatus istatus--${inv.status}">${tr('inv')[inv.status]}</span>` : ''}
           ${pending ? `<div class="note__actions">
             <button class="btn btn--lime btn--sm" data-accept="${inv.id}">${icon('check', 16)} ${tr('accept')}</button>

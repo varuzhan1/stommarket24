@@ -54,7 +54,7 @@ public class PublicController {
         for (Category c : categories.findAllByOrderBySortAscNameRuAsc()) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", c.getId()); m.put("slug", c.getSlug()); m.put("name_ru", c.getNameRu()); m.put("name_hy", c.getNameHy());
-            m.put("name_en", c.getNameEn()); m.put("icon", c.getIcon()); m.put("count", catCounts.getOrDefault(c.getId(), 0L));
+            m.put("name_en", c.getNameEn()); m.put("name_ka", c.getNameKa()); m.put("icon", c.getIcon()); m.put("count", catCounts.getOrDefault(c.getId(), 0L));
             cats.add(m);
         }
         List<Map<String, Object>> brs = new ArrayList<>();

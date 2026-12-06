@@ -8,6 +8,7 @@ public class Spec {
     private String ru;
     private String hy;
     private String en;
+    private String ka;
     private String value;
 
     public Spec() {}
@@ -19,6 +20,8 @@ public class Spec {
     public void setHy(String hy) { this.hy = hy; }
     public String getEn() { return en; }
     public void setEn(String en) { this.en = en; }
+    public String getKa() { return ka; }
+    public void setKa(String ka) { this.ka = ka; }
     public String getValue() { return value; }
     public void setValue(String value) { this.value = value; }
 }

@@ -53,7 +53,7 @@ app.innerHTML = `
 
 const form = $('#checkout');
 const cityInput = form.elements.city;
-const setCityHint = () => (cityInput.placeholder = form.elements.country.value === 'GE' ? 'Тбилиси' : 'Ереван');
+const setCityHint = () => (cityInput.placeholder = t(form.elements.country.value === 'GE' ? 'co.cityGE' : 'co.cityAM'));
 setCityHint();
 form.querySelectorAll('.seg input').forEach((r) => r.addEventListener('change', () => {
   form.querySelectorAll('.seg label').forEach((l) => l.classList.toggle('is-active', l.contains(r) && r.checked));
