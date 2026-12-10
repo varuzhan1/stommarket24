@@ -101,7 +101,7 @@ jobs:
           for v in TEAM KEY ISSUER P8; do [ -n "${!v}" ] || { echo "::error::Secret for $v is missing, see the comment above the testflight job"; exit 1; }; done
       - run: flutter pub get
       # Build number must grow with every upload: use the run number.
-      - run: flutter build ios --release --config-only --build-number=${{ github.run_number }}
+      - run: flutter build ios --release --config-only --no-codesign --build-number=${{ github.run_number }}
       - name: Archive and upload to App Store Connect
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
