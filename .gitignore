@@ -5,3 +5,6 @@ data/
 .vscode/
 *.log
 .DS_Store
+
+# Apple App Store Connect API keys: never commit
+*.p8
