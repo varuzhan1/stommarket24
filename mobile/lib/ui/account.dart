@@ -41,6 +41,11 @@ class AccountTab extends StatelessWidget {
                   onTap: () => _push(context, const TrackScreen()),
                 ),
               ListTile(
+                leading: const Icon(Icons.privacy_tip_outlined),
+                title: Text(context.t('app.privacy')),
+                onTap: () => launchUrl(Uri.parse('${context.api.base}/privacy.html'), mode: LaunchMode.externalApplication),
+              ),
+              ListTile(
                 leading: const Icon(Icons.photo_camera_outlined),
                 title: const Text('Instagram @stommarket24_'),
                 onTap: () => launchUrl(Uri.parse(instagramUrl), mode: LaunchMode.externalApplication),
@@ -53,6 +58,11 @@ class AccountTab extends StatelessWidget {
               onPressed: () => session.logout(),
               icon: const Icon(Icons.logout),
               label: Text(context.t('a.logout')),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: C.red),
+              onPressed: () => _deleteAccount(context),
+              child: Text(context.t('app.deleteAccount')),
             ),
           ],
         ]),
@@ -168,6 +178,39 @@ class AccountTab extends StatelessWidget {
         Text(context.t('st.${p.status}'), style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
       ]),
     );
+  }
+
+  /// Account deletion inside the app (App Store requirement). The server asks for the password.
+  Future<void> _deleteAccount(BuildContext context) async {
+    final pw = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.t('app.deleteAccount')),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(ctx.t('app.deleteText')),
+          const SizedBox(height: 12),
+          TextField(controller: pw, obscureText: true, autofocus: true, decoration: InputDecoration(labelText: ctx.t('qa.password'))),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.t('app.cancel'))),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: C.red),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(ctx.t('app.deleteAccount')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    final session = context.read<Session>();
+    try {
+      await context.api.post('/account/delete', {'password': pw.text});
+      await session.logout();
+      if (context.mounted) context.toast(context.tr('app.deleted'));
+    } on ApiError catch (e) {
+      if (context.mounted) context.toast(e.code == 'invalid_password' ? context.tr('app.badPassword') : context.errorText(e), error: true);
+    }
   }
 
   Future<void> _createClinic(BuildContext context) async {

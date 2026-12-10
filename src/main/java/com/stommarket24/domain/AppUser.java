@@ -38,6 +38,21 @@ public class AppUser {
     public String getClinicName() { return clinicName; }
     public String getClinicAddress() { return clinicAddress; }
     public void setClinicDetails(String name, String address) { this.clinicName = name; this.clinicAddress = address; }
+    /**
+     * Account deletion (App Store rule 5.1.1(v)): personal data is removed, the row stays so past orders,
+     * clinics and cart lines keep their references. The login can never match again ("!" is not a BCrypt hash).
+     */
+    public void anonymize() {
+        this.email = "deleted-" + id + "@deleted.invalid";
+        this.passwordHash = "!";
+        this.name = "—";
+        this.phone = null;
+        this.status = UserStatus.NEW;
+        this.phoneVerifiedAt = null;
+        this.clinicName = null;
+        this.clinicAddress = null;
+    }
+
     public boolean isVerified() { return status == UserStatus.VERIFIED; }
     /** The only way to become VERIFIED: a confirmed SMS code for this phone. */
     public void verifyPhone(String phone) { this.phone = phone; this.status = UserStatus.VERIFIED; this.phoneVerifiedAt = LocalDateTime.now(); }
