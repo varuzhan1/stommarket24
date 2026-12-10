@@ -51,7 +51,7 @@
 2. App Store Connect → Users and Access → Integrations → App Store Connect API → создать ключ с доступом **Admin**,
    скачать файл `AuthKey_XXXX.p8` (скачивается один раз).
 3. GitHub → Settings → Secrets and variables → Actions → добавить секреты:
-   `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` (содержимое .p8 в base64: `base64 -i AuthKey_XXXX.p8`).
+   `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (весь текст файла .p8, открыть в Блокноте и скопировать).
 4. Actions → Mobile app → Run workflow → отметить «testflight». Через 10–30 минут сборка появится в TestFlight.
 5. TestFlight → добавить тестировщиков (себя) → установить приложение TestFlight на iPhone и поставить сборку.
 
