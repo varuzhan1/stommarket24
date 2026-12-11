@@ -104,17 +104,18 @@ def app_info():
     age = call("GET", f"/appInfos/{iid}/ageRatingDeclaration")
     if age:
         a = age["data"]
-        attrs = {}
-        print("age rating fields:", a["attributes"])
+        # Nothing objectionable in a shop of dental materials: every question is "none" / "no".
+        # The API does not say which questions are yes/no and which are none/mild/frequent: try both.
         for k, v in a["attributes"].items():
-            if "override" in k.lower() or "kids" in k.lower():
+            if "override" in k.lower() or k in ("kidsAgeBand", "gracRatingClassificationNumber", "developerAgeRatingInfoUrl"):
                 continue
-            if isinstance(v, bool) or v is None and k.startswith(("unrestricted", "gambling", "lootBox", "messaging", "parental", "ageAssurance", "healthOrWellness", "userGenerated", "advertising")):
-                attrs[k] = False
-            elif isinstance(v, str) and v in ("INFREQUENT_OR_MILD", "FREQUENT_OR_INTENSE", "NONE"):
-                attrs[k] = "NONE"
-        call("PATCH", f"/ageRatingDeclarations/{a['id']}", {"data": {
-            "type": "ageRatingDeclarations", "id": a["id"], "attributes": attrs}})
+            for val in ("NONE", False):
+                r = requests.patch(f"{API}/ageRatingDeclarations/{a['id']}", headers={"Authorization": "Bearer " + token()},
+                                   json={"data": {"type": "ageRatingDeclarations", "id": a["id"], "attributes": {k: val}}}, timeout=60)
+                if r.ok:
+                    break
+            else:
+                problems.append(f"age rating {k}: {r.status_code} {r.text[:200]}")
 
 
 def build():
