@@ -1,0 +1,179 @@
+"""Fills the App Store listing of the app through the App Store Connect API.
+
+Run by the "appstore" job of .github/workflows/mobile.yml (workflow_dispatch, input appstore_listing).
+Needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. Safe to run again: texts are overwritten,
+screenshots of a display type are replaced. It never submits the app for review.
+"""
+import hashlib
+import os
+import sys
+import time
+
+import jwt
+import requests
+
+API = "https://api.appstoreconnect.apple.com/v1"
+BUNDLE = "shop.stommarket24.app"
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+DESCRIPTION = """Stommarket24 — интернет-магазин стоматологических материалов с доставкой по Армении и Грузии.
+
+• Каталог оригинальных материалов: эндодонтия, композиты, адгезивы, отбеливание, слепочные материалы и другое.
+• Поиск по названию и бренду, фильтры по категориям и брендам.
+• Карточка товара с описанием, характеристиками и наличием.
+• Корзина и оформление заказа за пару минут.
+• Личный кабинет: история и статусы заказов, данные клиники.
+• Корзина клиники: владелец приглашает врачей, все добавляют товары в общий заказ.
+• Четыре языка: русский, армянский, английский и грузинский.
+
+Цены и наличие подтверждает менеджер по телефону."""
+
+KEYWORDS = "стоматология,стоматологические материалы,композит,адгезив,эндодонтия,отбеливание,клиника,dental"
+PROMO = "Оригинальные стоматологические материалы для клиник с доставкой по Армении и Грузии."
+SUBTITLE = "Стоматологические материалы"
+SITE = "https://stommarket24.shop/"
+PRIVACY = "https://stommarket24.shop/privacy.html"
+REVIEW_NOTES = (
+    "The catalog and cart work without an account. To place an order, register in the app "
+    "(Account tab -> Create account). The service is in test mode: the SMS verification code is shown "
+    "on the screen, so no real phone is needed. Account deletion: Account tab -> Delete account."
+)
+SHOTS = {
+    "APP_IPHONE_67": sorted(f for f in os.listdir(HERE) if f.startswith("iphone_")),
+    "APP_IPAD_PRO_3GEN_129": sorted(f for f in os.listdir(HERE) if f.startswith("ipad_")),
+}
+
+problems = []
+
+
+def token():
+    now = int(time.time())
+    return jwt.encode(
+        {"iss": os.environ["ASC_ISSUER_ID"], "iat": now, "exp": now + 1100, "aud": "appstoreconnect-v1"},
+        os.environ["ASC_KEY_P8"], algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"]})
+
+
+def call(method, path, body=None, ok=(200, 201, 204)):
+    url = path if path.startswith("http") else API + path
+    r = requests.request(method, url, json=body, headers={"Authorization": "Bearer " + token()}, timeout=60)
+    if r.status_code not in ok:
+        msg = f"{method} {path} -> {r.status_code}: {r.text[:600]}"
+        print("PROBLEM", msg)
+        problems.append(msg)
+        return None
+    return r.json() if r.content else {}
+
+
+def step(name, fn):
+    print("==", name)
+    try:
+        fn()
+    except Exception as e:  # keep going, report at the end
+        print("PROBLEM", name, e)
+        problems.append(f"{name}: {e}")
+
+
+app = call("GET", f"/apps?filter[bundleId]={BUNDLE}")["data"][0]
+APP = app["id"]
+version = call("GET", f"/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5")["data"][0]
+VER = version["id"]
+print("app", APP, "version", VER, version["attributes"]["versionString"], version["attributes"]["appStoreState"])
+
+
+def version_texts():
+    locs = call("GET", f"/appStoreVersions/{VER}/appStoreVersionLocalizations")["data"]
+    loc = next((l for l in locs if l["attributes"]["locale"] == "ru"), locs[0])
+    call("PATCH", f"/appStoreVersionLocalizations/{loc['id']}", {"data": {
+        "type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {
+            "description": DESCRIPTION, "keywords": KEYWORDS, "promotionalText": PROMO,
+            "supportUrl": SITE, "marketingUrl": SITE}}})
+    globals()["LOC"] = loc["id"]
+
+
+def app_info():
+    info = call("GET", f"/apps/{APP}/appInfos")["data"][0]
+    iid = info["id"]
+    locs = call("GET", f"/appInfos/{iid}/appInfoLocalizations")["data"]
+    loc = next((l for l in locs if l["attributes"]["locale"] == "ru"), locs[0])
+    call("PATCH", f"/appInfoLocalizations/{loc['id']}", {"data": {
+        "type": "appInfoLocalizations", "id": loc["id"], "attributes": {
+            "subtitle": SUBTITLE, "privacyPolicyUrl": PRIVACY}}})
+    call("PATCH", f"/appInfos/{iid}", {"data": {"type": "appInfos", "id": iid, "relationships": {
+        "primaryCategory": {"data": {"type": "appCategories", "id": "SHOPPING"}},
+        "secondaryCategory": {"data": {"type": "appCategories", "id": "MEDICAL"}}}}})
+    age = call("GET", f"/appInfos/{iid}/ageRatingDeclaration")
+    if age:
+        a = age["data"]
+        attrs = {}
+        for k, v in a["attributes"].items():
+            if isinstance(v, bool):
+                attrs[k] = False
+            elif isinstance(v, str) and v in ("INFREQUENT_OR_MILD", "FREQUENT_OR_INTENSE", "NONE"):
+                attrs[k] = "NONE"
+        call("PATCH", f"/ageRatingDeclarations/{a['id']}", {"data": {
+            "type": "ageRatingDeclarations", "id": a["id"], "attributes": attrs}})
+
+
+def build():
+    builds = call("GET", f"/builds?filter[app]={APP}&filter[processingState]=VALID&sort=-uploadedDate&limit=1")["data"]
+    if not builds:
+        raise RuntimeError("no processed build")
+    print("build", builds[0]["attributes"]["version"])
+    call("PATCH", f"/appStoreVersions/{VER}/relationships/build",
+         {"data": {"type": "builds", "id": builds[0]["id"]}})
+
+
+def review_details():
+    attrs = {"contactFirstName": "Varuzhan", "contactLastName": "Gasparyan",
+             "contactPhone": "+37498756766", "contactEmail": "varuzhan.gasparyan@icloud.com",
+             "demoAccountRequired": False, "notes": REVIEW_NOTES}
+    cur = call("GET", f"/appStoreVersions/{VER}/appStoreReviewDetail", ok=(200,))
+    if cur and cur.get("data"):
+        rid = cur["data"]["id"]
+        call("PATCH", f"/appStoreReviewDetails/{rid}", {"data": {
+            "type": "appStoreReviewDetails", "id": rid, "attributes": attrs}})
+    else:
+        call("POST", "/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": attrs,
+             "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": VER}}}}})
+
+
+def screenshots():
+    sets = call("GET", f"/appStoreVersionLocalizations/{LOC}/appScreenshotSets")["data"]
+    for kind, files in SHOTS.items():
+        s = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == kind), None)
+        if s is None:
+            s = call("POST", "/appScreenshotSets", {"data": {"type": "appScreenshotSets",
+                     "attributes": {"screenshotDisplayType": kind},
+                     "relationships": {"appStoreVersionLocalization": {
+                         "data": {"type": "appStoreVersionLocalizations", "id": LOC}}}}})["data"]
+        for old in call("GET", f"/appScreenshotSets/{s['id']}/appScreenshots")["data"]:
+            call("DELETE", f"/appScreenshots/{old['id']}")
+        for f in files:
+            data = open(os.path.join(HERE, f), "rb").read()
+            shot = call("POST", "/appScreenshots", {"data": {"type": "appScreenshots",
+                        "attributes": {"fileName": f, "fileSize": len(data)},
+                        "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": s["id"]}}}}})
+            if not shot:
+                continue
+            shot = shot["data"]
+            for op in shot["attributes"]["uploadOperations"]:
+                part = data[op["offset"]:op["offset"] + op["length"]]
+                h = {x["name"]: x["value"] for x in op["requestHeaders"]}
+                r = requests.request(op["method"], op["url"], data=part, headers=h, timeout=120)
+                r.raise_for_status()
+            call("PATCH", f"/appScreenshots/{shot['id']}", {"data": {"type": "appScreenshots", "id": shot["id"],
+                 "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+            print("uploaded", kind, f)
+
+
+step("version texts", version_texts)
+step("app info, category, age rating", app_info)
+step("build", build)
+step("review details", review_details)
+if "LOC" in globals():
+    step("screenshots", screenshots)
+
+print("\nDONE with", len(problems), "problem(s)")
+for p in problems:
+    print(" -", p)
+sys.exit(1 if problems else 0)

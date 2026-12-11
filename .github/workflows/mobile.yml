@@ -7,13 +7,17 @@ name: Mobile app
 
 on:
   push:
-    paths: ['mobile/**', '.github/workflows/mobile.yml']
+    paths: ['mobile/**', '!mobile/appstore/**', '.github/workflows/mobile.yml']
   pull_request:
-    paths: ['mobile/**', '.github/workflows/mobile.yml']
+    paths: ['mobile/**', '!mobile/appstore/**', '.github/workflows/mobile.yml']
   workflow_dispatch:
     inputs:
       testflight:
         description: 'Also upload an iOS build to TestFlight (needs the Apple secrets)'
+        type: boolean
+        default: false
+      appstore_listing:
+        description: 'Only fill the App Store listing (texts, screenshots, build) from mobile/appstore'
         type: boolean
         default: false
 
@@ -21,7 +25,20 @@ env:
   FLUTTER_VERSION: '3.50.2'
 
 jobs:
+  appstore:
+    if: github.event_name == 'workflow_dispatch' && inputs.appstore_listing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install 'pyjwt[crypto]' requests
+      - run: python mobile/appstore/listing.py
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+
   android:
+    if: ${{ !inputs.appstore_listing }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -52,6 +69,7 @@ jobs:
           path: mobile/build/app/outputs/bundle/release/app-release.aab
 
   ios:
+    if: ${{ !inputs.appstore_listing }}
     runs-on: macos-latest
     defaults:
       run:
