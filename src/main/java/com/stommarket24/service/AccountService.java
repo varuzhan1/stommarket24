@@ -27,10 +27,14 @@ public class AccountService {
     private final ClinicService clinics;
     private final PasswordEncoder encoder;
     private final String adminEmail;
+    private final com.stommarket24.repo.ClinicMemberRepository members;
+    private final com.stommarket24.repo.PhoneVerificationRepository phoneCodes;
 
     public AccountService(AppUserRepository users, AdminUserRepository admins, ClinicService clinics, PasswordEncoder encoder,
-                          @Value("${app.admin.email:admin@stommarket24.local}") String adminEmail) {
+                          @Value("${app.admin.email:admin@stommarket24.local}") String adminEmail,
+                          com.stommarket24.repo.ClinicMemberRepository members, com.stommarket24.repo.PhoneVerificationRepository phoneCodes) {
         this.users = users; this.admins = admins; this.clinics = clinics; this.encoder = encoder; this.adminEmail = adminEmail;
+        this.members = members; this.phoneCodes = phoneCodes;
     }
 
     public record Registration(String email, String password, String name, String phone, AccountType accountType, String clinicName,
@@ -95,5 +99,22 @@ public class AccountService {
                     clinicAddress != null ? clean(clinicAddress, 300) : fresh.getClinicAddress());
         }
         return fresh;
+    }
+
+    /**
+     * Deletes the customer's account after the password is confirmed: leaves clinics where they are a doctor,
+     * removes SMS codes and scrubs the profile (see {@link AppUser#anonymize()}). Orders stay for accounting.
+     */
+    @Transactional
+    public void deleteAccount(AppUser u, String password) {
+        AppUser fresh = users.findById(u.getId()).orElseThrow();
+        if (password == null || !encoder.matches(password, fresh.getPasswordHash())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "invalid_password");
+        }
+        members.findByUserIdOrderByIdAsc(fresh.getId()).stream()
+                .filter(m -> m.getRole() == com.stommarket24.domain.ClinicRole.DOCTOR)
+                .forEach(members::delete);
+        phoneCodes.deleteByUserId(fresh.getId());
+        fresh.anonymize();
     }
 }
