@@ -57,6 +57,16 @@ public class AccountController {
         return profile(accounts.updateProfile(accounts.current(auth), body.get("name"), body.get("clinic_name"), body.get("clinic_address")));
     }
 
+    /** Deletes the account (password required) and ends the session. Used by the app's "Delete account". */
+    @PostMapping("/delete")
+    Map<String, Object> delete(@RequestBody Map<String, String> body, Authentication auth, HttpServletRequest req) {
+        accounts.deleteAccount(accounts.current(auth), body.get("password"));
+        var s = req.getSession(false);
+        if (s != null) s.invalidate();
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        return Map.of("ok", true);
+    }
+
     /* ---------- phone confirmation: NEW -> VERIFIED ---------- */
 
     /** Sends a 6-digit code. In local mode (app.sms.provider=log) the response also has dev_code. */

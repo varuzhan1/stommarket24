@@ -11,6 +11,7 @@ import java.util.Optional;
 
 public interface PhoneVerificationRepository extends JpaRepository<PhoneVerification, Long> {
     Optional<PhoneVerification> findFirstByUserIdOrderByIdDesc(Long userId);
+    void deleteByUserId(Long userId);
     long countByUserIdAndCreatedAtAfter(Long userId, LocalDateTime after);
 
     /** The latest unused code, locked, so parallel guesses can't skip the attempt counter. */
