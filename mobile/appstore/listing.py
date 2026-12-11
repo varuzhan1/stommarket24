@@ -100,13 +100,16 @@ def app_info():
             "subtitle": SUBTITLE, "privacyPolicyUrl": PRIVACY}}})
     call("PATCH", f"/appInfos/{iid}", {"data": {"type": "appInfos", "id": iid, "relationships": {
         "primaryCategory": {"data": {"type": "appCategories", "id": "SHOPPING"}},
-        "secondaryCategory": {"data": {"type": "appCategories", "id": "MEDICAL"}}}}})
+        "secondaryCategory": {"data": None}}}})
     age = call("GET", f"/appInfos/{iid}/ageRatingDeclaration")
     if age:
         a = age["data"]
         attrs = {}
+        print("age rating fields:", a["attributes"])
         for k, v in a["attributes"].items():
-            if isinstance(v, bool):
+            if "override" in k.lower() or "kids" in k.lower():
+                continue
+            if isinstance(v, bool) or v is None and k.startswith(("unrestricted", "gambling", "lootBox", "messaging", "parental", "ageAssurance", "healthOrWellness", "userGenerated", "advertising")):
                 attrs[k] = False
             elif isinstance(v, str) and v in ("INFREQUENT_OR_MILD", "FREQUENT_OR_INTENSE", "NONE"):
                 attrs[k] = "NONE"
@@ -168,10 +171,11 @@ def screenshots():
 
 step("version texts", version_texts)
 step("app info, category, age rating", app_info)
-step("build", build)
-step("review details", review_details)
-if "LOC" in globals():
-    step("screenshots", screenshots)
+if os.environ.get("ONLY_INFO") != "1":
+    step("build", build)
+    step("review details", review_details)
+    if "LOC" in globals():
+        step("screenshots", screenshots)
 
 print("\nDONE with", len(problems), "problem(s)")
 for p in problems:

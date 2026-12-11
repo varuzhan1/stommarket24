@@ -32,10 +32,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install 'pyjwt[crypto]' requests
       - run: python mobile/appstore/listing.py
+        # set ONLY_INFO=1 to skip build, review details and screenshots
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ONLY_INFO: '1'
 
   android:
     if: ${{ !inputs.appstore_listing }}
