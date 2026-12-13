@@ -142,3 +142,11 @@ jobs:
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
           rm -f "$KEY_PATH"
+      # Give the build to the TestFlight groups and send it to Beta App Review (see the script).
+      - run: pip3 install --break-system-packages 'pyjwt[crypto]' requests || pip3 install 'pyjwt[crypto]' requests
+      - run: python3 appstore/testflight.py
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUILD_NUMBER: ${{ github.run_number }}

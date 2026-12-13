@@ -142,8 +142,8 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               SliverToBoxAdapter(child: _hero(context)),
-              SliverToBoxAdapter(child: SectionTitle(context.t('home.categories'))),
-              SliverPadding(
+              if (cats.isNotEmpty) SliverToBoxAdapter(child: SectionTitle(context.t('home.categories'))),
+              if (cats.isNotEmpty) SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverGrid.builder(
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(

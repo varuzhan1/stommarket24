@@ -170,15 +170,17 @@ def screenshots():
             print("uploaded", kind, f)
 
 
-step("version texts", version_texts)
-step("app info, category, age rating", app_info)
-if os.environ.get("ONLY_INFO") != "1":
-    step("build", build)
-    step("review details", review_details)
-    if "LOC" in globals():
-        step("screenshots", screenshots)
 
-print("\nDONE with", len(problems), "problem(s)")
-for p in problems:
-    print(" -", p)
-sys.exit(1 if problems else 0)
+if __name__ == "__main__":
+    step("version texts", version_texts)
+    step("app info, category, age rating", app_info)
+    if os.environ.get("ONLY_INFO") != "1":
+        step("build", build)
+        step("review details", review_details)
+        if "LOC" in globals():
+            step("screenshots", screenshots)
+
+    print("\nDONE with", len(problems), "problem(s)")
+    for p in problems:
+        print(" -", p)
+    sys.exit(1 if problems else 0)
