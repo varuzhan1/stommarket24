@@ -16,6 +16,7 @@ from listing import call, problems, APP  # noqa: E402  (shares the API helpers)
 BUILD_NUMBER = os.environ["BUILD_NUMBER"]
 CONTACT = {"contactFirstName": "Varuzhan", "contactLastName": "Gasparyan",
            "contactPhone": "+37498756766", "contactEmail": "varuzhan.gasparyan@icloud.com"}
+PUBLIC_GROUPS = ["Публичная ссылка", "Публичная ссылка 2"]
 FEEDBACK_EMAIL = "varuzhan.gasparyan@icloud.com"
 BETA_DESCRIPTION = (
     "Stommarket24 — магазин стоматологических материалов для клиник Армении и Грузии. "
@@ -77,8 +78,17 @@ def main():
         call("PATCH", f"/betaAppReviewDetails/{APP}", {"data": {"type": "betaAppReviewDetails", "id": APP,
              "attributes": dict(CONTACT, demoAccountRequired=False, notes=REVIEW_NOTES)}})
     groups = (call("GET", f"/apps/{APP}/betaGroups") or {}).get("data", [])
+    names = {g["attributes"]["name"] for g in groups}
+    for name in PUBLIC_GROUPS:  # one public link per group; a second one for testing on another phone
+        if name not in names:
+            call("POST", "/betaGroups", {"data": {"type": "betaGroups",
+                 "attributes": {"name": name, "publicLinkEnabled": True, "publicLinkLimitEnabled": False,
+                                "feedbackEnabled": True},
+                 "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})
+    groups = (call("GET", f"/apps/{APP}/betaGroups") or {}).get("data", [])
     for g in groups:
-        print("group", g["attributes"]["name"], "internal" if g["attributes"]["isInternalGroup"] else "external")
+        print("group", g["attributes"]["name"], "internal" if g["attributes"]["isInternalGroup"] else "external",
+              g["attributes"].get("publicLink") or "")
         call("POST", f"/betaGroups/{g['id']}/relationships/builds",
              {"data": [{"type": "builds", "id": build}]},
              ok=(200, 201, 204, 409) + ((422,) if g["attributes"]["isInternalGroup"] else ()))
