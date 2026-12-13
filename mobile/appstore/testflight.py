@@ -83,9 +83,13 @@ def main():
              {"data": [{"type": "builds", "id": build}]},
              ok=(200, 201, 204, 409) + ((422,) if g["attributes"]["isInternalGroup"] else ()))
     if any(not g["attributes"]["isInternalGroup"] for g in groups):
+        before = len(problems)
         call("POST", "/betaAppReviewSubmissions",
              {"data": {"type": "betaAppReviewSubmissions",
                        "relationships": {"build": {"data": {"type": "builds", "id": build}}}}}, ok=(200, 201, 409))
+        if len(problems) > before and "ANOTHER_BUILD_IN_REVIEW" in problems[-1]:
+            problems.pop()  # an older build of this version is still in beta review: Apple allows one at a time
+            print("NOTE: another build is still in beta review; run again after it is approved to submit this one")
     if problems:
         print("\n".join(["Problems:"] + problems))
         sys.exit(1)
