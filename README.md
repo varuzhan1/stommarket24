@@ -39,7 +39,8 @@
 | `DB_USER` / `DB_PASSWORD` | `stommarket24` / `stommarket24` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@stommarket24.local` / `admin12345` (поменяйте до первого запуска) |
 | `UPLOADS_DIR` | `./data/uploads` |
-| `ANTHROPIC_API_KEY` | пусто — AI-консультант выключен; с ключом Claude API на сайте появляется кнопка чата |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | пусто / `gemini-2.5-flash` — бесплатный AI-консультант на Google Gemini |
+| `ANTHROPIC_API_KEY` | пусто — платный AI на Claude (если задан, используется первым); без ключей чат отвечает готовыми ответами и ищет по каталогу |
 | `AI_MODEL` | `claude-opus-5-5` |
 | `SMS_PROVIDER` | `log` — SMS не отправляются, код пишется в лог и показывается на сайте (локальный режим) |
 
@@ -74,7 +75,7 @@ src/main/resources/
 | POST | `/api/v1/orders` | оформить заказ |
 | GET | `/api/v1/orders/{number}?phone=` | статус заказа |
 | POST | `/api/v1/messages` | заявка на звонок |
-| GET / POST | `/api/v1/assistant`, `/api/v1/assistant/chat` | AI-консультант: включён ли, ответ на сообщение (`lang`, `messages`) |
+| GET / POST | `/api/v1/assistant`, `/api/v1/assistant/chat` | консультант: режим (`ai` / `basic`), ответ на сообщение (`lang`, `messages`) |
 | POST | `/api/v1/auth/login`, `/logout`, GET `/me` | вход для всех ролей (cookie-сессия), `me` возвращает роли |
 | POST | `/api/v1/account/register` | регистрация: покупатель или владелец клиники; телефон обязателен и уникален (409 `phone_taken`) |
 | GET/PATCH | `/api/v1/account/me`, GET `/api/v1/account/orders` | профиль (со статусом `NEW`/`VERIFIED`) и мои заказы; PATCH меняет только имя |
