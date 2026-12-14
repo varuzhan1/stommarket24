@@ -401,6 +401,7 @@ export function layout() {
   const header = $('.header');
   window.addEventListener('scroll', () => header.classList.toggle('is-scrolled', window.scrollY > 20), { passive: true });
   soonNotice();
+  import('./assistant.js').then((m) => m.mountAssistant()).catch(() => {});
 }
 
 /**
