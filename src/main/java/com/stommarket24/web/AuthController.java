@@ -14,7 +14,10 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/** Session login for customers, clinic owners, doctors and admins (JSON in, session cookie out). */
+/**
+ * Session login (JSON in, session cookie out). Customers, clinic owners and doctors sign in from the store;
+ * admins only with {"scope":"admin"} from /admin/login.
+ */
 @Tag(name = "Авторизация")
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -25,7 +28,14 @@ public class AuthController {
 
     @PostMapping("/login")
     Map<String, Object> login(@RequestBody LoginForm f, HttpServletRequest req, HttpServletResponse res) {
-        Authentication auth = sessionLogin.login(f.email(), f.password(), req, res);
+        // The store and the admin panel are separate: admins sign in only on /admin/login (scope "admin"),
+        // and that page accepts admins only.
+        Authentication auth = sessionLogin.login(f.email(), f.password(), req, res, a -> {
+            boolean isAdmin = roles(a).contains("ADMIN");
+            if (f.admin() && !isAdmin) return new ApiException(HttpStatus.UNAUTHORIZED, "invalid_credentials");
+            if (!f.admin() && isAdmin) return new ApiException(HttpStatus.FORBIDDEN, "admin_account");
+            return null;
+        });
         return Map.of("email", auth.getName(), "roles", roles(auth));
     }
 
