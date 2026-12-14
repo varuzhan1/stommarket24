@@ -25,18 +25,23 @@ public class AssistantController {
     public record ChatRequest(String lang, List<ChatTurn> messages) {}
 
     private final AiConsultant ai;
+    private final GeminiConsultant gemini;
+    private final BasicConsultant basic;
     private final Map<String, Deque<Long>> hits = new ConcurrentHashMap<>();
 
-    public AssistantController(AiConsultant ai) { this.ai = ai; }
+    public AssistantController(AiConsultant ai, GeminiConsultant gemini, BasicConsultant basic) {
+        this.ai = ai; this.gemini = gemini; this.basic = basic;
+    }
 
+    private boolean aiOn() { return ai.enabled() || gemini.enabled(); }
+
+    /** The chat is always on: "ai" with a Claude or Gemini key, otherwise "basic" (ready answers + catalog search). */
     @GetMapping
-    Map<String, Object> status() { return Map.of("enabled", ai.enabled()); }
+    Map<String, Object> status() { return Map.of("enabled", true, "mode", aiOn() ? "ai" : "basic"); }
 
     @PostMapping("/chat")
     Map<String, Object> chat(@RequestBody ChatRequest req, HttpServletRequest http) {
-        if (!ai.enabled()) throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "ai_disabled");
         if (req == null || req.messages() == null || req.messages().isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "messages_required");
-        if (!allow(clientIp(http))) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "ai_rate_limited");
 
         List<ChatTurn> in = req.messages();
         in = in.subList(Math.max(0, in.size() - MAX_TURNS), in.size());
@@ -55,10 +60,15 @@ public class AssistantController {
         }
         if (turns.isEmpty() || !turns.get(turns.size() - 1).role().equals("user")) throw new ApiException(HttpStatus.BAD_REQUEST, "messages_required");
 
+        String lang = req.lang() == null ? "ru" : req.lang();
+        String question = turns.get(turns.size() - 1).text();
+        if (!aiOn()) return Map.of("reply", basic.reply(lang, question), "mode", "basic");
+        if (!allow(clientIp(http))) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "ai_rate_limited");
         try {
-            return Map.of("reply", ai.reply(req.lang() == null ? "ru" : req.lang(), turns));
+            return Map.of("reply", ai.enabled() ? ai.reply(lang, turns) : gemini.reply(lang, turns), "mode", "ai");
         } catch (AiConsultant.Unavailable e) {
-            throw new ApiException("ai_busy".equals(e.getMessage()) ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.BAD_GATEWAY, e.getMessage());
+            // Free-tier limit or an API hiccup: the visitor still gets the ready answers and catalog search.
+            return Map.of("reply", basic.reply(lang, question), "mode", "basic");
         }
     }
 
