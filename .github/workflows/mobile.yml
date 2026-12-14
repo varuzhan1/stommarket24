@@ -100,7 +100,8 @@ jobs:
   # Signing is automatic (cloud-managed certificates); no certificates or profiles to keep in the repo.
   testflight:
     if: github.event_name == 'workflow_dispatch' && inputs.testflight
-    runs-on: macos-latest
+    # Intel Mac: the arm64 macOS runners were often unavailable (capacity), Intel ones have their own pool.
+    runs-on: macos-15-intel
     defaults:
       run:
         working-directory: mobile
