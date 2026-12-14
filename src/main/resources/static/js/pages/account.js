@@ -137,6 +137,10 @@ async function load() {
     me = await api(`${API}/account/me`);
   } catch (e) {
     if (!(e instanceof ApiError) || (e.status !== 401 && e.status !== 403)) throw e;
+    if (e.status === 403) {   // a session that is not a customer: an admin belongs in the admin panel
+      const who = await api(`${API}/auth/me`).catch(() => null);
+      if (who?.roles?.includes('ADMIN')) { location.href = '/admin/'; return; }
+    }
     me = null;
   }
   accountHint.set(!!me);
@@ -186,7 +190,9 @@ function renderAuth() {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     try {
-      await api(`${API}/auth/login`, { method: 'POST', json: f });
+      const who = await api(`${API}/auth/login`, { method: 'POST', json: f });
+      // Admins have no customer account: their place is the admin panel (otherwise the form would just reappear).
+      if (who.roles?.includes('ADMIN')) { location.href = '/admin/'; return; }
       accountHint.set(true);
       load();
     } catch {

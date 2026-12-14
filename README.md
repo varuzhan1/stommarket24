@@ -15,7 +15,7 @@
 Скрипты сами находят JDK 21+ (JAVA_HOME или `~/.jdks`), собирают проект и запускают его. После запуска в консоли появятся адреса:
 
 - Сайт: http://localhost:8080
-- Админка: http://localhost:8080/admin/ (по умолчанию `admin@stommarket24.local` / `admin12345`)
+- Админка: http://localhost:8080/admin/ (новая база: `admin@stommarket24.local` / `admin12345`; существующая база после миграции V9: `admin` / `admin`)
 - Документация API (Swagger): http://localhost:8080/swagger-ui.html
 
 При первом запуске создаются таблицы (Flyway), каталог и администратор, затем в фоне скачиваются фото товаров из Instagram.
