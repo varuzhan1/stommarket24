@@ -401,6 +401,8 @@ export function layout() {
   const header = $('.header');
   window.addEventListener('scroll', () => header.classList.toggle('is-scrolled', window.scrollY > 20), { passive: true });
   soonNotice();
+  adminReturnButton();
+  import('./assistant.js').then((m) => m.mountAssistant()).catch(() => {});
 }
 
 /**
@@ -437,6 +439,21 @@ export function stockErrorText(err) {
   const n = Number(d.available) || 0;
   const name = d.product_name ? `«${d.product_name}»: ` : '';
   return name + (n > 0 ? t('stock.left').replace('{n}', n) : t('stock.none'));
+}
+
+/* ---------- Admin ↔ store ---------- */
+// The store and the admin panel are separate: admins sign in only on /admin/login. This browser remembers that an
+// admin is signed in, so store pages can show a "back to the admin panel" button without asking the server.
+const ADMIN_KEY = 'sm24_admin';
+export function adminHint(on) { on ? localStorage.setItem(ADMIN_KEY, '1') : localStorage.removeItem(ADMIN_KEY); }
+function adminReturnButton() {
+  if (!localStorage.getItem(ADMIN_KEY)) return;
+  document.body.insertAdjacentHTML('beforeend', `<a class="toadmin" href="/admin/">${icon('tool', 18)} ${t('adm.panel')}</a>`);
+}
+/** Text for a failed store sign-in: an admin account is pointed to the admin sign-in page. */
+export function loginErrorHtml(e, fallback) {
+  if (e?.data?.error === 'admin_account') return `${t('adm.useAdminLogin')} <a href="/admin/login">${t('adm.loginLink')}</a>`;
+  return esc(fallback);
 }
 
 /* ---------- Account: unread notifications badge ---------- */
@@ -555,10 +572,9 @@ export function mountQuickAuth(root, { onDone } = {}) {
     e.preventDefault();
     const f = e.target.elements;
     try {
-      const who = await api(`${API}/auth/login`, { method: 'POST', json: { email: f.login.value.trim(), password: f.password.value } });
-      if (who.roles?.includes('ADMIN')) { location.href = '/admin/'; return; }   // admins work in the admin panel
+      await api(`${API}/auth/login`, { method: 'POST', json: { email: f.login.value.trim(), password: f.password.value } });
       done();
-    } catch { err(t('qa.badLogin')); }
+    } catch (e) { err(loginErrorHtml(e, t('qa.badLogin'))); }
   });
   q('[data-form=register]').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -740,3 +756,7 @@ Object.assign(ru, { 'co.cityAM': 'Ереван', 'co.cityGE': 'Тбилиси' }
 Object.assign(en, { 'co.cityAM': 'Yerevan', 'co.cityGE': 'Tbilisi' });
 Object.assign(hy, { 'co.cityAM': 'Երևան', 'co.cityGE': 'Թբիլիսի' });
 Object.assign(ka, { 'co.cityAM': 'ერევანი', 'co.cityGE': 'თბილისი' });
+Object.assign(ru, { 'adm.panel': 'Админ-панель', 'adm.useAdminLogin': 'Это учётная запись администратора. Админ входит на отдельной странице:', 'adm.loginLink': 'вход в админ-панель', 'adm.signedIn': 'Вы вошли как администратор. Личный кабинет покупателя для этой учётной записи не нужен.', 'adm.logout': 'Выйти' });
+Object.assign(en, { 'adm.panel': 'Admin panel', 'adm.useAdminLogin': 'This is an admin account. Admins sign in on a separate page:', 'adm.loginLink': 'admin sign-in', 'adm.signedIn': 'You are signed in as an admin. This account has no customer area.', 'adm.logout': 'Sign out' });
+Object.assign(hy, { 'adm.panel': 'Ադմին վահանակ', 'adm.useAdminLogin': 'Սա ադմինիստրատորի հաշիվ է։ Ադմինը մուտք է գործում առանձին էջից՝', 'adm.loginLink': 'մուտք ադմին վահանակ', 'adm.signedIn': 'Դուք մուտք եք գործել որպես ադմինիստրատոր։ Այս հաշվի համար գնորդի անձնական էջ չկա։', 'adm.logout': 'Ելք' });
+Object.assign(ka, { 'adm.panel': 'ადმინ-პანელი', 'adm.useAdminLogin': 'ეს ადმინისტრატორის ანგარიშია. ადმინი ცალკე გვერდზე შედის:', 'adm.loginLink': 'ადმინ-პანელში შესვლა', 'adm.signedIn': 'თქვენ შესული ხართ როგორც ადმინისტრატორი. ამ ანგარიშს მყიდველის კაბინეტი არ აქვს.', 'adm.logout': 'გასვლა' });

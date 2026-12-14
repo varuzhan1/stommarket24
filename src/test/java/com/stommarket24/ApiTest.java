@@ -63,7 +63,7 @@ class ApiTest {
                 .content("{\"email\":\"admin@stommarket24.local\",\"password\":\"wrong\"}")).andExpect(status().isUnauthorized());
 
         MockHttpSession session = (MockHttpSession) mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"admin@stommarket24.local\",\"password\":\"admin12345\"}"))
+                        .content("{\"email\":\"admin@stommarket24.local\",\"password\":\"admin12345\",\"scope\":\"admin\"}"))
                 .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
         mvc.perform(get("/api/v1/admin/stats").session(session)).andExpect(status().isOk()).andExpect(jsonPath("$.products").value(11));
         mvc.perform(put("/api/v1/admin/products/1").session(session).contentType(MediaType.APPLICATION_JSON)
