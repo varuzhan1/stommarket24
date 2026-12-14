@@ -555,7 +555,8 @@ export function mountQuickAuth(root, { onDone } = {}) {
     e.preventDefault();
     const f = e.target.elements;
     try {
-      await api(`${API}/auth/login`, { method: 'POST', json: { email: f.login.value.trim(), password: f.password.value } });
+      const who = await api(`${API}/auth/login`, { method: 'POST', json: { email: f.login.value.trim(), password: f.password.value } });
+      if (who.roles?.includes('ADMIN')) { location.href = '/admin/'; return; }   // admins work in the admin panel
       done();
     } catch { err(t('qa.badLogin')); }
   });
