@@ -132,7 +132,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.all(16), children: [
-          if (p == null) _authCard(context) else _signedIn(context, p.name, p.email, p.verified),
+          if (p == null) _authCard(context) else _signedIn(context, p.email, p.verified),
           if (showForm) ...[
             _section('1', context.t('co.contact')),
             _field(_name, 'co.name', validator: _req, hints: const [AutofillHints.name]),
@@ -223,12 +223,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  Widget _signedIn(BuildContext context, String name, String email, bool verified) {
+  Widget _signedIn(BuildContext context, String email, bool verified) {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         const Icon(Icons.check_circle, color: C.teal, size: 18),
         const SizedBox(width: 6),
-        Expanded(child: Text('${context.t('qa.signedIn')} $name · $email', style: const TextStyle(fontSize: 13))),
+        Expanded(child: Text('${context.t('qa.signedIn')} $email', style: const TextStyle(fontSize: 13))),
       ]),
       if (!verified)
         Card(

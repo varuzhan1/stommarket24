@@ -96,14 +96,14 @@ class AccountTab extends StatelessWidget {
               CircleAvatar(
                 radius: 26,
                 backgroundColor: C.lime,
-                child: Text(p.name.isEmpty ? '?' : p.name.characters.first.toUpperCase(),
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: C.ink)),
+                child: const Icon(Icons.person, color: C.ink, size: 28),
               ),
               const SizedBox(width: 14),
               Expanded(
+                // The person's name is not shown here (it is only needed in the profile form and on orders).
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(p.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                  Text(p.email, style: const TextStyle(color: C.muted, fontSize: 13)),
+                  Text(p.email, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  if (p.phone.isNotEmpty) Text(p.phone, style: const TextStyle(color: C.muted, fontSize: 13)),
                   const SizedBox(height: 6),
                   _statusBadge(context, p),
                 ]),

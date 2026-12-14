@@ -103,7 +103,7 @@ class _ProductScreenState extends State<ProductScreen> {
           if (related.isNotEmpty) ...[
             SectionTitle(context.t('p.related')),
             SizedBox(
-              height: 300,
+              height: productCardHeight(context, 170) + 16,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
