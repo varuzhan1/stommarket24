@@ -1,0 +1,171 @@
+/*
+ * AI consultant: a round button in the corner of every storefront page that opens a chat panel.
+ * Talks to /api/v1/assistant/chat (the server holds the Claude API key). Hidden when the server has no key.
+ * The conversation is kept for the browser tab session, and the consultant answers in the site's language.
+ */
+import { API, api, esc, icon, lang } from './core.js';
+
+const L = {
+  ru: {
+    open: 'AI-консультант', title: 'AI-консультант', sub: 'Подбор материалов, доставка и заказы',
+    hello: 'Здравствуйте! Я AI-консультант Stommarket24. Помогу подобрать материал под вашу задачу, сравнить бренды и расскажу о доставке и заказе. Что вас интересует?',
+    placeholder: 'Напишите вопрос…', send: 'Отправить', close: 'Закрыть', reset: 'Новый диалог',
+    chips: ['Какой композит выбрать для жевательных зубов?', 'Что есть для эндодонтии?', 'Как работает доставка и оплата?'],
+    err: 'Не удалось получить ответ. Попробуйте ещё раз чуть позже.', busy: 'Слишком много вопросов подряд. Подождите пару минут и попробуйте снова.',
+    note: 'Ответы AI носят справочный характер. Решение о лечении принимает врач.',
+  },
+  en: {
+    open: 'AI consultant', title: 'AI consultant', sub: 'Materials, delivery and orders',
+    hello: "Hello! I'm the Stommarket24 AI consultant. I can help you pick a material for your case, compare brands, and explain delivery and ordering. What are you looking for?",
+    placeholder: 'Type your question…', send: 'Send', close: 'Close', reset: 'New chat',
+    chips: ['Which composite is best for posterior teeth?', 'What do you have for endodontics?', 'How do delivery and payment work?'],
+    err: "Couldn't get an answer. Please try again a bit later.", busy: 'Too many questions in a row. Please wait a couple of minutes and try again.',
+    note: 'AI answers are for reference only. Treatment decisions are made by the dentist.',
+  },
+  hy: {
+    open: 'AI խորհրդատու', title: 'AI խորհրդատու', sub: 'Նյութերի ընտրություն, առաքում և պատվերներ',
+    hello: 'Բարև Ձեզ։ Ես Stommarket24-ի AI խորհրդատուն եմ։ Կօգնեմ ընտրել նյութ Ձեր խնդրի համար, համեմատել բրենդները և կպատմեմ առաքման ու պատվերի մասին։ Ի՞նչն է Ձեզ հետաքրքրում։',
+    placeholder: 'Գրեք Ձեր հարցը…', send: 'Ուղարկել', close: 'Փակել', reset: 'Նոր զրույց',
+    chips: ['Ո՞ր կոմպոզիտն ընտրել ծամող ատամների համար', 'Ի՞նչ ունեք էնդոդոնտիայի համար', 'Ինչպե՞ս են աշխատում առաքումն ու վճարումը'],
+    err: 'Չհաջողվեց պատասխան ստանալ։ Փորձեք մի փոքր ուշ։', busy: 'Չափազանց շատ հարցեր անընդմեջ։ Սպասեք մի քանի րոպե և նորից փորձեք։',
+    note: 'AI-ի պատասխանները տեղեկատվական են։ Բուժման որոշումը կայացնում է բժիշկը։',
+  },
+  ka: {
+    open: 'AI კონსულტანტი', title: 'AI კონსულტანტი', sub: 'მასალების შერჩევა, მიწოდება და შეკვეთები',
+    hello: 'გამარჯობა! მე ვარ Stommarket24-ის AI კონსულტანტი. დაგეხმარებით თქვენი ამოცანისთვის მასალის შერჩევაში, ბრენდების შედარებაში და მოგიყვებით მიწოდებისა და შეკვეთის შესახებ. რა გაინტერესებთ?',
+    placeholder: 'დაწერეთ კითხვა…', send: 'გაგზავნა', close: 'დახურვა', reset: 'ახალი საუბარი',
+    chips: ['რომელი კომპოზიტი ავირჩიო საღეჭი კბილებისთვის?', 'რა გაქვთ ენდოდონტიისთვის?', 'როგორ მუშაობს მიწოდება და გადახდა?'],
+    err: 'პასუხის მიღება ვერ მოხერხდა. სცადეთ ცოტა მოგვიანებით.', busy: 'ძალიან ბევრი კითხვა ზედიზედ. დაელოდეთ რამდენიმე წუთს და სცადეთ ხელახლა.',
+    note: 'AI-ის პასუხები საცნობაროა. მკურნალობის გადაწყვეტილებას ექიმი იღებს.',
+  },
+};
+const T = L[lang] || L.ru;
+const STORE = 'sm24_ai_chat';
+const ENABLED = 'sm24_ai_on';
+
+/** Minimal, safe Markdown: escape everything, then bold, italics, site/https links, bullet and numbered lists. */
+function md(src) {
+  const inline = (s) => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[\s(])\*(?!\s)(.+?)\*(?=[\s).,!?:;]|$)/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\(((?:\/|https:\/\/)[^)\s]*)\)/g, (m, text, url) => {
+      const ext = url.startsWith('https://');
+      return `<a href="${url}"${ext ? ' target="_blank" rel="noreferrer"' : ''}>${text}</a>`;
+    });
+  const out = [];
+  let list = null;
+  for (const raw of src.split('\n')) {
+    const line = raw.trimEnd();
+    const m = line.match(/^\s*(?:[-*•]|(\d+)[.)])\s+(.*)$/);
+    if (m) {
+      const type = m[1] ? 'ol' : 'ul';
+      if (list !== type) { if (list) out.push(`</${list}>`); out.push(`<${type}>`); list = type; }
+      out.push(`<li>${inline(m[2])}</li>`);
+      continue;
+    }
+    if (list) { out.push(`</${list}>`); list = null; }
+    if (line.trim()) out.push(`<p>${inline(line.replace(/^#+\s*/, ''))}</p>`);
+  }
+  if (list) out.push(`</${list}>`);
+  return out.join('');
+}
+
+function load() { try { return JSON.parse(sessionStorage.getItem(STORE) || '[]'); } catch { return []; } }
+function save(msgs) { sessionStorage.setItem(STORE, JSON.stringify(msgs.slice(-40))); }
+
+export function mountAssistant() {
+  if (document.querySelector('.aichat-fab')) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = '/css/assistant.css';
+  document.head.appendChild(css);
+
+  const build = () => {
+    if (document.querySelector('.aichat-fab')) return;
+    document.body.insertAdjacentHTML('beforeend', `
+      <button class="aichat-fab" type="button" aria-label="${T.open}" aria-expanded="false" aria-controls="aichat">
+        ${icon('chat', 26)}<span class="aichat-fab__spark">${icon('sparkle', 14)}</span><span class="aichat-fab__label">${T.open}</span>
+      </button>
+      <section class="aichat" id="aichat" role="dialog" aria-label="${T.title}" hidden>
+        <header class="aichat__head">
+          <span class="aichat__avatar">${icon('sparkle', 20)}</span>
+          <div class="aichat__who"><b>${T.title}</b><small>${T.sub}</small></div>
+          <button type="button" class="aichat__btn aichat__reset" aria-label="${T.reset}" title="${T.reset}">${icon('plus', 18)}</button>
+          <button type="button" class="aichat__btn aichat__close" aria-label="${T.close}" title="${T.close}">${icon('close', 18)}</button>
+        </header>
+        <div class="aichat__log" aria-live="polite"></div>
+        <form class="aichat__form">
+          <textarea rows="1" maxlength="2000" placeholder="${T.placeholder}" aria-label="${T.placeholder}"></textarea>
+          <button class="aichat__send" aria-label="${T.send}" title="${T.send}">${icon('arrow', 20)}</button>
+        </form>
+        <p class="aichat__note">${T.note}</p>
+      </section>`);
+    wire();
+  };
+
+  // Show the button right away if the chat was on last time; confirm with the server either way.
+  if (localStorage.getItem(ENABLED) === '1') build();
+  api(`${API}/assistant`).then((s) => {
+    if (s?.enabled) { localStorage.setItem(ENABLED, '1'); build(); }
+    else { localStorage.removeItem(ENABLED); document.querySelector('.aichat-fab')?.remove(); document.querySelector('.aichat')?.remove(); }
+  }).catch(() => {});
+}
+
+function wire() {
+  const fab = document.querySelector('.aichat-fab');
+  const panel = document.querySelector('.aichat');
+  const log = panel.querySelector('.aichat__log');
+  const form = panel.querySelector('.aichat__form');
+  const input = form.querySelector('textarea');
+  const sendBtn = form.querySelector('.aichat__send');
+  let msgs = load();
+  let busy = false;
+
+  const bubble = (m) => `<div class="aichat__msg aichat__msg--${m.role}${m.error ? ' is-error' : ''}">${m.role === 'assistant' ? md(m.text) : esc(m.text).replace(/\n/g, '<br>')}</div>`;
+  const render = () => {
+    log.innerHTML = bubble({ role: 'assistant', text: T.hello })
+      + msgs.map(bubble).join('')
+      + (msgs.length ? '' : `<div class="aichat__chips">${T.chips.map((c) => `<button type="button">${esc(c)}</button>`).join('')}</div>`)
+      + (busy ? '<div class="aichat__msg aichat__msg--assistant aichat__typing"><i></i><i></i><i></i></div>' : '');
+    log.querySelectorAll('.aichat__chips button').forEach((b) => b.addEventListener('click', () => ask(b.textContent)));
+    log.scrollTop = log.scrollHeight;
+  };
+  const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 140)}px`; };
+
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    fab.setAttribute('aria-expanded', String(open));
+    fab.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('aichat-lock', open);
+    if (open) { render(); if (matchMedia('(min-width: 641px)').matches) input.focus(); }
+  };
+
+  async function ask(text) {
+    text = text.trim();
+    if (!text || busy) return;
+    msgs = msgs.filter((m) => !m.error);
+    msgs.push({ role: 'user', text });
+    save(msgs);
+    input.value = ''; grow();
+    busy = true; sendBtn.disabled = true; render();
+    try {
+      const res = await api(`${API}/assistant/chat`, { method: 'POST', json: { lang, messages: msgs.map(({ role, text: t }) => ({ role, text: t })) } });
+      msgs.push({ role: 'assistant', text: res.reply });
+    } catch (e) {
+      msgs.push({ role: 'assistant', text: e?.status === 429 ? T.busy : T.err, error: true });
+    } finally {
+      busy = false; sendBtn.disabled = false;
+      save(msgs); render();
+    }
+  }
+
+  fab.addEventListener('click', () => setOpen(panel.hidden));
+  panel.querySelector('.aichat__close').addEventListener('click', () => setOpen(false));
+  panel.querySelector('.aichat__reset').addEventListener('click', () => { if (busy) return; msgs = []; save(msgs); render(); input.focus(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) setOpen(false); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
+  input.addEventListener('input', grow);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); }
+  });
+}
