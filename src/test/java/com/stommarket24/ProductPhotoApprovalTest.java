@@ -44,7 +44,7 @@ class ProductPhotoApprovalTest {
     @BeforeEach
     void setUp() throws Exception {
         admin = (MockHttpSession) mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"admin@stommarket24.local\",\"password\":\"admin12345\"}"))
+                        .content("{\"email\":\"admin@stommarket24.local\",\"password\":\"admin12345\",\"scope\":\"admin\"}"))
                 .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
         var p = products.findBySlug(SLUG).orElseThrow();
         p.setImage("/uploads/current-photo.jpg");

@@ -71,7 +71,7 @@ if (!me) {
 }
 {
   if (me) {
-    $('#authBox').innerHTML = `<p class="qa__me">${icon('check', 18)} ${t('qa.signedIn')} <b>${esc(me.name)}</b> · ${esc(me.email)}</p>`;
+    $('#authBox').innerHTML = `<p class="qa__me">${icon('check', 18)} ${t('qa.signedIn')} <b>${esc(me.email || me.phone || '')}</b></p>`;
     if (!form.elements.name.value) form.elements.name.value = me.name || '';
     if (!form.elements.phone.value) form.elements.phone.value = me.phone || '';
     if (!form.elements.email.value) form.elements.email.value = me.email || '';
