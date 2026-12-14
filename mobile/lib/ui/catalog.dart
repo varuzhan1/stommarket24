@@ -26,6 +26,12 @@ Future<List<Product>> fetchProducts(Api api, {String q = '', String category = '
 void openProduct(BuildContext context, Product p) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProductScreen(slug: p.slug, initial: p)));
 
+// Card layout: the photo box and the room for up to four lines of the name, so names fit whole.
+const _imageRatio = 1.15;
+const _titleLines = 4;
+const _titleSize = 14.0;
+const _titleHeight = 1.25;
+
 class ProductCard extends StatelessWidget {
   const ProductCard(this.p, {super.key});
   final Product p;
@@ -38,9 +44,10 @@ class ProductCard extends StatelessWidget {
         onTap: () => openProduct(context, p),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           AspectRatio(
-            aspectRatio: 1,
+            aspectRatio: _imageRatio,
             child: Stack(fit: StackFit.expand, children: [
-              ProductImage(p),
+              // The whole product is visible: the photo is fitted inside a white box, never cropped.
+              Container(color: Colors.white, padding: const EdgeInsets.all(8), child: ProductImage(p, fit: BoxFit.contain)),
               Positioned(
                 left: 8,
                 top: 8,
@@ -57,7 +64,8 @@ class ProductCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 if (p.brandName != null)
                   Text(p.brandName!.toUpperCase(), style: const TextStyle(fontSize: 11, color: C.teal, fontWeight: FontWeight.w700, letterSpacing: .5)),
-                Text(p.name(lang), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, height: 1.25)),
+                Text(p.name(lang),
+                    maxLines: _titleLines, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: _titleSize, fontWeight: FontWeight.w600, height: _titleHeight)),
                 const Spacer(),
                 Row(children: [
                   Expanded(child: PriceText(p)),
@@ -92,7 +100,14 @@ class ProductCard extends StatelessWidget {
 SliverGridDelegate productGrid(BuildContext context) {
   final w = MediaQuery.sizeOf(context).width;
   final cols = w > 900 ? 4 : (w > 600 ? 3 : 2);
-  return SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .58);
+  return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: cols, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: productCardHeight(context, (w - 32 - 12 * (cols - 1)) / cols));
+}
+
+/// Height of a ProductCard of the given width: photo + brand + four lines of name + price row (follows the text size setting).
+double productCardHeight(BuildContext context, double width) {
+  final scale = MediaQuery.textScalerOf(context).scale(1);
+  return width / _imageRatio + 14 + scale * (15 + _titleLines * _titleSize * _titleHeight + 4) + 48;
 }
 
 /* ---------------- Home ---------------- */

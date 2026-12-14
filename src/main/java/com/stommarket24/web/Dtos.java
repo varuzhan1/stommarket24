@@ -43,7 +43,10 @@ public final class Dtos {
 
     public record CallbackForm(String name, String phone, String text) {}
 
-    public record LoginForm(String email, String password) {}
+    /** scope "admin" = the admin sign-in page (/admin/login); anything else = the store (site and apps), where admins can't sign in. */
+    public record LoginForm(String email, String password, String scope) {
+        public boolean admin() { return "admin".equalsIgnoreCase(scope); }
+    }
 
     public record OrderPatch(OrderStatus status, PaymentStatus paymentStatus) {}
 }

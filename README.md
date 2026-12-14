@@ -15,7 +15,7 @@
 Скрипты сами находят JDK 21+ (JAVA_HOME или `~/.jdks`), собирают проект и запускают его. После запуска в консоли появятся адреса:
 
 - Сайт: http://localhost:8080
-- Админка: http://localhost:8080/admin/ (по умолчанию `admin@stommarket24.local` / `admin12345`)
+- Админка: http://localhost:8080/admin/login — отдельная страница входа (новая база: `admin@stommarket24.local` / `admin12345`; существующая база после миграции V9: `admin` / `admin`). Вход на сайте для покупателей админа не пускает, и наоборот.
 - Документация API (Swagger): http://localhost:8080/swagger-ui.html
 
 При первом запуске создаются таблицы (Flyway), каталог и администратор, затем в фоне скачиваются фото товаров из Instagram.
@@ -39,6 +39,8 @@
 | `DB_USER` / `DB_PASSWORD` | `stommarket24` / `stommarket24` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@stommarket24.local` / `admin12345` (поменяйте до первого запуска) |
 | `UPLOADS_DIR` | `./data/uploads` |
+| `ANTHROPIC_API_KEY` | пусто — AI-консультант выключен; с ключом Claude API на сайте появляется кнопка чата |
+| `AI_MODEL` | `claude-opus-5-5` |
 | `SMS_PROVIDER` | `log` — SMS не отправляются, код пишется в лог и показывается на сайте (локальный режим) |
 
 ### Тесты
@@ -72,6 +74,7 @@ src/main/resources/
 | POST | `/api/v1/orders` | оформить заказ |
 | GET | `/api/v1/orders/{number}?phone=` | статус заказа |
 | POST | `/api/v1/messages` | заявка на звонок |
+| GET / POST | `/api/v1/assistant`, `/api/v1/assistant/chat` | AI-консультант: включён ли, ответ на сообщение (`lang`, `messages`) |
 | POST | `/api/v1/auth/login`, `/logout`, GET `/me` | вход для всех ролей (cookie-сессия), `me` возвращает роли |
 | POST | `/api/v1/account/register` | регистрация: покупатель или владелец клиники; телефон обязателен и уникален (409 `phone_taken`) |
 | GET/PATCH | `/api/v1/account/me`, GET `/api/v1/account/orders` | профиль (со статусом `NEW`/`VERIFIED`) и мои заказы; PATCH меняет только имя |
