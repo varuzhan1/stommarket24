@@ -15,7 +15,7 @@
 Скрипты сами находят JDK 21+ (JAVA_HOME или `~/.jdks`), собирают проект и запускают его. После запуска в консоли появятся адреса:
 
 - Сайт: http://localhost:8080
-- Админка: http://localhost:8080/admin/login — отдельная страница входа (новая база: `admin@stommarket24.local` / `admin12345`; существующая база после миграции V9: `admin` / `admin`). Вход на сайте для покупателей админа не пускает, и наоборот.
+- Админка: http://localhost:8080/admin/ — вход общий для всех, в личном кабинете сайта. Учётная запись с ролью ADMIN после входа видит и магазин, и админ-панель (кнопка «Админ-панель» на сайте, «На сайт» и «Мой кабинет» в панели). Новая база: `admin@stommarket24.local` / `admin12345`; существующая база: `admin` / `admin`.
 - Документация API (Swagger): http://localhost:8080/swagger-ui.html
 
 При первом запуске создаются таблицы (Flyway), каталог и администратор, затем в фоне скачиваются фото товаров из Instagram.
@@ -39,7 +39,8 @@
 | `DB_USER` / `DB_PASSWORD` | `stommarket24` / `stommarket24` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@stommarket24.local` / `admin12345` (поменяйте до первого запуска) |
 | `UPLOADS_DIR` | `./data/uploads` |
-| `ANTHROPIC_API_KEY` | пусто — AI-консультант выключен; с ключом Claude API на сайте появляется кнопка чата |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | пусто / `gemini-2.5-flash` — бесплатный AI-консультант на Google Gemini |
+| `ANTHROPIC_API_KEY` | пусто — платный AI на Claude (если задан, используется первым); без ключей чат отвечает готовыми ответами и ищет по каталогу |
 | `AI_MODEL` | `claude-opus-5-5` |
 | `SMS_PROVIDER` | `log` — SMS не отправляются, код пишется в лог и показывается на сайте (локальный режим) |
 
@@ -53,7 +54,7 @@
 
 ```
 src/main/java/com/stommarket24/
-  domain/      JPA-сущности: Product, Category, Brand, CustomerOrder, OrderItem, CallbackRequest, AdminUser
+  domain/      JPA-сущности: Product, Category, Brand, CustomerOrder, OrderItem, CallbackRequest, AppUser (+ Role)
   repo/        Spring Data репозитории
   service/     CatalogService, OrderService, ImageStorage, InstagramPhotoImporter
   payment/     PaymentProvider (интерфейс), CashPaymentProvider, PaymentRegistry
@@ -63,6 +64,16 @@ src/main/resources/
   db/migration/   Flyway-миграции (схема БД)
   static/         сайт: *.html, css/, js/ (core.js — общий код, pages/ — страницы, admin.js — админка)
 ```
+
+## Доступ и роли
+
+Одна таблица учётных записей (`app_user`) и один вход. Права задаются ролями (RBAC):
+
+- `USER` — у каждой учётной записи: корзина, заказы, личный кабинет;
+- `CLINIC_OWNER` — по типу аккаунта; роли внутри клиники (владелец/врач) проверяет `ClinicService`;
+- `ADMIN` — хранится в `app_user_role`; открывает `/admin/` и `/api/v1/admin/**`.
+
+Роль ADMIN проверяется на сервере при каждом запросе (`AdminAccess`): сессия должна нести `ROLE_ADMIN`, и в базе у учётной записи роль должна быть до сих пор. Снятие роли закрывает панель сразу, даже для уже открытых сессий. Кнопки в интерфейсе — только навигация. Выдать роль: `INSERT INTO app_user_role (user_id, role) VALUES (<id>, 'ADMIN');` (вступает в силу после повторного входа). Учётную запись администратора нельзя удалить из кабинета, пока у неё есть роль.
 
 ## REST API (v1)
 
@@ -74,8 +85,8 @@ src/main/resources/
 | POST | `/api/v1/orders` | оформить заказ |
 | GET | `/api/v1/orders/{number}?phone=` | статус заказа |
 | POST | `/api/v1/messages` | заявка на звонок |
-| GET / POST | `/api/v1/assistant`, `/api/v1/assistant/chat` | AI-консультант: включён ли, ответ на сообщение (`lang`, `messages`) |
-| POST | `/api/v1/auth/login`, `/logout`, GET `/me` | вход для всех ролей (cookie-сессия), `me` возвращает роли |
+| GET / POST | `/api/v1/assistant`, `/api/v1/assistant/chat` | консультант: режим (`ai` / `basic`), ответ на сообщение (`lang`, `messages`) |
+| POST | `/api/v1/auth/login`, `/logout`, GET `/me` | единый вход для всех (cookie-сессия), возвращает роли: `USER`, `CLINIC_OWNER`, `ADMIN` |
 | POST | `/api/v1/account/register` | регистрация: покупатель или владелец клиники; телефон обязателен и уникален (409 `phone_taken`) |
 | GET/PATCH | `/api/v1/account/me`, GET `/api/v1/account/orders` | профиль (со статусом `NEW`/`VERIFIED`) и мои заказы; PATCH меняет только имя |
 | POST | `/api/v1/account/phone/send`, `/api/v1/account/phone/verify` | подтверждение телефона SMS-кодом: `NEW` → `VERIFIED` |
