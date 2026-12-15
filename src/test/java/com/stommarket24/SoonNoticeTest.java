@@ -26,7 +26,7 @@ class SoonNoticeTest {
                 .andExpect(status().isUnauthorized());
 
         MockHttpSession admin = (MockHttpSession) mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"admin@stommarket24.local\",\"password\":\"admin12345\",\"scope\":\"admin\"}"))
+                        .content("{\"email\":\"admin@stommarket24.local\",\"password\":\"admin12345\"}"))
                 .andExpect(status().isOk()).andReturn().getRequest().getSession();
         try {
             mvc.perform(put("/api/v1/admin/settings").session(admin).contentType(MediaType.APPLICATION_JSON).content("{\"soon_notice\":false}"))

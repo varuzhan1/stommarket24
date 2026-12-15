@@ -442,17 +442,29 @@ export function stockErrorText(err) {
 }
 
 /* ---------- Admin ↔ store ---------- */
-// The store and the admin panel are separate: admins sign in only on /admin/login. This browser remembers that an
-// admin is signed in, so store pages can show a "back to the admin panel" button without asking the server.
+// One sign-in for everybody; an account with the ADMIN role also gets the admin panel. The "admin panel" button is only
+// a shortcut: the panel page and its API check the role on the server on every request. The browser remembers the last
+// known answer so the button appears at once, then asks the server and corrects itself (role taken away, signed out).
 const ADMIN_KEY = 'sm24_admin';
 export function adminHint(on) { on ? localStorage.setItem(ADMIN_KEY, '1') : localStorage.removeItem(ADMIN_KEY); }
-function adminReturnButton() {
-  if (!localStorage.getItem(ADMIN_KEY)) return;
-  document.body.insertAdjacentHTML('beforeend', `<a class="toadmin" href="/admin/">${icon('tool', 18)} ${t('adm.panel')}</a>`);
+/** Call with the roles from /auth/login or /auth/me. */
+export function rememberRoles(roles) { adminHint(Array.isArray(roles) && roles.includes('ADMIN')); }
+function showAdminButton(on) {
+  const el = document.querySelector('.toadmin');
+  if (!on) { el?.remove(); return; }
+  if (!el) document.body.insertAdjacentHTML('beforeend', `<a class="toadmin" href="/admin/">${icon('tool', 18)} ${t('adm.panel')}</a>`);
 }
-/** Text for a failed store sign-in: an admin account is pointed to the admin sign-in page. */
+function adminReturnButton() {
+  const known = !!localStorage.getItem(ADMIN_KEY);
+  showAdminButton(known);
+  if (!known && !accountHint.get()) return;   // guests: no request that always ends in 401
+  fetch(`${API}/auth/me`, { credentials: 'same-origin' })
+    .then((r) => (r.ok ? r.json() : { roles: [] }))
+    .then((me) => { rememberRoles(me.roles); showAdminButton(me.roles?.includes('ADMIN')); })
+    .catch(() => {});
+}
+/** Text for a failed sign-in. */
 export function loginErrorHtml(e, fallback) {
-  if (e?.data?.error === 'admin_account') return `${t('adm.useAdminLogin')} <a href="/admin/login">${t('adm.loginLink')}</a>`;
   return esc(fallback);
 }
 
@@ -572,7 +584,8 @@ export function mountQuickAuth(root, { onDone } = {}) {
     e.preventDefault();
     const f = e.target.elements;
     try {
-      await api(`${API}/auth/login`, { method: 'POST', json: { email: f.login.value.trim(), password: f.password.value } });
+      const r = await api(`${API}/auth/login`, { method: 'POST', json: { email: f.login.value.trim(), password: f.password.value } });
+      rememberRoles(r.roles);
       done();
     } catch (e) { err(loginErrorHtml(e, t('qa.badLogin'))); }
   });
@@ -756,7 +769,7 @@ Object.assign(ru, { 'co.cityAM': 'Ереван', 'co.cityGE': 'Тбилиси' }
 Object.assign(en, { 'co.cityAM': 'Yerevan', 'co.cityGE': 'Tbilisi' });
 Object.assign(hy, { 'co.cityAM': 'Երևան', 'co.cityGE': 'Թբիլիսի' });
 Object.assign(ka, { 'co.cityAM': 'ერევანი', 'co.cityGE': 'თბილისი' });
-Object.assign(ru, { 'adm.panel': 'Админ-панель', 'adm.useAdminLogin': 'Это учётная запись администратора. Админ входит на отдельной странице:', 'adm.loginLink': 'вход в админ-панель', 'adm.signedIn': 'Вы вошли как администратор. Личный кабинет покупателя для этой учётной записи не нужен.', 'adm.logout': 'Выйти' });
-Object.assign(en, { 'adm.panel': 'Admin panel', 'adm.useAdminLogin': 'This is an admin account. Admins sign in on a separate page:', 'adm.loginLink': 'admin sign-in', 'adm.signedIn': 'You are signed in as an admin. This account has no customer area.', 'adm.logout': 'Sign out' });
-Object.assign(hy, { 'adm.panel': 'Ադմին վահանակ', 'adm.useAdminLogin': 'Սա ադմինիստրատորի հաշիվ է։ Ադմինը մուտք է գործում առանձին էջից՝', 'adm.loginLink': 'մուտք ադմին վահանակ', 'adm.signedIn': 'Դուք մուտք եք գործել որպես ադմինիստրատոր։ Այս հաշվի համար գնորդի անձնական էջ չկա։', 'adm.logout': 'Ելք' });
-Object.assign(ka, { 'adm.panel': 'ადმინ-პანელი', 'adm.useAdminLogin': 'ეს ადმინისტრატორის ანგარიშია. ადმინი ცალკე გვერდზე შედის:', 'adm.loginLink': 'ადმინ-პანელში შესვლა', 'adm.signedIn': 'თქვენ შესული ხართ როგორც ადმინისტრატორი. ამ ანგარიშს მყიდველის კაბინეტი არ აქვს.', 'adm.logout': 'გასვლა' });
+Object.assign(ru, { 'adm.panel': 'Админ-панель', 'adm.logout': 'Выйти' });
+Object.assign(en, { 'adm.panel': 'Admin panel', 'adm.logout': 'Sign out' });
+Object.assign(hy, { 'adm.panel': 'Ադմին վահանակ', 'adm.logout': 'Ելք' });
+Object.assign(ka, { 'adm.panel': 'ადმინ-პანელი', 'adm.logout': 'გასვლა' });

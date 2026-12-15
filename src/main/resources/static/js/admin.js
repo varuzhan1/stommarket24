@@ -12,7 +12,7 @@ const STOCK = { in_stock: T('В наличии'), on_order: T('Под заказ
 async function api(url, opts) {
   try { return await baseApi(url, opts); }
   catch (e) {
-    if (e instanceof ApiError && e.status === 401) { adminHint(false); location.href = '/admin/login'; }
+    if (e instanceof ApiError && e.status === 401) { adminHint(false); location.href = '/account.html?next=/admin/'; }
     throw e;
   }
 }
@@ -27,6 +27,7 @@ function side() {
     <div class="logo"><img class="logo__img" src="/logo.svg" alt="" width="38" height="38"><span class="logo__text">admin<b>24</b></span></div>
     <a class="admin__tosite" href="/catalog.html">${icon('cart', 18)} ${T('На сайт — к товарам')}</a>
     <nav class="admin__nav">
+    <a href="/account.html">${icon('user', 18)} ${T('Мой кабинет')}</a>
     ${NAV.map(([href, ic, label]) => `<a href="${href}" class="${(href === '#/' ? h === '#/' : h.startsWith(href)) ? 'active' : ''}">${icon(ic, 18)} ${label}</a>`).join('')}
     <div class="admin__spacer"></div>
     <a href="/swagger-ui.html" target="_blank">${icon('book', 18)} API (Swagger)</a>
@@ -35,7 +36,7 @@ function side() {
     <div class="langs admin__langs" aria-label="${T('Язык')}">${LANGS.map((l) => `<button data-lang="${l}" class="${l === lang ? 'is-active' : ''}">${l.toUpperCase()}</button>`).join('')}</div>`;
   document.querySelectorAll('#side [data-lang]').forEach((b) => (b.onclick = () => setLang(b.dataset.lang)));
   document.querySelector('#side .admin__nav a.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  document.getElementById('logout').onclick = async () => { await api(`${API}/auth/logout`, { method: 'POST' }); adminHint(false); location.href = '/admin/login'; };
+  document.getElementById('logout').onclick = async () => { await api(`${API}/auth/logout`, { method: 'POST' }); adminHint(false); location.href = '/'; };
 }
 
 /* ---------- Dashboard ---------- */
@@ -407,6 +408,6 @@ function fitTables() {
 new MutationObserver(fitTables).observe(view, { childList: true, subtree: true });
 try {
   const who = await api(`${API}/auth/me`);
-  if (!who.roles?.includes('ADMIN')) { adminHint(false); location.href = '/admin/login'; } // a customer session is not an admin
+  if (!who.roles?.includes('ADMIN')) { adminHint(false); location.href = '/'; } // signed in, but without the ADMIN role
   else { adminHint(true); route(); }
 } catch { /* redirected to login */ }
