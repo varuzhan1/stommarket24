@@ -114,6 +114,11 @@ class Profile {
   /// CUSTOMER | CLINIC_OWNER
   String get accountType => _s(json['account_type']) ?? 'CUSTOMER';
   bool get isClinicOwner => accountType == 'CLINIC_OWNER';
+
+  /// Extra rights from the server (role-based access), e.g. ["ADMIN"]. The server checks them on every request;
+  /// the app only uses them to show the admin panel link.
+  List<String> get roles => (json['roles'] as List? ?? []).map((e) => '$e').toList();
+  bool get isAdmin => roles.contains('ADMIN');
   String get clinicName => _s(json['clinic_name']) ?? '';
   String get clinicAddress => _s(json['clinic_address']) ?? '';
 

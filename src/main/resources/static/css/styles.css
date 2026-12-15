@@ -353,10 +353,6 @@ legend span { width: 32px; height: 32px; border-radius: 50%; display: grid; plac
 .pedit__img { display: grid; gap: 10px; justify-items: start; }
 .pedit__img .pimg { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
 .lime-pill { background: var(--lime); padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; }
-.admin-login { min-height: 100vh; display: grid; place-items: center; background: var(--ink); padding: 20px; }
-.admin-login form { background: #fff; border-radius: 24px; padding: 36px; width: min(420px, 100%); display: grid; gap: 16px; }
-.admin-login h1 { font-size: 22px; margin: 10px 0 0; }
-.admin-login .logo { color: var(--ink); }
 
 /* Responsive */
 @media (max-width: 1080px) {
@@ -674,7 +670,6 @@ html:lang(ka) h1, html:lang(ka) h2, html:lang(ka) h3 { overflow-wrap: anywhere; 
 .admin__side .admin__langs { margin: 10px 8px 0; flex-wrap: wrap; }
 .admin__side .admin__langs button { padding: 6px 10px; font-size: 12px; color: #c9cfcc; }
 .admin__side .admin__langs button.is-active { background: var(--lime); color: var(--ink); }
-.admin-login .admin__langs { justify-content: flex-end; }
 
 /* ======================= v9: phones and tablets (iOS / Android browsers) ======================= */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -832,10 +827,9 @@ body { overflow-wrap: break-word; }
 /* ---------- Admin ↔ store switch ---------- */
 .admin__tosite { justify-content: center; margin: 0 0 18px; border: 1.5px solid var(--lime) !important; color: var(--lime) !important; }
 .admin__tosite:hover { background: var(--lime) !important; color: var(--ink) !important; }
-.admin-login__back { justify-self: center; color: var(--muted); font-weight: 600; font-size: 14px; }
-.admin-login__back:hover { color: var(--ink); }
 .toadmin { position: fixed; left: 16px; bottom: 16px; z-index: 60; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; font-size: 14px; box-shadow: 0 8px 24px rgba(15,36,32,.25); }
 .toadmin:hover { background: var(--ink-2); }
+.acc__headbtns { display: flex; flex-wrap: wrap; gap: 10px; }
 .admnote__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 @media (max-width: 860px) {
   .admin__tosite { order: 1; margin: 0; padding: 7px 12px !important; font-size: 14px; }

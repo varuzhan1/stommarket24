@@ -1,6 +1,6 @@
 // Personal account: sign in / sign up, profile & phone confirmation, notifications (clinic invitations),
 // my orders, clinics (members, invitations) and the clinic's shared cart.
-import { API, ApiError, accountHint, adminHint, api, esc, formatPrice, icon, lang, layout, loginErrorHtml, mountPhoneVerify, pick, productImage, refreshAccountBadge, stockErrorText, t, $ } from '../core.js';
+import { API, ApiError, accountHint, adminHint, api, esc, formatPrice, icon, lang, layout, loginErrorHtml, mountPhoneVerify, rememberRoles, pick, productImage, refreshAccountBadge, stockErrorText, t, $ } from '../core.js';
 
 layout();
 const app = $('#app');
@@ -137,31 +137,15 @@ async function load() {
     me = await api(`${API}/account/me`);
   } catch (e) {
     if (!(e instanceof ApiError) || (e.status !== 401 && e.status !== 403)) throw e;
-    if (e.status === 403) {   // a session that is not a customer: an admin has no customer area here
-      const who = await api(`${API}/auth/me`).catch(() => null);
-      if (who?.roles?.includes('ADMIN')) { renderAdminNote(); return; }
-    }
     me = null;
   }
   accountHint.set(!!me);
+  rememberRoles(me?.roles);
   refreshAccountBadge();
   me ? renderAccount() : renderAuth();
 }
 
 /* ---------------- sign in / sign up ---------------- */
-
-/** An admin opened the store's account page: the admin panel and the store are separate, so just point back. */
-function renderAdminNote() {
-  adminHint(true);
-  app.innerHTML = `
-  <div class="container page">
-    <h1>${tr('title')}</h1>
-    <div class="panel"><p>${t('adm.signedIn')}</p>
-      <p class="admnote__btns"><a class="btn btn--lime" href="/admin/">${t('adm.panel')}</a>
-      <button class="btn btn--ghost-dark" id="admOut">${icon('logout', 18)} ${t('adm.logout')}</button></p></div>
-  </div>`;
-  $('#admOut').addEventListener('click', async () => { await api(`${API}/auth/logout`, { method: 'POST' }); adminHint(false); location.href = '/'; });
-}
 
 function renderAuth() {
   app.innerHTML = `
@@ -203,8 +187,11 @@ function renderAuth() {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     try {
-      await api(`${API}/auth/login`, { method: 'POST', json: f });
+      const r = await api(`${API}/auth/login`, { method: 'POST', json: f });
       accountHint.set(true);
+      rememberRoles(r.roles);
+      // Came from the admin panel (/admin/ → sign in → back). Only that one address: no open redirect.
+      if (new URLSearchParams(location.search).get('next') === '/admin/' && r.roles?.includes('ADMIN')) { location.href = '/admin/'; return; }
       load();
     } catch (err) {
       $('#loginErr').innerHTML = loginErrorHtml(err, tr('badLogin'));
@@ -254,7 +241,10 @@ function renderAccount() {
       <div><span class="eyebrow">${isOwnerType ? tr('typeOwner') : tr('typeCustomer')}</span>
         <h1>${tr('title')}</h1><p class="muted">${esc(me.email)}${me.phone ? ' · ' + esc(me.phone) : ''}
           ${statusBadge()}</p></div>
-      <button class="btn btn--ghost-dark" id="logout">${icon('logout', 18)} ${tr('logout')}</button>
+      <div class="acc__headbtns">
+        ${me.roles?.includes('ADMIN') ? `<a class="btn btn--lime" href="/admin/">${icon('tool', 18)} ${t('adm.panel')}</a>` : ''}
+        <button class="btn btn--ghost-dark" id="logout">${icon('logout', 18)} ${tr('logout')}</button>
+      </div>
     </div>
     ${flash}
     <div class="acc">
@@ -269,7 +259,7 @@ function renderAccount() {
     </div>
   </div>`;
   flash = '';
-  $('#logout').addEventListener('click', async () => { await api(`${API}/auth/logout`, { method: 'POST' }); accountHint.set(false); location.href = '/'; });
+  $('#logout').addEventListener('click', async () => { await api(`${API}/auth/logout`, { method: 'POST' }); accountHint.set(false); adminHint(false); location.href = '/'; });
   window.onhashchange = route;
   route();
 }

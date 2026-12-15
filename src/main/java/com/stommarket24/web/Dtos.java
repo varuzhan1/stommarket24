@@ -43,10 +43,8 @@ public final class Dtos {
 
     public record CallbackForm(String name, String phone, String text) {}
 
-    /** scope "admin" = the admin sign-in page (/admin/login); anything else = the store (site and apps), where admins can't sign in. */
-    public record LoginForm(String email, String password, String scope) {
-        public boolean admin() { return "admin".equalsIgnoreCase(scope); }
-    }
+    /** One sign-in for everybody. A "scope" field sent by older pages or apps is ignored: access follows the account's roles. */
+    public record LoginForm(String email, String password) {}
 
     public record OrderPatch(OrderStatus status, PaymentStatus paymentStatus) {}
 }

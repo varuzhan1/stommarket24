@@ -2,6 +2,9 @@ package com.stommarket24.domain;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "app_user")
@@ -18,6 +21,11 @@ public class AppUser {
     private LocalDateTime phoneVerifiedAt;
     private String clinicName;
     private String clinicAddress;
+    /** Extra rights (RBAC). Loaded with the user: sign-in and every admin request read them. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "app_user_role", joinColumns = @JoinColumn(name = "user_id"))
+    @Enumerated(EnumType.STRING) @Column(name = "role", nullable = false)
+    private Set<Role> roles = EnumSet.noneOf(Role.class);
 
     protected AppUser() {}
     public AppUser(String email, String passwordHash, String name, String phone, AccountType type) {
@@ -51,7 +59,13 @@ public class AppUser {
         this.phoneVerifiedAt = null;
         this.clinicName = null;
         this.clinicAddress = null;
+        this.roles.clear();
     }
+
+    public Set<Role> getRoles() { return Collections.unmodifiableSet(roles); }
+    public boolean hasRole(Role role) { return roles.contains(role); }
+    public void grantRole(Role role) { roles.add(role); }
+    public void revokeRole(Role role) { roles.remove(role); }
 
     public boolean isVerified() { return status == UserStatus.VERIFIED; }
     /** The only way to become VERIFIED: a confirmed SMS code for this phone. */
