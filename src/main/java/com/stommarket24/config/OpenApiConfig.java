@@ -15,6 +15,6 @@ public class OpenApiConfig {
                 .description("""
                         REST API интернет-магазина Stommarket24 — один и тот же для сайта и будущих мобильных приложений (Flutter).
                         JSON в snake_case. Публичные методы: каталог, заказы, заявки на звонок.
-                        Методы /api/v1/admin/** требуют входа через POST /api/v1/auth/login с "scope":"admin" (cookie-сессия)."""));
+                        Методы /api/v1/admin/** требуют входа через POST /api/v1/auth/login (cookie-сессия) учётной записью с ролью ADMIN."""));
     }
 }

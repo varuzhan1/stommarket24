@@ -82,7 +82,7 @@ extension Ctx on BuildContext {
       if (e.isNetwork) return a.t('app.netError');
       final known = {
         'invalid_credentials': 'qa.badLogin',
-        'admin_account': 'qa.badLogin', // admins sign in on the website's admin page only
+        'admin_account': 'app.adminNoDelete', // an account with the ADMIN role can't be deleted from the app
         'customers_only': 'qa.badLogin',
         'phone_taken': 'app.phoneTaken',
         'email_taken': 'qa.emailTaken',

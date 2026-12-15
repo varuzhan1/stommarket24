@@ -1,6 +1,7 @@
 package com.stommarket24.repo;
 
 import com.stommarket24.domain.AppUser;
+import com.stommarket24.domain.Role;
 import com.stommarket24.domain.UserStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,6 +20,9 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
     boolean existsByPhoneAndIdNot(String phone, Long id);
     /** Phone search only finds confirmed numbers: an unconfirmed one could belong to anybody. */
     List<AppUser> findByPhoneAndStatus(String phone, UserStatus status);
+
+    @Query("select count(u) > 0 from AppUser u join u.roles r where r = :role")
+    boolean existsWithRole(@Param("role") Role role);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from AppUser u where u.id = :id")

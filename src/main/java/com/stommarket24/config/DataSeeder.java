@@ -26,28 +26,42 @@ public class DataSeeder implements ApplicationRunner {
     private final CategoryRepository categories;
     private final BrandRepository brands;
     private final ProductRepository products;
-    private final AdminUserRepository admins;
+    private final AppUserRepository users;
     private final PasswordEncoder encoder;
     private final String adminEmail;
     private final String adminPassword;
 
-    public DataSeeder(CategoryRepository categories, BrandRepository brands, ProductRepository products, AdminUserRepository admins,
+    public DataSeeder(CategoryRepository categories, BrandRepository brands, ProductRepository products, AppUserRepository users,
                       PasswordEncoder encoder,
                       @Value("${app.admin.email}") String adminEmail, @Value("${app.admin.password}") String adminPassword) {
-        this.categories = categories; this.brands = brands; this.products = products; this.admins = admins;
+        this.categories = categories; this.brands = brands; this.products = products; this.users = users;
         this.encoder = encoder; this.adminEmail = adminEmail; this.adminPassword = adminPassword;
     }
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (admins.count() == 0) {
-            admins.save(new AdminUser(adminEmail.toLowerCase(), encoder.encode(adminPassword)));
-            log.info("Admin account created: {} (password from app.admin.password)", adminEmail);
-        }
+        seedAdmin();
         if (categories.count() == 0) seedCatalog();
         int translated = CatalogTranslations.apply(categories, products);
         if (translated > 0) log.info("Catalog translations filled in for {} categories/products", translated);
+    }
+
+    /**
+     * The first admin: an ordinary store account with the ADMIN role. Only when nobody holds the role yet, and never by
+     * promoting an existing account (whoever registered that e-mail would get the admin panel).
+     */
+    private void seedAdmin() {
+        if (users.existsWithRole(Role.ADMIN)) return;
+        String email = adminEmail.strip().toLowerCase();
+        if (users.existsByEmailIgnoreCase(email)) {
+            log.warn("No admin account, and {} already belongs to a store user: not promoting it. Set ADMIN_EMAIL to a free login.", email);
+            return;
+        }
+        AppUser admin = new AppUser(email, encoder.encode(adminPassword), "Администратор", null, AccountType.CUSTOMER);
+        admin.grantRole(Role.ADMIN);
+        users.save(admin);
+        log.info("Admin account created: {} (password from app.admin.password)", email);
     }
 
     private void seedCatalog() {

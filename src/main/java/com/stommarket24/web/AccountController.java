@@ -136,6 +136,7 @@ public class AccountController {
         m.put("name", u.getName());
         m.put("phone", u.getPhone());
         m.put("account_type", u.getAccountType());
+        m.put("roles", u.getRoles().stream().map(Enum::name).sorted().toList());   // e.g. ["ADMIN"]: the site shows the admin panel button
         m.put("clinic_name", u.getClinicName());
         m.put("clinic_address", u.getClinicAddress());
         m.put("status", u.getStatus());

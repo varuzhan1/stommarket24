@@ -23,17 +23,16 @@ public class AccountService {
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
     private final AppUserRepository users;
-    private final AdminUserRepository admins;
     private final ClinicService clinics;
     private final PasswordEncoder encoder;
     private final String adminEmail;
     private final com.stommarket24.repo.ClinicMemberRepository members;
     private final com.stommarket24.repo.PhoneVerificationRepository phoneCodes;
 
-    public AccountService(AppUserRepository users, AdminUserRepository admins, ClinicService clinics, PasswordEncoder encoder,
+    public AccountService(AppUserRepository users, ClinicService clinics, PasswordEncoder encoder,
                           @Value("${app.admin.email:admin@stommarket24.local}") String adminEmail,
                           com.stommarket24.repo.ClinicMemberRepository members, com.stommarket24.repo.PhoneVerificationRepository phoneCodes) {
-        this.users = users; this.admins = admins; this.clinics = clinics; this.encoder = encoder; this.adminEmail = adminEmail;
+        this.users = users; this.clinics = clinics; this.encoder = encoder; this.adminEmail = adminEmail;
         this.members = members; this.phoneCodes = phoneCodes;
     }
 
@@ -52,7 +51,7 @@ public class AccountService {
         if (name == null) errors.put("name", "required");
         if (phone == null) errors.put("phone", r.phone() == null || r.phone().isBlank() ? "required" : "invalid");
         if (!errors.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, Map.of("error", "validation", "fields", errors));
-        if (users.existsByEmailIgnoreCase(email) || admins.findByEmailIgnoreCase(email).isPresent() || email.equalsIgnoreCase(adminEmail)) {
+        if (users.existsByEmailIgnoreCase(email) || email.equalsIgnoreCase(adminEmail)) {
             throw new ApiException(HttpStatus.CONFLICT, Map.of("error", "email_taken", "suggest", "login"));
         }
         // One account per phone. This check gives a friendly answer; the UNIQUE constraint (ux_app_user_phone)
@@ -66,7 +65,7 @@ public class AccountService {
         return u;
     }
 
-    /** The signed-in customer, or 401. Admin sessions are not customers. */
+    /** The signed-in user (customers and admins alike: an admin is a store user too), or 401. */
     @Transactional(readOnly = true)
     public AppUser current(Authentication auth) {
         if (auth == null || auth instanceof AnonymousAuthenticationToken || !auth.isAuthenticated()) {
@@ -111,6 +110,8 @@ public class AccountService {
         if (password == null || !encoder.matches(password, fresh.getPasswordHash())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "invalid_password");
         }
+        // The shop must not lose its admin panel by accident: an admin account is removed only after the role is taken away.
+        if (fresh.hasRole(Role.ADMIN)) throw new ApiException(HttpStatus.CONFLICT, "admin_account");
         members.findByUserIdOrderByIdAsc(fresh.getId()).stream()
                 .filter(m -> m.getRole() == com.stommarket24.domain.ClinicRole.DOCTOR)
                 .forEach(members::delete);
