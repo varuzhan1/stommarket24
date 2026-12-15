@@ -29,6 +29,13 @@ class AccountTab extends StatelessWidget {
           const SizedBox(height: 16),
           Card(
             child: Column(children: [
+              if (p?.isAdmin == true)
+                ListTile(
+                  leading: const Icon(Icons.admin_panel_settings_outlined),
+                  title: Text(context.t('app.adminPanel')),
+                  subtitle: Text(context.t('app.adminPanelHint')),
+                  onTap: () => launchUrl(Uri.parse('${context.api.base}/admin/'), mode: LaunchMode.externalApplication),
+                ),
               ListTile(
                 leading: const Icon(Icons.local_shipping_outlined),
                 title: Text(context.t('delivery.title')),

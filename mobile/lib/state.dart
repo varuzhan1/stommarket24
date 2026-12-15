@@ -177,7 +177,7 @@ class Session extends ChangeNotifier {
     final r = await api.post('/auth/login', {'email': login.trim(), 'password': password});
     final roles = (r['roles'] as List? ?? []).map((e) => '$e').toList();
     if (!roles.contains('USER')) {
-      // Admin accounts work on the website only.
+      // Every account is a USER (admins too, they just also have ADMIN); this only guards against an odd server answer.
       await logout();
       throw ApiError(403, {'error': 'customers_only'});
     }
