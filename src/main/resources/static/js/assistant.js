@@ -8,6 +8,7 @@ import { API, api, esc, icon, lang } from './core.js';
 
 const L = {
   ru: {
+    online: 'Онлайн', 
     basicTitle: 'Консультант', basicHello: 'Здравствуйте! Я помощник Stommarket24. Отвечу про доставку, оплату и заказ и найду товары в каталоге: напишите название материала, бренда или категории.',
     basicChips: ['Композиты', 'Эндодонтия', 'Доставка и оплата', 'Как оформить заказ?'], basicNote: 'Автоматические ответы и поиск по каталогу.',
 title: 'AI-консультант', sub: 'Подбор материалов, доставка и заказы',
@@ -18,6 +19,7 @@ title: 'AI-консультант', sub: 'Подбор материалов, д�
     note: 'Ответы AI носят справочный характер. Решение о лечении принимает врач.',
   },
   en: {
+    online: 'Online', 
     basicTitle: 'Consultant', basicHello: "Hello! I'm the Stommarket24 assistant. I answer questions about delivery, payment and ordering and find products in the catalog: type a material, brand or category.",
     basicChips: ['Composites', 'Endodontics', 'Delivery and payment', 'How do I order?'], basicNote: 'Automatic answers and catalog search.',
 title: 'AI consultant', sub: 'Materials, delivery and orders',
@@ -28,6 +30,7 @@ title: 'AI consultant', sub: 'Materials, delivery and orders',
     note: 'AI answers are for reference only. Treatment decisions are made by the dentist.',
   },
   hy: {
+    online: 'Առցանց', 
     basicTitle: 'Խորհրդատու', basicHello: 'Բարև Ձեզ։ Ես Stommarket24-ի օգնականն եմ։ Կպատասխանեմ առաքման, վճարման և պատվերի մասին և կգտնեմ ապրանքներ կատալոգում․ գրեք նյութի, բրենդի կամ կատեգորիայի անունը։',
     basicChips: ['Կոմպոզիտներ', 'Էնդոդոնտիա', 'Առաքում և վճարում', 'Ինչպե՞ս պատվիրել'], basicNote: 'Ավտոմատ պատասխաններ և որոնում կատալոգում։',
 title: 'AI խորհրդատու', sub: 'Նյութերի ընտրություն, առաքում և պատվերներ',
@@ -38,6 +41,7 @@ title: 'AI խորհրդատու', sub: 'Նյութերի ընտրություն,
     note: 'AI-ի պատասխանները տեղեկատվական են։ Բուժման որոշումը կայացնում է բժիշկը։',
   },
   ka: {
+    online: 'ონლაინ', 
     basicTitle: 'კონსულტანტი', basicHello: 'გამარჯობა! მე ვარ Stommarket24-ის ასისტენტი. ვპასუხობ კითხვებს მიწოდების, გადახდისა და შეკვეთის შესახებ და ვპოულობ პროდუქციას კატალოგში: დაწერეთ მასალის, ბრენდის ან კატეგორიის სახელი.',
     basicChips: ['კომპოზიტები', 'ენდოდონტია', 'მიწოდება და გადახდა', 'როგორ შევუკვეთო?'], basicNote: 'ავტომატური პასუხები და ძიება კატალოგში.',
 title: 'AI კონსულტანტი', sub: 'მასალების შერჩევა, მიწოდება და შეკვეთები',
@@ -50,6 +54,7 @@ title: 'AI კონსულტანტი', sub: 'მასალების
 };
 const T = L[lang] || L.ru;
 const STORE = 'sm24_ai_chat';
+const BOT = '/img/consultant.png';
 const MODE = 'sm24_ai_mode';
 let basic = localStorage.getItem(MODE) === 'basic';
 // Texts for the current mode: an AI model is connected, or ready answers + catalog search (no key on the server).
@@ -96,12 +101,14 @@ export function mountAssistant() {
     if (document.querySelector('.aichat-fab')) return;
     document.body.insertAdjacentHTML('beforeend', `
       <button class="aichat-fab" type="button" aria-label="${V('title')}" aria-expanded="false" aria-controls="aichat">
-        ${icon('chat', 26)}<span class="aichat-fab__spark">${icon('sparkle', 14)}</span><span class="aichat-fab__label">${V('title')}</span>
+        <span class="aichat-fab__label">${V('title')}</span>
+        <span class="aichat-fab__bot"><img src="${BOT}" alt="" width="64" height="64"><i class="aichat__dot"></i></span>
+        <span class="aichat-fab__x">${icon('close', 22)}</span>
       </button>
       <section class="aichat" id="aichat" role="dialog" aria-label="${V('title')}" hidden>
         <header class="aichat__head">
-          <span class="aichat__avatar">${icon('sparkle', 20)}</span>
-          <div class="aichat__who"><b>${V('title')}</b><small>${T.sub}</small></div>
+          <span class="aichat__avatar"><img src="${BOT}" alt="" width="44" height="44"><i class="aichat__dot"></i></span>
+          <div class="aichat__who"><b>${V('title')}</b><small><span class="aichat__status">${T.online}</span> · ${T.sub}</small></div>
           <button type="button" class="aichat__btn aichat__reset" aria-label="${T.reset}" title="${T.reset}">${icon('plus', 18)}</button>
           <button type="button" class="aichat__btn aichat__close" aria-label="${T.close}" title="${T.close}">${icon('close', 18)}</button>
         </header>
@@ -139,14 +146,18 @@ function wire() {
   let msgs = load();
   let busy = false;
 
-  const bubble = (m) => `<div class="aichat__msg aichat__msg--${m.role}${m.error ? ' is-error' : ''}">${m.role === 'assistant' ? md(m.text) : esc(m.text).replace(/\n/g, '<br>')}</div>`;
+  const bubble = (m) => {
+    const b = `<div class="aichat__msg aichat__msg--${m.role}${m.error ? ' is-error' : ''}">${m.role === 'assistant' ? md(m.text) : esc(m.text).replace(/\n/g, '<br>')}</div>`;
+    return m.role === 'assistant' ? `<div class="aichat__row"><img class="aichat__mini" src="${BOT}" alt="" width="30" height="30">${b}</div>` : b;
+  };
   const render = () => {
-    log.innerHTML = bubble({ role: 'assistant', text: V('hello') })
+    log.innerHTML = `<div class="aichat__intro"><img src="${BOT}" alt="" width="84" height="84"><b>${V('title')}</b><span><i class="aichat__dot"></i> ${T.online}</span></div>`
+      + bubble({ role: 'assistant', text: V('hello') })
       + msgs.map(bubble).join('')
       + (msgs.length ? '' : `<div class="aichat__chips">${V('chips').map((c) => `<button type="button">${esc(c)}</button>`).join('')}</div>`)
-      + (busy ? '<div class="aichat__msg aichat__msg--assistant aichat__typing"><i></i><i></i><i></i></div>' : '');
+      + (busy ? `<div class="aichat__row"><img class="aichat__mini" src="${BOT}" alt="" width="30" height="30"><div class="aichat__msg aichat__msg--assistant aichat__typing"><i></i><i></i><i></i></div></div>` : '');
     log.querySelectorAll('.aichat__chips button').forEach((b) => b.addEventListener('click', () => ask(b.textContent)));
-    log.scrollTop = log.scrollHeight;
+    log.scrollTop = msgs.length || busy ? log.scrollHeight : 0;
   };
   const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 140)}px`; };
 
