@@ -16,6 +16,10 @@ on:
         description: 'Also upload an iOS build to TestFlight (needs the Apple secrets)'
         type: boolean
         default: false
+      release:
+        description: 'Publish a new App Store version (version from mobile/pubspec.yaml) with the newest build and submit it for review'
+        type: boolean
+        default: false
       status:
         description: 'Only print the App Store / TestFlight review status'
         type: boolean
@@ -41,6 +45,18 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
 
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install 'pyjwt[crypto]' requests
+      - run: cd mobile/appstore && VERSION=$(grep '^version:' ../pubspec.yaml | sed 's/version: *//; s/+.*//') python release.py
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+
   appstore:
     if: github.event_name == 'workflow_dispatch' && inputs.appstore_listing
     runs-on: ubuntu-latest
@@ -57,7 +73,7 @@ jobs:
           ONLY_EN: '1'
 
   android:
-    if: ${{ !inputs.appstore_listing && !inputs.status }}
+    if: ${{ !inputs.appstore_listing && !inputs.status && !inputs.release }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -88,7 +104,7 @@ jobs:
           path: mobile/build/app/outputs/bundle/release/app-release.aab
 
   ios:
-    if: ${{ !inputs.appstore_listing && !inputs.status }}
+    if: ${{ !inputs.appstore_listing && !inputs.status && !inputs.release }}
     runs-on: macos-latest
     defaults:
       run:
