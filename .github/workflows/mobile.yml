@@ -51,7 +51,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install 'pyjwt[crypto]' requests
-      - run: cd mobile/appstore && VERSION=$(grep '^version:' ../pubspec.yaml | sed 's/version: *//; s/+.*//') python release.py
+      - run: |
+          cd mobile/appstore
+          VERSION=$(grep '^version:' ../pubspec.yaml | sed 's/version: *//; s/+.*//') python release.py
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
