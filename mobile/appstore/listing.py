@@ -42,7 +42,7 @@ DESCRIPTION_EN = """Stommarket24 is an online store of original dental supplies 
 • Four languages: Russian, Armenian, English and Georgian.
 
 Prices and availability are confirmed by our manager by phone."""
-KEYWORDS_EN = "dental,dentist,dental supplies,composite,adhesive,endodontics,whitening,clinic,Georgia,Armenia,Tbilisi"
+KEYWORDS_EN = "dental,dentist,dental supplies,composite,adhesive,endodontics,whitening,clinic,Georgia,Tbilisi"
 PROMO_EN = "Original dental supplies for clinics with free delivery in Armenia and Georgia."
 SUBTITLE_EN = "Dental supplies store"
 WHATS_NEW = {"ru": "• AI-консультант: подберёт материал и ответит про доставку и заказ.\n• Английское описание в App Store.\n• Исправления и улучшения.",
