@@ -74,6 +74,16 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
+  @override
+  void initState() {
+    super.initState();
+    ShellNav.openCatalog = _openCatalog;
+    ShellNav.openTab = (i) => setState(() {
+          _navs[i].currentState?.popUntil((r) => r.isFirst);
+          _tab = i;
+        });
+  }
+
   Widget _tabRoot(int i) => switch (i) {
         0 => HomeScreen(openCatalog: _openCatalog),
         1 => CatalogScreen(category: _category, q: _q),

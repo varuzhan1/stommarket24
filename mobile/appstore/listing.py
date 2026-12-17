@@ -24,11 +24,29 @@ DESCRIPTION = """Stommarket24 — интернет-магазин стомато
 • Корзина и оформление заказа за пару минут.
 • Личный кабинет: история и статусы заказов, данные клиники.
 • Корзина клиники: владелец приглашает врачей, все добавляют товары в общий заказ.
+• AI-консультант: поможет подобрать материал и ответит про доставку и заказ.
 • Четыре языка: русский, армянский, английский и грузинский.
 
 Цены и наличие подтверждает менеджер по телефону."""
 
 KEYWORDS = "стоматология,стоматологические материалы,композит,адгезив,эндодонтия,отбеливание,клиника,dental"
+DESCRIPTION_EN = """Stommarket24 is an online store of original dental supplies with free delivery in Armenia and Georgia.
+
+• Catalog of original materials: endodontics, composites, adhesives, whitening, impression materials and more.
+• Search by name and brand, filters by category and brand.
+• Product pages with description, specifications and stock.
+• Cart and checkout in a couple of minutes, cash on delivery.
+• Account: order history and status, clinic details.
+• Clinic cart: the owner invites doctors, everyone adds products to one shared order.
+• AI consultant: helps you pick a material and answers questions about delivery and ordering.
+• Four languages: Russian, Armenian, English and Georgian.
+
+Prices and availability are confirmed by our manager by phone."""
+KEYWORDS_EN = "dental,dentist,dental supplies,composite,adhesive,endodontics,whitening,clinic,Georgia,Armenia,Tbilisi"
+PROMO_EN = "Original dental supplies for clinics with free delivery in Armenia and Georgia."
+SUBTITLE_EN = "Dental supplies store"
+WHATS_NEW = {"ru": "• AI-консультант: подберёт материал и ответит про доставку и заказ.\n• Английское описание в App Store.\n• Исправления и улучшения.",
+             "en-US": "• AI consultant: helps pick a material and answers questions about delivery and orders.\n• Fixes and improvements."}
 PROMO = "Оригинальные стоматологические материалы для клиник с доставкой по Армении и Грузии."
 SUBTITLE = "Стоматологические материалы"
 SITE = "https://stommarket24.shop/"
@@ -118,6 +136,31 @@ def app_info():
                 problems.append(f"age rating {k}: {r.status_code} {r.text[:200]}")
 
 
+def english():
+    """English listing (Georgia's App Store searches in English) and the What's New texts of the version."""
+    locs = call("GET", f"/appStoreVersions/{VER}/appStoreVersionLocalizations")["data"]
+    have = {l["attributes"]["locale"]: l["id"] for l in locs}
+    en = {"description": DESCRIPTION_EN, "keywords": KEYWORDS_EN, "promotionalText": PROMO_EN, "supportUrl": SITE, "marketingUrl": SITE}
+    if "en-US" in have:
+        call("PATCH", f"/appStoreVersionLocalizations/{have['en-US']}", {"data": {"type": "appStoreVersionLocalizations", "id": have["en-US"], "attributes": en}})
+    else:
+        r = call("POST", "/appStoreVersionLocalizations", {"data": {"type": "appStoreVersionLocalizations", "attributes": dict(en, locale="en-US"),
+                 "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": VER}}}}})
+        if r: have["en-US"] = r["data"]["id"]
+    for loc, lid in have.items():
+        if version["attributes"]["versionString"] != "1.0" and loc in WHATS_NEW:
+            call("PATCH", f"/appStoreVersionLocalizations/{lid}", {"data": {"type": "appStoreVersionLocalizations", "id": lid, "attributes": {"whatsNew": WHATS_NEW[loc]}}})
+    info = call("GET", f"/apps/{APP}/appInfos")["data"]
+    info = next((i for i in info if i["attributes"].get("state") not in ("READY_FOR_DISTRIBUTION", "READY_FOR_SALE")), info[0])
+    ilocs = {l["attributes"]["locale"]: l["id"] for l in call("GET", f"/appInfos/{info['id']}/appInfoLocalizations")["data"]}
+    attrs = {"name": "Stommarket24", "subtitle": SUBTITLE_EN, "privacyPolicyUrl": PRIVACY}
+    if "en-US" in ilocs:
+        call("PATCH", f"/appInfoLocalizations/{ilocs['en-US']}", {"data": {"type": "appInfoLocalizations", "id": ilocs["en-US"], "attributes": attrs}})
+    else:
+        call("POST", "/appInfoLocalizations", {"data": {"type": "appInfoLocalizations", "attributes": dict(attrs, locale="en-US"),
+             "relationships": {"appInfo": {"data": {"type": "appInfos", "id": info["id"]}}}}})
+
+
 def build():
     builds = call("GET", f"/builds?filter[app]={APP}&filter[processingState]=VALID&sort=-uploadedDate&limit=1")["data"]
     if not builds:
@@ -173,6 +216,9 @@ def screenshots():
 
 if __name__ == "__main__":
     step("version texts", version_texts)
+    step("english listing, what's new", english)
+    if os.environ.get("ONLY_EN") == "1":
+        sys.exit(1 if problems else 0)
     step("app info, category, age rating", app_info)
     if os.environ.get("ONLY_INFO") != "1":
         step("build", build)

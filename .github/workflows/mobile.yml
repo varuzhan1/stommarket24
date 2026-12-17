@@ -54,6 +54,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ONLY_INFO: '1'
+          ONLY_EN: '1'
 
   android:
     if: ${{ !inputs.appstore_listing && !inputs.status }}
