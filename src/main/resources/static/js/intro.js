@@ -65,6 +65,6 @@ function show() {
 }
 
 if (document.documentElement.classList.contains('smi-on')) {
-  try { localStorage.setItem('sm24_intro_seen', '1'); } catch { /* private mode */ }
+  try { sessionStorage.setItem('sm24_intro_seen', '1'); } catch { /* private mode */ }
   show();
 }
