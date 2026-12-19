@@ -12,12 +12,12 @@
   <link rel="stylesheet" href="/css/styles.css">
   <script>
     // Opening intro: decide before the first paint, so nothing of the page shows before the animation.
-    // ?intro=1 always shows it, ?intro=0 never; otherwise on the first visit only (js/intro.js marks it seen).
+    // ?intro=1 always shows it, ?intro=0 never; otherwise once per visit (browser session; js/intro.js marks it seen).
     (function () {
       try {
         var q = new URLSearchParams(location.search).get('intro');
         var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (q === '1' || (q !== '0' && !reduced && !localStorage.getItem('sm24_intro_seen'))) {
+        if (q === '1' || (q !== '0' && !reduced && !sessionStorage.getItem('sm24_intro_seen'))) {
           document.documentElement.classList.add('smi-on');
           setTimeout(function () { document.documentElement.classList.remove('smi-on'); }, 9000); // never stay hidden
         }
