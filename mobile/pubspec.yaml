@@ -68,7 +68,7 @@ flutter:
   assets:
     - assets/i18n.json
     - assets/logo.png
-    - assets/consultant.png
+    - assets/consultant-robot.webp
 
   # To add assets to your application, add an assets section, like this:
   # assets:
