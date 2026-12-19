@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../api.dart';
 import '../models.dart';
 import '../state.dart';
+import 'assistant.dart';
 import 'common.dart';
 import 'product.dart';
 
@@ -121,6 +122,7 @@ class HomeScreen extends StatelessWidget {
     final app = context.watch<AppState>();
     final lang = app.lang;
     return Scaffold(
+      floatingActionButton: const AssistantFab(),
       appBar: AppBar(
         title: Row(children: [
           Image.asset('assets/logo.png', width: 34, height: 34),
@@ -157,8 +159,8 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               SliverToBoxAdapter(child: _hero(context)),
-              SliverToBoxAdapter(child: SectionTitle(context.t('home.categories'))),
-              SliverPadding(
+              if (cats.isNotEmpty) SliverToBoxAdapter(child: SectionTitle(context.t('home.categories'))),
+              if (cats.isNotEmpty) SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverGrid.builder(
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -330,6 +332,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final meta = app.meta;
     final lang = app.lang;
     return Scaffold(
+      floatingActionButton: const AssistantFab(),
       appBar: AppBar(
         title: Text(context.t('catalog.title')),
         actions: [

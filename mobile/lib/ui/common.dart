@@ -319,3 +319,9 @@ class StatusPill extends StatelessWidget {
 Widget badgeIcon(IconData icon, int n) => n > 0
     ? Badge(label: Text('$n'), backgroundColor: C.red, child: Icon(icon))
     : Icon(icon);
+
+/// Lets screens outside the tab stacks (the consultant chat) switch tabs. Set by HomeShell.
+class ShellNav {
+  static void Function({String category, String q})? openCatalog;
+  static void Function(int tab)? openTab;
+}
