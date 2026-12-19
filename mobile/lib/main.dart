@@ -8,6 +8,7 @@ import 'ui/account.dart';
 import 'ui/cart.dart';
 import 'ui/catalog.dart';
 import 'ui/common.dart';
+import 'update.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -78,6 +79,10 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     ShellNav.openCatalog = _openCatalog;
+    // After the first frame: offer the new App Store version if one is out (iOS).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) UpdateCheck.run(context, context.read<AppState>());
+    });
     ShellNav.openTab = (i) => setState(() {
           _navs[i].currentState?.popUntil((r) => r.isFirst);
           _tab = i;
