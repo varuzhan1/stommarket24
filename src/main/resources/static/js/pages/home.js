@@ -1,5 +1,6 @@
 import { API, INSTAGRAM, api, bindCards, esc, getMeta, icon, layout, pick, productCard, t, $ } from '../core.js';
 import { callbackSection, bindCallback } from '../callback.js';
+import '../intro.js';
 
 layout();
 const app = $('#app');
