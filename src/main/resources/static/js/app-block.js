@@ -3,8 +3,8 @@
 // to Google Play once the links below are filled in, so printed codes never need to change.
 import { lang } from './core.js';
 
-// Fill in when the app is published; while empty, the buttons lead to /app, which says the app is coming soon.
-export const APP_LINKS = { ios: '', android: '' };
+// Store links. An empty one leads to /app and is marked "Soon" (Google Play is not published yet).
+export const APP_LINKS = { ios: 'https://apps.apple.com/app/stommarket24/id6845613755', android: '' };
 
 const TEXT = {
   ru: { tag: 'ПРИЛОЖЕНИЕ STOMMARKET24', title: 'Заказывайте материалы с телефона', text: 'Каталог, корзина и статус заказа всегда под рукой. Повторный заказ в пару касаний.',
