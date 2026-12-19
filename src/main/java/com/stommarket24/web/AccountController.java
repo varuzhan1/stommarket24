@@ -10,6 +10,7 @@ import com.stommarket24.service.ClinicService;
 import com.stommarket24.service.InvitationService;
 import com.stommarket24.service.NotificationService;
 import com.stommarket24.service.PhoneVerificationService;
+import com.stommarket24.service.PushService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -33,11 +34,28 @@ public class AccountController {
     private final PhoneVerificationService phones;
     private final NotificationService notifications;
     private final InvitationService invitations;
+    private final PushService push;
 
     public AccountController(AccountService accounts, ClinicService clinics, OrderRepository orders, SessionLogin sessionLogin,
-                             PhoneVerificationService phones, NotificationService notifications, InvitationService invitations) {
+                             PhoneVerificationService phones, NotificationService notifications, InvitationService invitations,
+                             PushService push) {
         this.accounts = accounts; this.clinics = clinics; this.orders = orders; this.sessionLogin = sessionLogin;
         this.phones = phones; this.notifications = notifications; this.invitations = invitations;
+        this.push = push;
+    }
+
+    /** The app registers its push token (FCM, the same for iOS and Android): {token, platform: ios|android, lang}. */
+    @PostMapping("/push-token")
+    Map<String, Object> pushToken(@RequestBody Map<String, String> body, Authentication auth) {
+        push.register(accounts.current(auth).getId(), body.get("token"), body.get("platform"), body.get("lang"));
+        return Map.of("ok", true, "enabled", push.enabled());
+    }
+
+    /** Sign-out on the phone: this token stops getting pushes. */
+    @DeleteMapping("/push-token")
+    Map<String, Object> dropPushToken(@RequestParam String token, Authentication auth) {
+        push.unregister(accounts.current(auth).getId(), token);
+        return Map.of("ok", true);
     }
 
     /** Creates the account and signs it in (session cookie). */

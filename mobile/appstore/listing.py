@@ -45,8 +45,8 @@ Prices and availability are confirmed by our manager by phone."""
 KEYWORDS_EN = "dental,dentist,dental supplies,composite,adhesive,endodontics,whitening,clinic,Georgia,Tbilisi"
 PROMO_EN = "Original dental supplies for clinics with free delivery in Armenia and Georgia."
 SUBTITLE_EN = "Dental supplies store"
-WHATS_NEW = {"ru": "• AI-консультант: подберёт материал и ответит про доставку и заказ.\n• Английское описание в App Store.\n• Исправления и улучшения.",
-             "en-US": "• AI consultant: helps pick a material and answers questions about delivery and orders.\n• Fixes and improvements."}
+WHATS_NEW = {"ru": "• Исправлено поле телефона при подтверждении номера: теперь оно не прячется под клавиатурой.\n• Для администраторов магазина: управление товарами, фото, ценами и заказами прямо в приложении.\n• Исправления и улучшения.",
+             "en-US": "• Fixed the phone field in number confirmation: it no longer hides behind the keyboard.\n• For shop admins: manage products, photos, prices and orders right in the app.\n• Fixes and improvements."}
 PROMO = "Оригинальные стоматологические материалы для клиник с доставкой по Армении и Грузии."
 SUBTITLE = "Стоматологические материалы"
 SITE = "https://stommarket24.shop/"

@@ -10,6 +10,7 @@ import com.stommarket24.web.ApiException;
 import com.stommarket24.web.Dtos.OrderLine;
 import com.stommarket24.web.Dtos.OrderRequest;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,10 +34,12 @@ public class OrderService {
     private final PaymentRegistry payments;
     private final AppUserRepository users;
     private final String currency;
+    private final ApplicationEventPublisher events;
 
     public OrderService(OrderRepository orders, ProductRepository products, PaymentRegistry payments, AppUserRepository users,
-                        @Value("${app.currency:AMD}") String currency) {
+                        @Value("${app.currency:AMD}") String currency, ApplicationEventPublisher events) {
         this.orders = orders; this.products = products; this.payments = payments; this.users = users; this.currency = currency;
+        this.events = events;
     }
 
     public record Created(CustomerOrder order, PaymentProvider.PaymentResult payment) {}
@@ -118,6 +121,8 @@ public class OrderService {
         o.setUserId(userId);
         o.setClinicId(clinicId);
         orders.save(o);
+        // Admin push "new order" (sent after the commit; log-only until FCM is switched on).
+        events.publishEvent(new PushService.OrderPlaced(o.getNumber(), name, total, currency));
 
         PaymentProvider.PaymentResult pay = provider.get().createPayment(o);
         if (pay.ref() != null) o.setPaymentRef(pay.ref());

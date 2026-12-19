@@ -32,14 +32,15 @@ public class AdminController {
     private final com.stommarket24.service.OrderService orderService;
     private final ProductPhotoService photos;
     private final com.stommarket24.service.SiteSettings settings;
+    private final com.stommarket24.service.PushService push;
 
     public AdminController(ProductRepository products, CategoryRepository categories, BrandRepository brands,
                            OrderRepository orders, CallbackRequestRepository callbacks, ImageStorage images,
                            com.stommarket24.service.OrderService orderService, ProductPhotoService photos,
-                           com.stommarket24.service.SiteSettings settings) {
+                           com.stommarket24.service.SiteSettings settings, com.stommarket24.service.PushService push) {
         this.products = products; this.categories = categories; this.brands = brands;
         this.orders = orders; this.callbacks = callbacks; this.images = images; this.orderService = orderService;
-        this.photos = photos; this.settings = settings;
+        this.photos = photos; this.settings = settings; this.push = push;
     }
 
     /* ---------------- Site settings ---------------- */
@@ -295,6 +296,12 @@ public class AdminController {
     @PatchMapping("/orders/{id}")
     CustomerOrder patchOrder(@PathVariable Long id, @RequestBody OrderPatch patch) {
         return orderService.changeStatus(id, patch.status(), patch.paymentStatus());
+    }
+
+    /** "Send to all" push (log-only until FCM is switched on). Body: {title, body}. */
+    @PostMapping("/push/broadcast")
+    Map<String, Object> pushBroadcast(@RequestBody Map<String, String> body) {
+        return Map.of("devices", push.broadcast(body.get("title"), body.get("body")), "enabled", push.enabled());
     }
 
     @GetMapping("/messages")
