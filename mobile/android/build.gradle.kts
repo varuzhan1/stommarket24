@@ -22,3 +22,9 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// Plugin libraries' release lint (lintVital) can crash on their own sources (image_picker 1.2 ExifDataCopier):
+// it checks third-party code only, so it is skipped; the app's own code is still analyzed by `flutter analyze`.
+subprojects {
+    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }
+}

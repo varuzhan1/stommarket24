@@ -216,8 +216,9 @@ Future<bool?> showPhoneVerify(BuildContext context, {String phone = ''}) => show
       useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      // The sheet's own context: it rebuilds when the keyboard opens, so the phone field stays above the keyboard.
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
         child: _PhoneVerify(phone: phone),
       ),
     );

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
+import 'push.dart';
 import 'models.dart';
 
 const langs = ['hy', 'ru', 'en', 'ka'];
@@ -139,6 +140,7 @@ class Session extends ChangeNotifier {
     if (api.hasSession) {
       try {
         await refresh();
+    Push.register(api, ''); // no-op until push is switched on
       } catch (_) {}
     }
     ready = true;
@@ -189,6 +191,7 @@ class Session extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await Push.unregister(api);
     try {
       await api.post('/auth/logout');
     } catch (_) {}

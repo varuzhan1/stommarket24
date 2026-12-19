@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 /// Server address. Release builds talk to the live shop; a different server can be passed at build time:
 /// `flutter build apk --dart-define=API_BASE=https://test.example.com`. An empty value (web preview only)
@@ -71,6 +72,20 @@ class Api {
   Future<dynamic> post(String path, [Object? json]) => _send('POST', path, json: json ?? const {});
   Future<dynamic> patch(String path, Object json) => _send('PATCH', path, json: json);
   Future<dynamic> delete(String path) => _send('DELETE', path);
+  Future<dynamic> put(String path, Object json) => _send('PUT', path, json: json);
+
+  /// Multipart upload of one file in the field "file" (admin photo drafts).
+  /// The server accepts only images, so the part carries an image content type (taken from the file name).
+  Future<dynamic> upload(String path, List<int> bytes, String filename, {String? mimeType}) {
+    final uri = Uri.parse('$base/api/v1$path');
+    final ext = filename.toLowerCase().split('.').last;
+    final type = mimeType != null && mimeType.startsWith('image/')
+        ? mimeType
+        : switch (ext) { 'png' => 'image/png', 'webp' => 'image/webp', _ => 'image/jpeg' };
+    final req = http.MultipartRequest('POST', uri)
+      ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename, contentType: MediaType.parse(type)));
+    return _sendRequest(req, path, timeout: const Duration(seconds: 90));
+  }
 
   Future<dynamic> _send(String method, String path, {Map<String, String>? query, Object? json}) async {
     final q = query == null ? null : (Map.of(query)..removeWhere((_, v) => v.isEmpty));
@@ -81,11 +96,16 @@ class Api {
       req.headers['Content-Type'] = 'application/json; charset=utf-8';
       req.body = jsonEncode(json);
     }
+    return _sendRequest(req, path);
+  }
+
+  Future<dynamic> _sendRequest(http.BaseRequest req, String path, {Duration timeout = const Duration(seconds: 25)}) async {
+    req.headers['Accept'] = 'application/json';
     if (!kIsWeb && _cookie != null) req.headers['Cookie'] = _cookie!;
 
     http.Response res;
     try {
-      res = await http.Response.fromStream(await _client.send(req).timeout(const Duration(seconds: 25)));
+      res = await http.Response.fromStream(await _client.send(req).timeout(timeout));
     } catch (_) {
       throw ApiError(0, {'error': 'network'});
     }
