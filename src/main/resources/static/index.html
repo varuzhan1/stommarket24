@@ -10,6 +10,26 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Armenian:wght@400;600;700&family=Noto+Sans+Georgian:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
+  <script>
+    // Opening intro: decide before the first paint, so nothing of the page shows before the animation.
+    // ?intro=1 always shows it, ?intro=0 never; otherwise on the first visit only (js/intro.js marks it seen).
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search).get('intro');
+        var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (q === '1' || (q !== '0' && !reduced && !localStorage.getItem('sm24_intro_seen'))) {
+          document.documentElement.classList.add('smi-on');
+          setTimeout(function () { document.documentElement.classList.remove('smi-on'); }, 9000); // never stay hidden
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    html.smi-on { background: radial-gradient(circle at 50% 42%, #164a3f 0, #0f2420 55%, #08130f 100%) fixed #0f2420; min-height: 100%; }
+    html.smi-on body { visibility: hidden; }
+    html.smi-on .sm-intro { visibility: visible; }
+  </style>
+  <link rel="stylesheet" href="/css/intro.css">
 </head>
 <body>
   <main id="app"></main>
