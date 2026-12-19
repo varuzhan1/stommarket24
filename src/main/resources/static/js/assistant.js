@@ -54,7 +54,7 @@ title: 'AI კონსულტანტი', sub: 'მასალების
 };
 const T = L[lang] || L.ru;
 const STORE = 'sm24_ai_chat';
-const BOT = '/img/consultant.png';
+const BOT = '/img/consultant-chat.png';
 const MODE = 'sm24_ai_mode';
 let basic = localStorage.getItem(MODE) === 'basic';
 // Texts for the current mode: an AI model is connected, or ready answers + catalog search (no key on the server).

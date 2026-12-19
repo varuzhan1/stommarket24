@@ -20,7 +20,7 @@ class AssistantChat {
       Navigator.of(context, rootNavigator: true).push(MaterialPageRoute(builder: (_) => const AssistantScreen(), fullscreenDialog: true));
 }
 
-const _bot = 'assets/consultant.png';
+const _bot = 'assets/consultant-chat.png';
 
 /// Round robot button that opens the chat (home and catalog screens).
 class AssistantFab extends StatelessWidget {
