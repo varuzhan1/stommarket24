@@ -1,6 +1,7 @@
 import { API, INSTAGRAM, api, bindCards, esc, getMeta, icon, layout, pick, productCard, t, $ } from '../core.js';
 import { callbackSection, bindCallback } from '../callback.js';
 import '../intro.js';
+import { appBlock } from '../app-block.js';
 
 layout();
 const app = $('#app');
@@ -79,6 +80,8 @@ app.innerHTML = `
     <div class="why__item"><span class="why__n">0${i + 1}</span>${icon(ic, 32)}<h3>${t(`why.${i + 1}.t`)}</h3><p>${t(`why.${i + 1}.d`)}</p></div>`).join('')}
   </div>
 </div></section>
+
+${appBlock()}
 
 <section class="section section--lime"><div class="container">
   <h2>${t('how.title')}</h2>
