@@ -52,7 +52,7 @@ class _Bot extends StatelessWidget {
         width: size,
         height: size,
         child: Stack(children: [
-          ClipOval(child: Image.asset(_bot, width: size, height: size, fit: BoxFit.cover)),
+          ClipOval(child: Image.asset(_bot, width: size, height: size, fit: BoxFit.contain)),
           if (dot)
             Positioned(
               right: size * .02,
