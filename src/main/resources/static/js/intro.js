@@ -1,7 +1,7 @@
 // Opening intro for the home page: the logo tooth is drawn as a glowing line, scanned,
 // and product cards appear around it, then the site fades in. Texts follow the site language.
-// Preview stage: shown only when the page is opened with ?intro=1, so the live site is unchanged
-// until the animation is approved.
+// Whether to show it is decided by the inline script in index.html (class "smi-on" on <html>),
+// which also keeps the page hidden until the intro is on screen.
 import { lang } from './core.js';
 
 const TEXT = {
@@ -22,10 +22,6 @@ const SIDES = ['l c1', 'r c2', 'l c3', 'r c4'];
 
 function show() {
   const tx = TEXT[lang] || TEXT.ru;
-  const css = document.createElement('link');
-  css.rel = 'stylesheet'; css.href = '/css/intro.css';
-  document.head.append(css);
-
   const el = document.createElement('div');
   el.className = 'sm-intro';
   el.setAttribute('aria-hidden', 'true');
@@ -55,6 +51,7 @@ function show() {
     if (done) return;
     done = true;
     removeEventListener('resize', fit);
+    document.documentElement.classList.remove('smi-on');
     document.documentElement.style.overflow = prevOverflow;
     el.remove();
   };
@@ -67,6 +64,7 @@ function show() {
   document.body.append(el);
 }
 
-const preview = new URLSearchParams(location.search).get('intro') === '1';
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (preview && !reduced) show();
+if (document.documentElement.classList.contains('smi-on')) {
+  try { localStorage.setItem('sm24_intro_seen', '1'); } catch { /* private mode */ }
+  show();
+}
