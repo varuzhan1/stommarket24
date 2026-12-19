@@ -1,0 +1,38 @@
+/* Opening intro (home page). Shown by js/intro.js. */
+.sm-intro{position:fixed;inset:0;z-index:9999;overflow:hidden;color:#e1f5ee;font-family:var(--body);
+  background:radial-gradient(circle at 50% 42%,#164a3f 0,#0f2420 55%,#08130f 100%);animation:smi-out .6s 4.4s forwards}
+.sm-intro.is-leaving{animation:smi-out .4s forwards}
+.sm-intro__grid{position:absolute;inset:0;background-image:linear-gradient(#9fe3c91a 1px,transparent 1px),linear-gradient(90deg,#9fe3c91a 1px,transparent 1px);background-size:24px 24px;animation:smi-fade 1s both}
+.sm-intro__stage{position:absolute;left:50%;top:50%;width:360px;height:640px;transform:translate(-50%,-50%) scale(var(--smi-scale,1))}
+.sm-intro__top{position:absolute;top:22px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:9px;letter-spacing:2px;color:#9fe3c9;animation:smi-fade .6s .2s both}
+.sm-intro__top em{border:1px solid #9fe3c966;border-radius:10px;padding:3px 8px;font-style:normal;white-space:nowrap}
+.sm-intro__tooth{position:absolute;left:105px;top:170px;width:150px;filter:drop-shadow(0 0 8px #9fe3c9aa)}
+.sm-intro__tooth path{fill:none;stroke:#9fe3c9;stroke-width:1.6;stroke-dasharray:200;stroke-dashoffset:200;animation:smi-draw 1.3s .3s forwards}
+.sm-intro__tooth path+path{animation-delay:1s;animation-duration:.6s}
+.sm-intro__tooth circle{fill:none;stroke:#9fe3c955;stroke-width:1;stroke-dasharray:4 4;opacity:0;transform-origin:50px 50px;animation:smi-fade .5s 1.2s forwards,smi-spin 8s linear infinite}
+.sm-intro__scan{position:absolute;left:90px;width:180px;height:2px;top:180px;background:linear-gradient(90deg,transparent,#9fe3c9,transparent);box-shadow:0 0 12px #9fe3c9;opacity:0;animation:smi-scan 1.2s 1.1s ease-in-out both}
+.sm-intro__lines{position:absolute;inset:0;width:100%;height:100%}
+.sm-intro__lines line{stroke:#9fe3c9;stroke-width:1;stroke-dasharray:120;stroke-dashoffset:120;animation:smi-draw .5s forwards}
+.sm-intro__lines circle{fill:#9fe3c9;opacity:0;animation:smi-fade .2s forwards}
+.sm-intro__card{position:absolute;width:140px;padding:8px 9px;border:1px solid #9fe3c955;border-radius:10px;background:#0f2420b3;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font-size:8.5px;letter-spacing:1px;color:#9fe3c9;opacity:0}
+.sm-intro__card b{display:block;font-family:var(--head);font-size:10.5px;letter-spacing:0;color:#fff;margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-intro__card i{display:block;height:3px;border-radius:2px;background:#9fe3c933;overflow:hidden}
+.sm-intro__card i::after{content:"";display:block;height:100%;width:var(--w);background:#9fe3c9;animation:smi-bar .8s both;animation-delay:inherit}
+.sm-intro__card.l{left:14px;animation:smi-inl .5s both}.sm-intro__card.r{right:14px;animation:smi-inr .5s both}
+.sm-intro__card.c1{top:96px;animation-delay:1.6s}.sm-intro__card.c2{top:96px;animation-delay:1.85s}
+.sm-intro__card.c3{top:386px;animation-delay:2.1s}.sm-intro__card.c4{top:386px;animation-delay:2.35s}
+.sm-intro__brand{position:absolute;left:16px;right:16px;bottom:84px;text-align:center;opacity:0;animation:smi-up .6s 3s both}
+.sm-intro__brand b{font-family:'Unbounded',var(--head);font-size:24px;color:#fff;letter-spacing:.5px}
+.sm-intro__brand p{font-size:11px;color:#9fe3c9;letter-spacing:3px;margin:6px 0 0;line-height:1.4}
+.sm-intro__load{position:absolute;left:60px;right:60px;bottom:52px;height:2px;background:#9fe3c933}
+.sm-intro__load::after{content:"";display:block;height:100%;background:#9fe3c9;animation:smi-load 4.2s linear both}
+.sm-intro__skip{position:absolute;right:20px;bottom:20px;z-index:2;background:none;border:1px solid #9fe3c966;color:#9fe3c9;border-radius:20px;padding:7px 14px;font:600 12px var(--body);cursor:pointer;animation:smi-fade .4s .5s both}
+.sm-intro__skip:hover{background:#9fe3c91a}
+@keyframes smi-draw{to{stroke-dashoffset:0}}@keyframes smi-fade{from{opacity:0}to{opacity:1}}
+@keyframes smi-spin{to{transform:rotate(360deg)}}
+@keyframes smi-scan{0%{opacity:0;top:175px}15%{opacity:1}85%{opacity:1}100%{opacity:0;top:320px}}
+@keyframes smi-inl{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+@keyframes smi-inr{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+@keyframes smi-bar{from{width:0}}@keyframes smi-load{from{width:0}to{width:100%}}
+@keyframes smi-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes smi-out{to{opacity:0;transform:scale(1.08);visibility:hidden}}
