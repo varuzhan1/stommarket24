@@ -10,7 +10,7 @@
   border: 3px solid var(--lime); box-shadow: 0 18px 40px -14px rgba(15, 36, 32, .6);
   transition: transform .25s;
 }
-.aichat-fab__bot img { width: 66px; height: 66px; object-fit: contain; animation: aichat-bob 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+.aichat-fab__bot img { width: 70px; height: 70px; object-fit: contain; animation: aichat-bob 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
 .aichat-fab:hover .aichat-fab__bot { transform: translateY(-3px) scale(1.04); }
 .aichat-fab__label {
   margin-right: -14px; padding: 11px 26px 11px 18px; border-radius: 999px 0 0 999px;
@@ -50,7 +50,7 @@
 .aichat__msg p { margin: 0 0 6px; } .aichat__msg p:last-child { margin: 0; }
 .aichat__msg ul, .aichat__msg ol { margin: 4px 0 6px; padding-left: 20px; } .aichat__msg li { margin: 2px 0; }
 .aichat__intro { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 0 6px; text-align: center; }
-.aichat__intro img { width: 84px; height: 84px; object-fit: contain; animation: aichat-bob 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+.aichat__intro img { width: 120px; height: 120px; object-fit: contain; animation: aichat-bob 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
 .aichat__intro b { font-family: var(--head); font-size: 16px; margin-top: 4px; }
 .aichat__intro span { position: relative; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
 .aichat__intro .aichat__dot { position: static; width: 9px; height: 9px; border-width: 0; }
