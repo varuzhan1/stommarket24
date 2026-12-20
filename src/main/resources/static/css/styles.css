@@ -889,3 +889,11 @@ a.appdl__store:hover { transform: translateY(-2px); border-color: var(--lime); }
 }
 .appdl-page { min-height: 60vh; display: flex; align-items: center; }
 .appdl-page .appdl { width: 100%; }
+
+/* Catalog states: loading / empty / server down / offline */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.catalog-state { padding: 64px 20px; max-width: 520px; margin: 0 auto; }
+.catalog-state p { margin: 0; }
+.catalog-state--error > .icon { color: var(--muted); }
+.catalog-state--error h3 { margin: 4px 0 0; }
+.catalog-state--error .btn { margin-top: 8px; }
