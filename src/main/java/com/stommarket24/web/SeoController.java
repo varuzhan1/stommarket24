@@ -136,6 +136,8 @@ public class SeoController {
     private final String email;
     private final String city;
     private final String street;
+    /** false on the local and test environments: robots.txt then forbids everything. */
+    private final boolean indexing;
     private final Map<String, String> templates = new ConcurrentHashMap<>();
 
     public SeoController(CatalogService catalog, CategoryRepository categories, ObjectMapper json,
@@ -144,7 +146,9 @@ public class SeoController {
                          @Value("${app.contact.phone:}") String phone,
                          @Value("${app.contact.email:}") String email,
                          @Value("${app.contact.city:}") String city,
-                         @Value("${app.contact.street:}") String street) {
+                         @Value("${app.contact.street:}") String street,
+                         @Value("${app.seo.indexing:true}") boolean indexing) {
+        this.indexing = indexing;
         this.catalog = catalog; this.categories = categories; this.json = json;
         this.site = site.replaceAll("/+$", "");
         this.instagram = instagram; this.phone = phone.strip(); this.email = email.strip();
@@ -269,6 +273,10 @@ public class SeoController {
 
     @GetMapping("/robots.txt")
     ResponseEntity<String> robots() {
+        if (!indexing) {
+            return ResponseEntity.ok().contentType(TEXT).cacheControl(CacheControl.maxAge(Duration.ofHours(1)))
+                    .body("User-agent: *\nDisallow: /\n");
+        }
         // /api/v1/products and /api/v1/meta stay open: Google runs the page scripts and they need them.
         String body = """
                 User-agent: *

@@ -1,4 +1,5 @@
-# Production image: docker build -t stommarket24 .
+# Server image (test and prod): docker build -t stommarket24 .
+# Environment: SPRING_PROFILES_ACTIVE=prod by default; the test server sets it to test (APP_ENV in .env).
 # --- build ---
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /src
@@ -14,7 +15,7 @@ WORKDIR /app
 RUN useradd --system --uid 10001 app && mkdir -p /data/uploads && chown -R app /data
 COPY --from=build /app.jar app.jar
 USER app
-ENV APP_DB_EMBEDDED=false \
+ENV SPRING_PROFILES_ACTIVE=prod \
     UPLOADS_DIR=/data/uploads \
     JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080

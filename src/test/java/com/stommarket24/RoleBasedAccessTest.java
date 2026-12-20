@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** One sign-in for everybody; the admin panel follows the ADMIN role, checked against the database on every request. */
 @SpringBootTest
-@ActiveProfiles("test")
+@ActiveProfiles("junit")
 @AutoConfigureMockMvc
 class RoleBasedAccessTest {
     @Autowired MockMvc mvc;

@@ -23,7 +23,7 @@
 
 | Файл | Для чего |
 |---|---|
-| `stommarket24-android-apk` | установить на Android-телефон для проверки |
+| `stommarket24-android-apk-prod` (или `-test`) | установить на Android-телефон для проверки; окружение выбирается при «Run workflow» |
 | `stommarket24-android-aab` | файл для Google Play (после настройки подписи, см. ниже) |
 | `stommarket24-ios-unsigned` | проверка, что iOS-версия собирается; на iPhone так не установить |
 
@@ -62,12 +62,25 @@
 ```bash
 cd mobile
 flutter pub get
-flutter run                                        # телефон или эмулятор, сервер stommarket24.shop
-flutter run --dart-define=API_BASE=http://10.0.2.2:8080   # локальный сервер из эмулятора Android
+flutter run --dart-define-from-file=env/local.json   # local: сервер на вашем компьютере (эмулятор Android)
+flutter run --dart-define-from-file=env/test.json    # test: тестовый сервер
+flutter run --dart-define-from-file=env/prod.json    # prod: настоящий магазин stommarket24.shop
 flutter analyze && flutter test
 # проверка API против локального сервера (SMS в режиме log):
 flutter test test/api_flow_test.dart --dart-define=API_BASE=http://localhost:8080
 ```
+
+### Окружения: local, test, prod
+
+Адрес сервера для каждого окружения лежит в `env/local.json`, `env/test.json`, `env/prod.json`.
+Без файла приложение собирается для prod, поэтому сборки для App Store и Google Play всегда смотрят на настоящий магазин.
+
+- **local** — `http://10.0.2.2:8080` (так эмулятор Android видит ваш компьютер). Для симулятора iOS или браузера:
+  `--dart-define-from-file=env/local.json --dart-define=API_BASE=http://localhost:8080`.
+- **test** — тестовый сервер (`launch.ps1 -AppEnv test`, см. `deploy/aws/README.md`). Если у него другой адрес, поменяйте `env/test.json`.
+- **prod** — `https://stommarket24.shop`.
+
+Тестовая сборка APK: `flutter build apk --release --dart-define-from-file=env/test.json`.
 
 - `lib/api.dart` — HTTP-клиент; сессия сайта (cookie `JSESSIONID`) хранится в защищённом хранилище телефона.
 - `lib/state.dart` — язык, корзина, вход.
