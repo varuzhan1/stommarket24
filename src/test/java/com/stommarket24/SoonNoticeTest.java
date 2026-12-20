@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** The "coming soon" banner is on by default and the admin can switch it off and on; /meta follows at once. */
 @SpringBootTest
-@ActiveProfiles("test")
+@ActiveProfiles("autotest")
 @AutoConfigureMockMvc
 class SoonNoticeTest {
     @Autowired MockMvc mvc;

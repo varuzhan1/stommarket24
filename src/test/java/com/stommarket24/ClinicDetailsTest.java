@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Clinic name / address: optional in the profile, required per order, defaulted from the profile, never written back. */
 @SpringBootTest
-@ActiveProfiles("test")
+@ActiveProfiles("autotest")
 @AutoConfigureMockMvc
 class ClinicDetailsTest {
     @Autowired MockMvc mvc;

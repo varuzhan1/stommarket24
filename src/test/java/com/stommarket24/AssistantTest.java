@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** AI consultant endpoint: on/off status, request clean-up before the Claude call, catalog text for the prompt. */
 @SpringBootTest
-@ActiveProfiles("test")
+@ActiveProfiles("autotest")
 @AutoConfigureMockMvc
 class AssistantTest {
     @Autowired MockMvc mvc;

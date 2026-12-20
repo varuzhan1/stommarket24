@@ -28,21 +28,38 @@
 
 Один сервер Lightsail с Docker (PostgreSQL + приложение + HTTPS через Caddy), около 12 $/мес. Запуск и автообновления: [deploy/aws/README.md](deploy/aws/README.md).
 
-### Настройки
+### Окружения: local, test, prod
 
-Всё в `src/main/resources/application.properties`; главное можно задать переменными окружения:
+Настройки разделены на три окружения. Общие — в `src/main/resources/application.properties`,
+отличающиеся — в `application-<окружение>.properties`. Окружение выбирается переменной `SPRING_PROFILES_ACTIVE`.
 
-| Переменная | По умолчанию |
-|---|---|
-| `APP_DB_EMBEDDED` | `true` — приложение само запускает PostgreSQL |
-| `DB_URL` | `jdbc:postgresql://localhost:5432/stommarket24` (если `APP_DB_EMBEDDED=false`) |
-| `DB_USER` / `DB_PASSWORD` | `stommarket24` / `stommarket24` |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@stommarket24.local` / `admin12345` (поменяйте до первого запуска) |
-| `UPLOADS_DIR` | `./data/uploads` |
-| `GEMINI_API_KEY` / `GEMINI_MODEL` | пусто / `gemini-2.5-flash` — бесплатный AI-консультант на Google Gemini |
-| `ANTHROPIC_API_KEY` | пусто — платный AI на Claude (если задан, используется первым); без ключей чат отвечает готовыми ответами и ищет по каталогу |
-| `AI_MODEL` | `claude-opus-5-5` |
-| `SMS_PROVIDER` | `log` — SMS не отправляются, код пишется в лог и показывается на сайте (локальный режим) |
+| Окружение | Где | Как запустить | Файл |
+|---|---|---|---|
+| `local` (по умолчанию) | свой компьютер | `start.bat` / `./start.sh` / IntelliJ | `application-local.properties` |
+| `test` | тестовый сервер для проверки перед prod | `compose.prod.yaml` с `APP_ENV=test` в `.env` | `application-test.properties` |
+| `prod` | живой магазин stommarket24.shop | `compose.prod.yaml` (`APP_ENV` не задан или `prod`) | `application-prod.properties` |
+
+- **local**: приложение само запускает PostgreSQL, пароль админа `admin12345`, SMS-коды показываются на сайте, ссылки ведут на `http://localhost:8080`.
+- **test**: своя база (не prod!), пароли обязательно из `.env`, SMS-коды показываются на сайте, ссылки ведут на адрес тестового сервера.
+- **prod**: пароли обязательно из `.env` (без них приложение не запустится), HTTPS-куки.
+
+Изменения сначала проверяются в local, затем в test, и только потом идут в prod.
+Автотесты (`./mvnw test`) используют отдельный профиль `autotest` (H2 в памяти, `src/test/resources`).
+
+### Переменные окружения
+
+| Переменная | local | test / prod |
+|---|---|---|
+| `APP_DB_EMBEDDED` | `true` — приложение само запускает PostgreSQL | всегда `false` |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/stommarket24` (если `APP_DB_EMBEDDED=false`) | обязательно |
+| `DB_USER` / `DB_PASSWORD` | `stommarket24` / `stommarket24` | `stommarket24` / обязательно |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@stommarket24.local` / `admin12345` | `admin@stommarket24.local` / обязательно |
+| `SITE_URL` | `http://localhost:8080` | test: `https://<SITE_DOMAIN>`, prod: `https://stommarket24.shop` |
+| `UPLOADS_DIR` | `./data/uploads` | `/data/uploads` (в Docker) |
+| `SMS_PROVIDER` | `log` — SMS не отправляются, код пишется в лог и показывается на сайте | `log` |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | пусто / `gemini-2.5-flash` — бесплатный AI-консультант на Google Gemini | то же |
+| `ANTHROPIC_API_KEY` | пусто — платный AI на Claude (если задан, используется первым); без ключей чат отвечает готовыми ответами и ищет по каталогу | то же |
+| `AI_MODEL` | `claude-opus-5-5` | то же |
 
 ### Тесты
 

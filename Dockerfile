@@ -14,7 +14,8 @@ WORKDIR /app
 RUN useradd --system --uid 10001 app && mkdir -p /data/uploads && chown -R app /data
 COPY --from=build /app.jar app.jar
 USER app
-ENV APP_DB_EMBEDDED=false \
+ENV SPRING_PROFILES_ACTIVE=prod \
+    APP_DB_EMBEDDED=false \
     UPLOADS_DIR=/data/uploads \
     JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080
