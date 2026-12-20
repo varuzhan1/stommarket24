@@ -15,16 +15,19 @@ public class StartupBanner {
     @Value("${server.port:8080}")
     private int port;
 
+    @Value("${app.env:local}")
+    private String env;
+
     @EventListener(ApplicationReadyEvent.class)
     public void ready() {
         String base = "http://localhost:" + port;
         log.info("""
 
                 ==============================================================
-                  Stommarket24 is running
+                  Stommarket24 is running ({} environment)
                   Site:     {}
                   Admin:    {}/admin/
                   API docs: {}/swagger-ui.html
-                ==============================================================""", base, base, base);
+                ==============================================================""", env, base, base, base);
     }
 }

@@ -22,15 +22,31 @@
 
 ### Отдельный сервер PostgreSQL (продакшн или Docker)
 
-Встроенная база нужна для локальной работы. Для своего сервера задайте `APP_DB_EMBEDDED=false` и `DB_URL`, `DB_USER`, `DB_PASSWORD`. Для Docker есть `compose.yaml` (`docker compose up -d`, порт 5432).
+Встроенная база нужна для локальной работы (окружение local). На prod база всегда внешняя. Для своего сервера задайте `APP_DB_EMBEDDED=false` и `DB_URL`, `DB_USER`, `DB_PASSWORD`. Для Docker есть `compose.yaml` (`docker compose up -d`, порт 5432).
 
 ### Сервер на AWS
 
 Один сервер Lightsail с Docker (PostgreSQL + приложение + HTTPS через Caddy), около 12 $/мес. Запуск и автообновления: [deploy/aws/README.md](deploy/aws/README.md).
 
+### Окружения: local и prod
+
+Конфигурация разделена на два окружения (отдельного тестового сервера нет, он платный). Общие настройки — в `src/main/resources/application.properties`,
+всё, что отличается, — в отдельном файле окружения:
+
+| Окружение | Файл | Где работает | Чем отличается |
+|---|---|---|---|
+| **local** (по умолчанию) | `application-local.properties` | разработка и проверка изменений: `start.bat`, `start.sh`, IntelliJ | встроенная PostgreSQL в `./data`, админ `admin12345`, SMS-коды на экране, адрес `http://localhost:8080`, закрыт от поисковиков (`robots.txt` + `X-Robots-Tag: noindex`) |
+| **prod** | `application-prod.properties` | настоящий сайт stommarket24.shop | своя база, пароли только из `.env`, HTTPS-cookie, индексация включена |
+
+Окружение выбирается переменной `SPRING_PROFILES_ACTIVE=local|prod`.
+Без неё запускается local, а Docker-образ и `compose.prod.yaml` запускают prod. Название окружения печатается при старте:
+`Stommarket24 is running (local environment)`. Автотесты (`./mvnw test`) используют свой профиль `junit` с базой H2 в памяти.
+
+Мобильное приложение: `mobile/env/local.json` и `prod.json`, подробности в [mobile/README.md](mobile/README.md).
+
 ### Настройки
 
-Всё в `src/main/resources/application.properties`; главное можно задать переменными окружения:
+Главное можно задать переменными окружения (значения по умолчанию — для local):
 
 | Переменная | По умолчанию |
 |---|---|

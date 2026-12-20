@@ -62,12 +62,21 @@
 ```bash
 cd mobile
 flutter pub get
-flutter run                                        # телефон или эмулятор, сервер stommarket24.shop
-flutter run --dart-define=API_BASE=http://10.0.2.2:8080   # локальный сервер из эмулятора Android
+flutter run --dart-define-from-file=env/local.json   # local: сервер на вашем компьютере (эмулятор Android)
+flutter run --dart-define-from-file=env/prod.json    # prod: настоящий магазин stommarket24.shop
 flutter analyze && flutter test
 # проверка API против локального сервера (SMS в режиме log):
 flutter test test/api_flow_test.dart --dart-define=API_BASE=http://localhost:8080
 ```
+
+### Окружения: local и prod
+
+Адрес сервера для каждого окружения лежит в `env/local.json` и `env/prod.json`.
+Без файла приложение собирается для prod, поэтому сборки для App Store и Google Play всегда смотрят на настоящий магазин.
+
+- **local** — `http://10.0.2.2:8080` (так эмулятор Android видит ваш компьютер). Для симулятора iOS или браузера:
+  `--dart-define-from-file=env/local.json --dart-define=API_BASE=http://localhost:8080`.
+- **prod** — `https://stommarket24.shop`.
 
 - `lib/api.dart` — HTTP-клиент; сессия сайта (cookie `JSESSIONID`) хранится в защищённом хранилище телефона.
 - `lib/state.dart` — язык, корзина, вход.

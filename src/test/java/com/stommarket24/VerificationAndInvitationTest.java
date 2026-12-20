@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** User status (NEW/VERIFIED) by SMS code, and clinic invitations through in-account notifications. */
 @SpringBootTest
-@ActiveProfiles("test")
+@ActiveProfiles("junit")
 @AutoConfigureMockMvc
 class VerificationAndInvitationTest {
     @Autowired MockMvc mvc;

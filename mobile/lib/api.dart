@@ -5,9 +5,12 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
-/// Server address. Release builds talk to the live shop; a different server can be passed at build time:
-/// `flutter build apk --dart-define=API_BASE=https://test.example.com`. An empty value (web preview only)
-/// means "the same address the page was opened from".
+/// Environment the app was built for: local or prod. Chosen at build time with a file from `mobile/env/`:
+/// `flutter run --dart-define-from-file=env/local.json` (no file = prod, so store builds always use the live shop).
+const String appEnv = String.fromEnvironment('APP_ENV', defaultValue: 'prod');
+
+/// Server address of that environment (see `mobile/env/*.json`); `--dart-define=API_BASE=...` overrides it.
+/// An empty value (web preview only) means "the same address the page was opened from".
 const String _apiBase = String.fromEnvironment('API_BASE', defaultValue: 'https://stommarket24.shop');
 
 class ApiError implements Exception {

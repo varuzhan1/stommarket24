@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
-@ActiveProfiles("test")
+@ActiveProfiles("junit")
 @AutoConfigureMockMvc
 class SeoTest {
     @Autowired MockMvc mvc;
@@ -22,7 +22,8 @@ class SeoTest {
         mvc.perform(get("/robots.txt")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Sitemap: https://stommarket24.shop/sitemap.xml")))
                 .andExpect(content().string(containsString("Disallow: /admin")))
-                .andExpect(content().string(not(containsString("Disallow: /api/v1/products"))));
+                .andExpect(content().string(not(containsString("Disallow: /api/v1/products"))))
+                .andExpect(header().doesNotExist("X-Robots-Tag"));
         mvc.perform(get("/sitemap.xml")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("<loc>https://stommarket24.shop/product.html?slug=ah-plus</loc>")))
                 .andExpect(content().string(containsString("<loc>https://stommarket24.shop/product.html?slug=ah-plus&amp;lang=hy</loc>")))
