@@ -25,6 +25,9 @@ const ru = {
   'sort.popular': 'Популярные', 'sort.new': 'Новинки', 'sort.price_asc': 'Сначала дешевле', 'sort.price_desc': 'Сначала дороже', 'sort.name': 'По названию',
   'catalog.empty': 'Ничего не найдено. Напишите нам — найдём под заказ.', 'catalog.found': 'Найдено',
   'catalog.reset': 'Сбросить', 'catalog.filters': 'Фильтры', 'catalog.soon': 'Скоро',
+  'catalog.loading': 'Загружаем товары…', 'catalog.retry': 'Повторить', 'catalog.emptySearch': 'По запросу «{q}» ничего не нашлось. Попробуйте другое слово или сбросьте фильтры.',
+  'catalog.errServer': 'Сервер временно недоступен', 'catalog.errServerText': 'Товары на месте — мы просто не смогли их загрузить. Попробуйте ещё раз через минуту или позвоните нам.',
+  'catalog.errOffline': 'Нет подключения к интернету', 'catalog.errOfflineText': 'Проверьте Wi‑Fi или мобильный интернет. Каталог загрузится сам, как только связь появится.',
   'p.priceRequest': 'Цена по запросу', 'p.add': 'В корзину', 'p.added': 'Добавлено', 'p.inStock': 'В наличии', 'p.onOrder': 'Под заказ',
   'p.out': 'Нет в наличии', 'p.new': 'Новинка', 'p.hit': 'Хит', 'p.brand': 'Бренд', 'p.category': 'Категория', 'p.specs': 'Характеристики',
   'p.description': 'Описание', 'p.related': 'Похожие товары', 'p.instagram': 'Смотреть в Instagram', 'p.qty': 'Количество',
@@ -79,6 +82,9 @@ const en = {
   'sort.popular': 'Popular', 'sort.new': 'Newest', 'sort.price_asc': 'Price: low to high', 'sort.price_desc': 'Price: high to low', 'sort.name': 'Name',
   'catalog.empty': "Nothing found. Message us and we'll source it.", 'catalog.found': 'Found', 'catalog.reset': 'Reset',
   'catalog.filters': 'Filters', 'catalog.soon': 'Soon',
+  'catalog.loading': 'Loading products…', 'catalog.retry': 'Try again', 'catalog.emptySearch': 'Nothing found for “{q}”. Try another word or reset the filters.',
+  'catalog.errServer': 'The server is temporarily unavailable', 'catalog.errServerText': "Our products are still here, we just couldn't load them. Please try again in a minute or give us a call.",
+  'catalog.errOffline': 'No internet connection', 'catalog.errOfflineText': 'Check your Wi‑Fi or mobile data. The catalog will load by itself once you are back online.',
   'p.priceRequest': 'Price on request', 'p.add': 'Add to cart', 'p.added': 'Added', 'p.inStock': 'In stock', 'p.onOrder': 'On order',
   'p.out': 'Out of stock', 'p.new': 'New', 'p.hit': 'Hit', 'p.brand': 'Brand', 'p.category': 'Category', 'p.specs': 'Specifications',
   'p.description': 'Description', 'p.related': 'Related products', 'p.instagram': 'View on Instagram', 'p.qty': 'Quantity',
@@ -131,6 +137,9 @@ const hy = {
   'catalog.title': 'Կատալոգ', 'catalog.all': 'Բոլոր ապրանքները', 'catalog.brands': 'Բրենդներ', 'catalog.sort': 'Դասավորել',
   'sort.popular': 'Հանրաճանաչ', 'sort.new': 'Նորույթներ', 'sort.price_asc': 'Գինը՝ աճման կարգով', 'sort.price_desc': 'Գինը՝ նվազման կարգով', 'sort.name': 'Անվանում',
   'catalog.empty': 'Ոչինչ չի գտնվել։', 'catalog.found': 'Գտնվել է', 'catalog.reset': 'Զրոյացնել', 'catalog.filters': 'Ֆիլտրեր', 'catalog.soon': 'Շուտով',
+  'catalog.loading': 'Ապրանքները բեռնվում են…', 'catalog.retry': 'Կրկնել', 'catalog.emptySearch': '«{q}» հարցմամբ ոչինչ չի գտնվել։ Փորձեք այլ բառ կամ զրոյացրեք ֆիլտրերը։',
+  'catalog.errServer': 'Սերվերը ժամանակավորապես անհասանելի է', 'catalog.errServerText': 'Ապրանքները տեղում են, պարզապես չհաջողվեց բեռնել։ Փորձեք մեկ րոպեից կամ զանգահարեք մեզ։',
+  'catalog.errOffline': 'Ինտերնետ կապ չկա', 'catalog.errOfflineText': 'Ստուգեք Wi‑Fi-ը կամ բջջային ինտերնետը։ Կատալոգը կբեռնվի ինքնաբերաբար, երբ կապը վերականգնվի։',
   'p.priceRequest': 'Գինը՝ ըստ հարցման', 'p.add': 'Զամբյուղ', 'p.added': 'Ավելացված է', 'p.inStock': 'Առկա է', 'p.onOrder': 'Պատվերով',
   'p.out': 'Առկա չէ', 'p.new': 'Նոր', 'p.hit': 'Հիթ', 'p.brand': 'Բրենդ', 'p.category': 'Կատեգորիա', 'p.specs': 'Բնութագրեր',
   'p.description': 'Նկարագրություն', 'p.related': 'Նմանատիպ ապրանքներ', 'p.instagram': 'Դիտել Instagram-ում', 'p.qty': 'Քանակ',
@@ -195,6 +204,9 @@ const PATHS = {
   user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
   users: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3.5a4 4 0 010 7M18 14a6 6 0 014 7',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
+  wifiOff: 'M2 2l20 20M8.5 16.4a5 5 0 017 0M5 12.9a10 10 0 015.2-2.8M19 12.9a10 10 0 00-2.4-1.7M2 8.8a15 15 0 014.2-2.7M22 8.8a15 15 0 00-11.2-3.8M12 20h.01',
+  server: 'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',
+  refresh: 'M20 11a8 8 0 10-2.3 5.7M20 4v7h-7',
   link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
 };
 
@@ -251,10 +263,19 @@ export const $ = (sel, root = document) => root.querySelector(sel);
 export class ApiError extends Error {
   constructor(status, data) { super(data?.error || `HTTP ${status}`); this.status = status; this.data = data; }
 }
-export async function api(url, { method = 'GET', json, body } = {}) {
+/** Thrown when the request never got an HTTP answer: no internet, server down, or timeout. */
+export class NetworkError extends Error {
+  constructor(cause, timeout = false) { super(timeout ? 'timeout' : 'network'); this.cause = cause; this.timeout = timeout; }
+}
+export async function api(url, { method = 'GET', json, body, timeout } = {}) {
   const headers = {};
   if (json !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(json); }
-  const res = await fetch(url, { method, headers, body, credentials: 'same-origin' });
+  const ctrl = timeout ? new AbortController() : null;
+  const timer = ctrl && setTimeout(() => ctrl.abort(), timeout);
+  let res;
+  try { res = await fetch(url, { method, headers, body, credentials: 'same-origin', signal: ctrl?.signal }); }
+  catch (e) { throw new NetworkError(e, !!ctrl?.signal.aborted); }
+  finally { clearTimeout(timer); }
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, data);
   return data;
@@ -611,7 +632,8 @@ export function mountQuickAuth(root, { onDone } = {}) {
 }
 
 let metaPromise;
-export const getMeta = () => (metaPromise ??= api(API + '/meta'));
+// A failed request is not cached, so a retry asks the server again.
+export const getMeta = (opts) => (metaPromise ??= api(API + '/meta', opts).catch((e) => { metaPromise = null; throw e; }));
 
 Object.assign(ru, {
   'nav.account': 'Личный кабинет', 'stock.left': 'В наличии осталось только {n} шт.', 'stock.none': 'товар закончился',
@@ -713,6 +735,9 @@ Object.assign(ka, {
   'sort.popular': 'პოპულარული', 'sort.new': 'სიახლეები', 'sort.price_asc': 'ჯერ იაფი', 'sort.price_desc': 'ჯერ ძვირი', 'sort.name': 'სახელით',
   'catalog.empty': 'ვერაფერი მოიძებნა. მოგვწერეთ — შეკვეთით მოვძებნით.', 'catalog.found': 'ნაპოვნია',
   'catalog.reset': 'გასუფთავება', 'catalog.filters': 'ფილტრები', 'catalog.soon': 'მალე',
+  'catalog.loading': 'პროდუქტები იტვირთება…', 'catalog.retry': 'თავიდან ცდა', 'catalog.emptySearch': 'მოთხოვნით „{q}“ ვერაფერი მოიძებნა. სცადეთ სხვა სიტყვა ან გაასუფთავეთ ფილტრები.',
+  'catalog.errServer': 'სერვერი დროებით მიუწვდომელია', 'catalog.errServerText': 'პროდუქტები ადგილზეა, უბრალოდ ვერ ჩავტვირთეთ. სცადეთ ერთ წუთში ან დაგვირეკეთ.',
+  'catalog.errOffline': 'ინტერნეტთან კავშირი არ არის', 'catalog.errOfflineText': 'შეამოწმეთ Wi‑Fi ან მობილური ინტერნეტი. კატალოგი თავად ჩაიტვირთება, როგორც კი კავშირი აღდგება.',
   'p.priceRequest': 'ფასი მოთხოვნით', 'p.add': 'კალათაში', 'p.added': 'დამატებულია', 'p.inStock': 'მარაგშია', 'p.onOrder': 'შეკვეთით',
   'p.out': 'არ არის მარაგში', 'p.new': 'სიახლე', 'p.hit': 'ჰიტი', 'p.brand': 'ბრენდი', 'p.category': 'კატეგორია', 'p.specs': 'მახასიათებლები',
   'p.description': 'აღწერა', 'p.related': 'მსგავსი პროდუქტები', 'p.instagram': 'ნახვა Instagram-ზე', 'p.qty': 'რაოდენობა',
