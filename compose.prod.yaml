@@ -1,5 +1,5 @@
-# Server on AWS Lightsail: PostgreSQL + the app + Caddy (HTTPS from Let's Encrypt). Used by both server environments:
-#   APP_ENV=prod (the real site, default) or APP_ENV=test (test server) in .env - see src/main/resources/application-*.properties.
+# Production on one server (AWS Lightsail): PostgreSQL + the app + Caddy (HTTPS from Let's Encrypt).
+# The app runs the prod environment: src/main/resources/application-prod.properties.
 #   docker compose -f compose.prod.yaml up -d --build
 # Values come from .env next to this file (created by deploy/aws/setup.sh with random passwords).
 # Only Caddy is reachable from outside (80/443); the app and the database are internal.
@@ -28,7 +28,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      SPRING_PROFILES_ACTIVE: ${APP_ENV:-prod}
+      SPRING_PROFILES_ACTIVE: prod
       DB_URL: jdbc:postgresql://postgres:5432/stommarket24
       DB_USER: stommarket24
       DB_PASSWORD: ${DB_PASSWORD}
@@ -41,8 +41,6 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-claude-opus-5-5}
       UPLOADS_DIR: /data/uploads
-      # Public address; the test environment uses it for its links, prod always uses https://stommarket24.shop
-      SITE_DOMAIN: ${SITE_DOMAIN:-}
     volumes:
       - uploads:/data/uploads
     mem_limit: ${APP_MEM_LIMIT:-1g}

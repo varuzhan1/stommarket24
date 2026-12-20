@@ -1,6 +1,6 @@
 # Builds the Flutter app (mobile/) for Android and iOS on every change to it.
 # Results are on the run page under "Artifacts":
-#   stommarket24-android-apk-<env> -> install on an Android phone for testing (env: prod by default, pick test on Run workflow)
+#   stommarket24-android-apk  -> install on an Android phone for testing
 #   stommarket24-android-aab  -> the file Google Play wants (sign it first, see mobile/README.md)
 #   stommarket24-ios-unsigned -> proves the iOS build works; App Store upload needs an Apple account + signing
 name: Mobile app
@@ -12,11 +12,6 @@ on:
     paths: ['mobile/**', '!mobile/appstore/**', '.github/workflows/mobile.yml']
   workflow_dispatch:
     inputs:
-      app_env:
-        description: 'Server for the test APK: prod (stommarket24.shop) or test (test server). Store builds are always prod.'
-        type: choice
-        options: [prod, test]
-        default: prod
       testflight:
         description: 'Also upload an iOS build to TestFlight (needs the Apple secrets)'
         type: boolean
@@ -99,12 +94,11 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      # APK for testing on a phone: the environment picked on "Run workflow" (prod on pushes). See mobile/env/*.json
-      - run: flutter build apk --release --dart-define-from-file=env/${{ inputs.app_env || 'prod' }}.json
+      - run: flutter build apk --release
       - run: flutter build appbundle --release
       - uses: actions/upload-artifact@v4
         with:
-          name: stommarket24-android-apk-${{ inputs.app_env || 'prod' }}
+          name: stommarket24-android-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
       - uses: actions/upload-artifact@v4
         with:

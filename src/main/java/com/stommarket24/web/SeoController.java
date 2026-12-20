@@ -136,7 +136,7 @@ public class SeoController {
     private final String email;
     private final String city;
     private final String street;
-    /** false on the local and test environments: robots.txt then forbids everything. */
+    /** false on the local environment: robots.txt then forbids everything. */
     private final boolean indexing;
     private final Map<String, String> templates = new ConcurrentHashMap<>();
 

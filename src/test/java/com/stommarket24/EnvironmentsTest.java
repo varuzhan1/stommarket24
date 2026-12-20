@@ -17,7 +17,7 @@ import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** The local / test / prod profiles: each sets everything that differs, and test copies stay out of search engines. */
+/** The local / prod profiles: each sets everything that differs, and the local copy stays out of search engines. */
 @SpringBootTest(properties = "app.seo.indexing=false")
 @ActiveProfiles("junit")
 @AutoConfigureMockMvc
@@ -37,7 +37,7 @@ class EnvironmentsTest {
     void everyEnvironmentSetsItsOwnValues() throws Exception {
         Properties common = load("application.properties");
         assertThat(common.getProperty("spring.profiles.default")).isEqualTo("local");
-        for (String env : List.of("local", "test", "prod")) {
+        for (String env : List.of("local", "prod")) {
             Properties p = load("application-" + env + ".properties");
             assertThat(p.getProperty("app.env")).isEqualTo(env);
             for (String key : PER_ENVIRONMENT) {
@@ -49,8 +49,10 @@ class EnvironmentsTest {
         assertThat(prod.getProperty("app.seo.indexing")).isEqualTo("true");
         assertThat(prod.getProperty("spring.datasource.password")).isEqualTo("${DB_PASSWORD}");
         assertThat(prod.getProperty("app.admin.password")).isEqualTo("${ADMIN_PASSWORD}");
-        assertThat(load("application-test.properties").getProperty("app.seo.indexing")).isEqualTo("false");
         assertThat(load("application-local.properties").getProperty("app.db.embedded")).contains("true");
+        assertThat(load("application-local.properties").getProperty("app.seo.indexing")).isEqualTo("false");
+        // No paid test server: only local and prod exist (CLAUDE.md, "Окружения").
+        assertThat(new ClassPathResource("application-test.properties").exists()).isFalse();
     }
 
     @Test

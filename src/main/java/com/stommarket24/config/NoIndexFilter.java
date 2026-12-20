@@ -11,7 +11,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * On the local and test environments ({@code app.seo.indexing=false}) every response says "noindex", so a test copy
+ * On the local environment ({@code app.seo.indexing=false}) every response says "noindex", so a non-production copy
  * of the shop never shows up in search results even if someone links to it.
  */
 @Component

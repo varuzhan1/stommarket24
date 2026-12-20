@@ -5,7 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
-/// Environment the app was built for: local, test or prod. Chosen at build time with a file from `mobile/env/`:
+/// Environment the app was built for: local or prod. Chosen at build time with a file from `mobile/env/`:
 /// `flutter run --dart-define-from-file=env/local.json` (no file = prod, so store builds always use the live shop).
 const String appEnv = String.fromEnvironment('APP_ENV', defaultValue: 'prod');
 

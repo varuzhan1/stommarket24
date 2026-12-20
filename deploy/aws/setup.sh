@@ -6,7 +6,6 @@ set -euxo pipefail
 
 REPO_URL="__REPO_URL__"
 BRANCH="__BRANCH__"
-APP_ENV="__APP_ENV__"   # prod = the real site, test = test server
 APP_DIR=/opt/stommarket24
 
 # 2 GB swap: the Maven build in Docker and the JVM must not run out of memory on a small server
@@ -37,8 +36,6 @@ if [ ! -f .env ]; then
   cat > .env <<ENV
 # Created on first boot. Passwords are random; the admin password is used only when the admin is first created.
 BRANCH=$BRANCH
-# Environment: prod (the real site) or test (test server); see src/main/resources/application-*.properties
-APP_ENV=$APP_ENV
 DB_PASSWORD=$(openssl rand -hex 24)
 ADMIN_EMAIL=admin@stommarket24.local
 ADMIN_PASSWORD=$(openssl rand -base64 18 | tr -d '/+=')

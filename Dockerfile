@@ -1,5 +1,5 @@
-# Server image (test and prod): docker build -t stommarket24 .
-# Environment: SPRING_PROFILES_ACTIVE=prod by default; the test server sets it to test (APP_ENV in .env).
+# Server image (prod): docker build -t stommarket24 .
+# Runs the prod environment (src/main/resources/application-prod.properties).
 # --- build ---
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /src

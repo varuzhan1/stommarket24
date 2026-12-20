@@ -1,7 +1,6 @@
 # Creates the Stommarket24 server on AWS Lightsail and starts the site. Run once:
 #   .\deploy\aws\launch.ps1                     # eu-central-1 (Frankfurt), 2 GB server for 12 $/month
 #   .\deploy\aws\launch.ps1 -Region eu-north-1 -MonthlyPrice 7
-#   .\deploy\aws\launch.ps1 -Name stommarket24-test -AppEnv test -MonthlyPrice 7 -Branch <branch>   # test server
 # Needs AWS CLI v2 signed in (aws login / aws configure). Safe to run again: existing parts are kept.
 # Creates: Lightsail instance "stommarket24" (Ubuntu 24.04), static IP "stommarket24-ip",
 # ports 22/80/443, daily automatic snapshots. The server then installs Docker and starts the site by itself.
@@ -10,9 +9,7 @@ param(
     [int]$MonthlyPrice = 12,
     [string]$Name = "stommarket24",
     [string]$RepoUrl = "https://github.com/varuzhan1/stommarket24.git",
-    [string]$Branch = "claude/project-thread-ahspmo",
-    [ValidateSet("prod", "test")]
-    [string]$AppEnv = "prod"
+    [string]$Branch = "claude/project-thread-ahspmo"
 )
 $ErrorActionPreference = "Stop"
 $aws = (Get-Command aws -ErrorAction SilentlyContinue).Source
@@ -29,7 +26,7 @@ if (-not $state) {
     $bundle = Aws lightsail get-bundles --query "bundles[?price==``$MonthlyPrice.0`` && contains(supportedPlatforms, 'LINUX_UNIX') && isActive && !contains(bundleId, 'ipv6')].bundleId | [0]"
     if (-not $bundle -or $bundle -eq "None") { throw "No Linux bundle for $MonthlyPrice $/month in $Region" }
     $userData = Join-Path $env:TEMP "$Name-setup.sh"
-    $script = (Get-Content -Raw (Join-Path $PSScriptRoot "setup.sh")) -replace "`r`n", "`n" -replace "__REPO_URL__", $RepoUrl -replace "__BRANCH__", $Branch -replace "__APP_ENV__", $AppEnv
+    $script = (Get-Content -Raw (Join-Path $PSScriptRoot "setup.sh")) -replace "`r`n", "`n" -replace "__REPO_URL__", $RepoUrl -replace "__BRANCH__", $Branch
     # Lightsail runs user data with /bin/sh: save the bash script to a file and run it with bash
     $wrapper = "#!/bin/sh`ncat > /root/stommarket24-setup.sh <<'SETUP_EOF'`n$script`nSETUP_EOF`nbash /root/stommarket24-setup.sh > /var/log/stommarket24-setup.log 2>&1`n"
     [IO.File]::WriteAllText($userData, $wrapper)

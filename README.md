@@ -22,28 +22,27 @@
 
 ### Отдельный сервер PostgreSQL (продакшн или Docker)
 
-Встроенная база нужна для локальной работы (окружение local). На test и prod база всегда внешняя. Для своего сервера задайте `APP_DB_EMBEDDED=false` и `DB_URL`, `DB_USER`, `DB_PASSWORD`. Для Docker есть `compose.yaml` (`docker compose up -d`, порт 5432).
+Встроенная база нужна для локальной работы (окружение local). На prod база всегда внешняя. Для своего сервера задайте `APP_DB_EMBEDDED=false` и `DB_URL`, `DB_USER`, `DB_PASSWORD`. Для Docker есть `compose.yaml` (`docker compose up -d`, порт 5432).
 
 ### Сервер на AWS
 
 Один сервер Lightsail с Docker (PostgreSQL + приложение + HTTPS через Caddy), около 12 $/мес. Запуск и автообновления: [deploy/aws/README.md](deploy/aws/README.md).
 
-### Окружения: local, test, prod
+### Окружения: local и prod
 
-Конфигурация разделена на три окружения. Общие настройки — в `src/main/resources/application.properties`,
+Конфигурация разделена на два окружения (отдельного тестового сервера нет, он платный). Общие настройки — в `src/main/resources/application.properties`,
 всё, что отличается, — в отдельном файле окружения:
 
 | Окружение | Файл | Где работает | Чем отличается |
 |---|---|---|---|
-| **local** (по умолчанию) | `application-local.properties` | ваш компьютер: `start.bat`, `start.sh`, IntelliJ | встроенная PostgreSQL в `./data`, админ `admin12345`, SMS-коды на экране, адрес `http://localhost:8080`, поисковики не индексируют |
-| **test** | `application-test.properties` | тестовый сервер (`launch.ps1 -AppEnv test`) | своя база на сервере, пароли из `.env`, SMS-коды на экране, сайт закрыт от поисковиков (`robots.txt` + `X-Robots-Tag: noindex`) |
+| **local** (по умолчанию) | `application-local.properties` | разработка и проверка изменений: `start.bat`, `start.sh`, IntelliJ | встроенная PostgreSQL в `./data`, админ `admin12345`, SMS-коды на экране, адрес `http://localhost:8080`, закрыт от поисковиков (`robots.txt` + `X-Robots-Tag: noindex`) |
 | **prod** | `application-prod.properties` | настоящий сайт stommarket24.shop | своя база, пароли только из `.env`, HTTPS-cookie, индексация включена |
 
-Окружение выбирается переменной `SPRING_PROFILES_ACTIVE=local|test|prod` (на сервере — `APP_ENV` в `/opt/stommarket24/.env`).
-Без неё запускается local, а Docker-образ по умолчанию запускает prod. Название окружения печатается при старте:
+Окружение выбирается переменной `SPRING_PROFILES_ACTIVE=local|prod`.
+Без неё запускается local, а Docker-образ и `compose.prod.yaml` запускают prod. Название окружения печатается при старте:
 `Stommarket24 is running (local environment)`. Автотесты (`./mvnw test`) используют свой профиль `junit` с базой H2 в памяти.
 
-Мобильное приложение: `mobile/env/local.json`, `test.json`, `prod.json`, подробности в [mobile/README.md](mobile/README.md).
+Мобильное приложение: `mobile/env/local.json` и `prod.json`, подробности в [mobile/README.md](mobile/README.md).
 
 ### Настройки
 
