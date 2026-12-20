@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** One account per phone: service check, database constraint, sign-in with an existing account. */
 @SpringBootTest
-@ActiveProfiles("test")
+@ActiveProfiles("autotest")
 @AutoConfigureMockMvc
 class AccountDedupTest {
     @Autowired MockMvc mvc;

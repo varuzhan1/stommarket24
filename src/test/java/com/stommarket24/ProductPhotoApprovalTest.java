@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Upload → processed preview (not published) → admin accepts or rejects. */
 @SpringBootTest
-@ActiveProfiles("test")
+@ActiveProfiles("autotest")
 @AutoConfigureMockMvc
 class ProductPhotoApprovalTest {
     private static final String SLUG = "harmonize";

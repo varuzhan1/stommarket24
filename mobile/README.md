@@ -62,8 +62,10 @@
 ```bash
 cd mobile
 flutter pub get
-flutter run                                        # телефон или эмулятор, сервер stommarket24.shop
-flutter run --dart-define=API_BASE=http://10.0.2.2:8080   # локальный сервер из эмулятора Android
+# Окружение выбирается адресом сервера (API_BASE): local, test или prod
+flutter run --dart-define=API_BASE=http://10.0.2.2:8080   # local: сервер на своём компьютере (эмулятор Android)
+flutter run --dart-define=API_BASE=https://<адрес-тестового-сервера>   # test: тестовый сервер
+flutter run                                        # prod: stommarket24.shop (так собираются релизы)
 flutter analyze && flutter test
 # проверка API против локального сервера (SMS в режиме log):
 flutter test test/api_flow_test.dart --dart-define=API_BASE=http://localhost:8080
