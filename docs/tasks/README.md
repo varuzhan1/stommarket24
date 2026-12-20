@@ -6,10 +6,11 @@
 
 | ID | Название | Тип | Статус | Релиз | Ветка | MR |
 |---|---|---|---|---|---|---|
-| [TASK-9](TASK-9.md) | Процесс разработки, окружения и структура Git | процесс | На проверке | 1.0.6 | `claude/project-thread-32o7q8` | см. карточку |
+| [TASK-9](TASK-9.md) | Процесс разработки, окружения и структура Git | процесс | На проверке | 1.0.6 | `claude/project-thread-32o7q8` | [PR 36](https://github.com/varuzhan1/stommarket24/pull/36) |
 | [TASK-10](TASK-10.md) | Уведомления при создании заказа | feature | Backlog | 1.0.6 | `feature/TASK-10-order-notifications` | — |
 | [TASK-11](TASK-11.md) | Профиль пользователя | feature | Backlog | 1.0.6 | `feature/TASK-11-user-profile` | — |
 | [TASK-12](TASK-12.md) | Ошибка входа | bugfix | Backlog | 1.0.6 | `bugfix/TASK-12-login-error` | — |
+| [TASK-13](TASK-13.md) | Разделить конфигурации на окружения local и prod | feature | На проверке | 1.0.6 | `claude/project-thread-osvzb7` | [PR 34](https://github.com/varuzhan1/stommarket24/pull/34) |
 
 Статусы: `Backlog` → `В работе` → `На проверке` (MR открыт) → `Готово` (влито в релизную ветку) → `Выпущено` (в `master` с тегом), а также `Отменено`.
 
