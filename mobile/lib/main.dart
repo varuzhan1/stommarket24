@@ -8,6 +8,7 @@ import 'ui/account.dart';
 import 'ui/cart.dart';
 import 'ui/catalog.dart';
 import 'ui/common.dart';
+import 'ui/intro.dart';
 import 'update.dart';
 
 Future<void> main() async {
@@ -19,6 +20,7 @@ Future<void> main() async {
   await app.init();
   final session = Session(api);
   session.init(); // restores the saved sign-in in the background
+  OpeningIntro.enabled = true; // opening animation, once per app launch (as on the site, once per visit)
   runApp(StommarketApp(api: api, app: app, cart: CartState(prefs), session: session));
 }
 
@@ -47,6 +49,7 @@ class StommarketApp extends StatelessWidget {
           supportedLocales: [for (final l in langs) Locale(l)],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const HomeShell(),
+          builder: (context, child) => OpeningIntro(child: child ?? const SizedBox()),
         ),
       ),
     );
